@@ -112,7 +112,7 @@ code{font:600 .9em ui-monospace,SFMono-Regular,Consolas,monospace;background:var
 .schritte b{display:block;font:900 19px/1.25 Inter;letter-spacing:-.01em;margin-bottom:6px}
 .schritte span{color:var(--muted);font-size:15px}
 
-.galerie{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;align-items:start}
 @media (max-width:760px){.galerie{grid-template-columns:1fr}}
 .galerie figure{margin:0}
 .galerie img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
@@ -159,9 +159,9 @@ footer nav{gap:20px}
   <p class="fakten">Windows 10 und 11 · eine Datei, ca. 11 MB · kostenlos und quelloffen (MIT) · braucht <a href="https://ollama.com/download">Ollama</a></p>
 
   <figure class="bild">
-    <img src="bilder/hauptfenster.png" width="2400" height="1520" alt="Das Hauptfenster: links der Ausgangstext mit rot markierten Stellen, rechts die umgeschriebene Fassung mit grün markierten Änderungen.">
+    <img src="bilder/hauptfenster.png" width="1200" height="760" alt="Das Hauptfenster: links der Ausgangstext mit rot markierten Stellen, rechts die umgeschriebene Fassung mit grün markierten Änderungen.">
   </figure>
-  <p class="bildzeile">Echter Lauf mit gemma3:12b. Links rot, was rausfliegt, rechts grün, was neu formuliert ist. Die Quellenangaben bleiben Zeichen für Zeichen gleich.</p>
+  <p class="bildzeile">Echter Lauf mit gemma3:12b, ohne Grafikkarte: KI-Floskeln 12 → 0, Streuung der Satzlängen 0,29 → 0,58, Quellenangaben Zeichen für Zeichen gleich. Was die App danach noch für prüfenswert hält, steht rot darunter. Nichts davon ist geschönt.</p>
 </div>
 
 <section id="funktionen">
@@ -217,8 +217,8 @@ footer nav{gap:20px}
     <li><b>Umschreiben</b><span>Text einfügen oder laden, Stil wählen, "Umschreiben" klicken. Danach gegenlesen, fertig.</span></li>
   </ol>
   <div class="galerie">
-    <figure><img src="bilder/modelle.png" width="1600" height="1040" alt="Fenster Modelle: Liste empfohlener Modelle mit Größe und Einschätzung, ob sie auf diesem Rechner laufen." loading="lazy"><figcaption>Modelle laden, löschen und sehen, was dein Rechner schafft.</figcaption></figure>
-    <figure><img src="bilder/verbindungen.png" width="1600" height="1040" alt="Fenster Verbindungen: jede Anfrage der Sitzung mit Ziel, Zweck und Zeitpunkt." loading="lazy"><figcaption>Jede Verbindung der Sitzung, mit Ziel und Zweck.</figcaption></figure>
+    <figure><img src="bilder/modelle.png" width="1000" height="520" alt="Fenster Modelle: Liste empfohlener Modelle mit Größe und Einschätzung, ob sie auf diesem Rechner laufen." loading="lazy"><figcaption>Modelle laden, löschen und sehen, was dein Rechner schafft.</figcaption></figure>
+    <figure><img src="bilder/verbindungen.png" width="660" height="440" alt="Fenster Verbindungen: jede Anfrage der Sitzung mit Ziel, Zweck und Zeitpunkt." loading="lazy"><figcaption>Jede Verbindung der Sitzung, mit Ziel und Zweck.</figcaption></figure>
   </div>
 </section>
 

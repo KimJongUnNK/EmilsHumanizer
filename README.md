@@ -6,6 +6,8 @@ Desktop-App, die KI-Texte so umschreibt, dass sie klingen wie von einem Menschen
 
 **Webseite:** https://kimjongunnk.github.io/EmilsHumanizer/
 
+![Hauptfenster nach einem echten Lauf mit gemma3:12b](site/bilder/hauptfenster.png)
+
 ## Download (Windows)
 
 **[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)** (eine Datei, ca. 11 MB, keine Installation)

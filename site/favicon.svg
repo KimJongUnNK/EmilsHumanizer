@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Humanizer</title>
+  <rect width="512" height="512" rx="112" fill="#141414"/>
+  <!-- Das H: zwei harte, gerade Balken. Die Maschine. -->
+  <rect x="112" y="104" width="76" height="304" rx="3" fill="#f2f2f2"/>
+  <rect x="324" y="104" width="76" height="304" rx="3" fill="#f2f2f2"/>
+  <!-- Der Querbalken: eine Handlinie, die aus dem Raster ausbricht. Der Mensch. -->
+  <path d="M150 270 C 190 246, 222 290, 258 262 S 322 232, 356 256 S 414 276, 446 200"
+        fill="none" stroke="#ff4b4b" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

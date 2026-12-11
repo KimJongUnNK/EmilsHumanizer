@@ -18,12 +18,13 @@ jobs:
     name: Tests, Lieferkette, Netzwerk-Nachweis (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup component add rustfmt clippy
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --release -- -D warnings
       # Unit-Tests, Orakel (22.899 Aufrufe gegen das Python-Original) und Wiedergabe (48 komplette Läufe).
       - run: cargo test --workspace --release
+      - run: cargo build --release -p humanizer-app --locked
       - name: Lieferkette prüfen (cargo-deny)
         run: |
           curl -sSfL -o deny.tgz https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz
@@ -45,7 +46,7 @@ jobs:
     env:
       HUMANIZER_BUILD: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: cargo build --release -p humanizer-app --locked
       - run: cargo test --release -p humanizer-core --lib
       # Startet die fertige exe einmal: richtige Version? PDF- und Word-Leser drin? Beispieltexte drin?
@@ -66,7 +67,7 @@ jobs:
           $h = (Get-FileHash Humanizer.exe -Algorithm SHA256).Hash.ToLower()
           "$h  Humanizer.exe" | Out-File -Encoding ascii -NoNewline Humanizer.exe.sha256
           Get-Content Humanizer.exe.sha256
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Humanizer
           path: |
@@ -81,7 +82,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Humanizer
       # Jeder Stand auf main ersetzt die Download-Version. Die App vergleicht die Prüfsumme vor jedem Update.
@@ -110,10 +111,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
       - id: deploy
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -42,10 +42,23 @@ impl<'a, T: Eq + Hash> SequenceMatcher<'a, T> {
                 }
             });
         }
-        SequenceMatcher { a, b, b2j, bjunk, bpopular, matching: None }
+        SequenceMatcher {
+            a,
+            b,
+            b2j,
+            bjunk,
+            bpopular,
+            matching: None,
+        }
     }
 
-    fn find_longest_match(&self, alo: usize, ahi: usize, blo: usize, bhi: usize) -> (usize, usize, usize) {
+    fn find_longest_match(
+        &self,
+        alo: usize,
+        ahi: usize,
+        blo: usize,
+        bhi: usize,
+    ) -> (usize, usize, usize) {
         let (a, b) = (self.a, self.b);
         let isbjunk = |x: &T| self.bjunk.contains(x);
         let (mut besti, mut bestj, mut bestsize) = (alo, blo, 0usize);
@@ -60,7 +73,12 @@ impl<'a, T: Eq + Hash> SequenceMatcher<'a, T> {
                     if j >= bhi {
                         break;
                     }
-                    let k = j.checked_sub(1).and_then(|jj| j2len.get(&jj)).copied().unwrap_or(0) + 1;
+                    let k = j
+                        .checked_sub(1)
+                        .and_then(|jj| j2len.get(&jj))
+                        .copied()
+                        .unwrap_or(0)
+                        + 1;
                     newj2len.insert(j, k);
                     if k > bestsize {
                         besti = i + 1 - k;
@@ -72,7 +90,8 @@ impl<'a, T: Eq + Hash> SequenceMatcher<'a, T> {
             j2len = newj2len;
         }
         // Erweitern um Nicht-Junk-Elemente (bpopular zählt hier nicht als Junk).
-        while besti > alo && bestj > blo && !isbjunk(&b[bestj - 1]) && a[besti - 1] == b[bestj - 1] {
+        while besti > alo && bestj > blo && !isbjunk(&b[bestj - 1]) && a[besti - 1] == b[bestj - 1]
+        {
             besti -= 1;
             bestj -= 1;
             bestsize += 1;
@@ -198,7 +217,12 @@ mod tests {
         let ops = SequenceMatcher::new(&a, &b, false).get_opcodes();
         assert_eq!(
             ops,
-            vec![(Tag::Equal, 0, 1, 0, 1), (Tag::Replace, 1, 2, 1, 2), (Tag::Equal, 2, 4, 2, 4), (Tag::Insert, 4, 4, 4, 5)]
+            vec![
+                (Tag::Equal, 0, 1, 0, 1),
+                (Tag::Replace, 1, 2, 1, 2),
+                (Tag::Equal, 2, 4, 2, 4),
+                (Tag::Insert, 4, 4, 4, 5)
+            ]
         );
     }
 }

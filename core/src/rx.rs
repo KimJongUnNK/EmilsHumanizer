@@ -27,7 +27,9 @@ pub fn translate(pattern: &str) -> String {
                 ('s', false) => out.push_str(r"[\s\x1c-\x1f]"),
                 ('s', true) => out.push_str(r"\s\x1c-\x1f"),
                 ('S', false) => out.push_str(r"[^\s\x1c-\x1f]"),
-                ('W', true) | ('S', true) => panic!("\\W/\\S in einer Klasse wird nicht übersetzt: {pattern}"),
+                ('W', true) | ('S', true) => {
+                    panic!("\\W/\\S in einer Klasse wird nicht übersetzt: {pattern}")
+                }
                 _ => {
                     out.push(c);
                     out.push(n);
@@ -62,7 +64,11 @@ pub fn translate(pattern: &str) -> String {
             i += 1;
             continue;
         }
-        if in_class && (c == '&' || c == '~' || c == '-') && i + 1 < chars.len() && chars[i + 1] == c {
+        if in_class
+            && (c == '&' || c == '~' || c == '-')
+            && i + 1 < chars.len()
+            && chars[i + 1] == c
+        {
             // "&&", "~~" und "--" sind in Rust Mengenoperationen.
             out.push('\\');
             out.push(c);
@@ -95,7 +101,11 @@ impl<'t> M<'t> {
     }
     /// Gruppe i; eine nicht beteiligte Gruppe ist wie in Python leer (bei `findall`) bzw. `None`.
     pub fn group(&self, i: usize) -> Option<&'t str> {
-        self.groups.get(i).copied().flatten().map(|(s, e)| &self.text[s..e])
+        self.groups
+            .get(i)
+            .copied()
+            .flatten()
+            .map(|(s, e)| &self.text[s..e])
     }
     pub fn g(&self, i: usize) -> &'t str {
         self.group(i).unwrap_or("")
@@ -121,13 +131,22 @@ impl Re {
 
     fn build(pattern: &str, ignore_case: bool) -> Re {
         let translated = translate(pattern);
-        let source = if ignore_case { format!("(?i){translated}") } else { translated };
+        let source = if ignore_case {
+            format!("(?i){translated}")
+        } else {
+            translated
+        };
         let re = fancy_regex::RegexBuilder::new(&source)
             .backtrack_limit(10_000_000)
             .build()
             .unwrap_or_else(|e| panic!("Muster {pattern:?} lässt sich nicht übersetzen: {e}"));
         let groups = re.captures_len() - 1;
-        Re { source, re, full: OnceLock::new(), groups }
+        Re {
+            source,
+            re,
+            full: OnceLock::new(),
+            groups,
+        }
     }
 
     pub fn as_str(&self) -> &str {
@@ -135,8 +154,16 @@ impl Re {
     }
 
     fn caps_at<'t>(&self, text: &'t str, pos: usize) -> Option<M<'t>> {
-        let caps = self.re.captures_from_pos(text, pos).expect("Regex-Laufzeitfehler")?;
-        Some(M { text, groups: (0..caps.len()).map(|i| caps.get(i).map(|m| (m.start(), m.end()))).collect() })
+        let caps = self
+            .re
+            .captures_from_pos(text, pos)
+            .expect("Regex-Laufzeitfehler")?;
+        Some(M {
+            text,
+            groups: (0..caps.len())
+                .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                .collect(),
+        })
     }
 
     /// Alle nicht überlappenden Treffer von links nach rechts (`re.finditer`).
@@ -144,7 +171,9 @@ impl Re {
         let mut out = Vec::new();
         let mut pos = 0;
         while pos <= text.len() {
-            let Some(m) = self.caps_at(text, pos) else { break };
+            let Some(m) = self.caps_at(text, pos) else {
+                break;
+            };
             let (s, e) = m.groups[0].unwrap();
             if e == s {
                 // Leerer Treffer: ein Zeichen weiter, wie Python.
@@ -188,16 +217,28 @@ impl Re {
 
     /// `re.findall` ohne oder mit genau einer Gruppe: Liste der Treffer bzw. der Gruppe.
     pub fn findall(&self, text: &str) -> Vec<String> {
-        assert!(self.groups <= 1, "findall mit mehreren Gruppen: findall_groups nehmen");
+        assert!(
+            self.groups <= 1,
+            "findall mit mehreren Gruppen: findall_groups nehmen"
+        );
         self.find_iter(text)
             .into_iter()
-            .map(|m| if self.groups == 1 { m.g(1).to_string() } else { m.as_str().to_string() })
+            .map(|m| {
+                if self.groups == 1 {
+                    m.g(1).to_string()
+                } else {
+                    m.as_str().to_string()
+                }
+            })
             .collect()
     }
 
     /// `re.findall` mit mehreren Gruppen: Liste der Gruppen-Tupel.
     pub fn findall_groups(&self, text: &str) -> Vec<Vec<String>> {
-        self.find_iter(text).into_iter().map(|m| (1..=self.groups).map(|i| m.g(i).to_string()).collect()).collect()
+        self.find_iter(text)
+            .into_iter()
+            .map(|m| (1..=self.groups).map(|i| m.g(i).to_string()).collect())
+            .collect()
     }
 
     pub fn count(&self, text: &str) -> usize {
@@ -315,10 +356,12 @@ pub fn escape(s: &str) -> String {
 #[macro_export]
 macro_rules! re {
     ($name:ident, $pat:expr) => {
-        pub static $name: std::sync::LazyLock<$crate::rx::Re> = std::sync::LazyLock::new(|| $crate::rx::Re::new($pat));
+        pub static $name: std::sync::LazyLock<$crate::rx::Re> =
+            std::sync::LazyLock::new(|| $crate::rx::Re::new($pat));
     };
     ($name:ident, $pat:expr, i) => {
-        pub static $name: std::sync::LazyLock<$crate::rx::Re> = std::sync::LazyLock::new(|| $crate::rx::Re::ci($pat));
+        pub static $name: std::sync::LazyLock<$crate::rx::Re> =
+            std::sync::LazyLock::new(|| $crate::rx::Re::ci($pat));
     };
 }
 
@@ -332,7 +375,11 @@ pub fn dynamic(pattern: &str, ignore_case: bool) -> std::sync::Arc<Re> {
     if let Some(r) = cache.lock().unwrap().get(&key) {
         return r.clone();
     }
-    let r = Arc::new(if ignore_case { Re::ci(pattern) } else { Re::new(pattern) });
+    let r = Arc::new(if ignore_case {
+        Re::ci(pattern)
+    } else {
+        Re::new(pattern)
+    });
     let mut c = cache.lock().unwrap();
     if c.len() > 4096 {
         c.clear();

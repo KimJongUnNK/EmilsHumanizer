@@ -23,21 +23,29 @@ impl PyRandom {
         if key.is_empty() {
             key.push(0);
         }
-        let mut r = PyRandom { mt: [0; N], index: N };
+        let mut r = PyRandom {
+            mt: [0; N],
+            index: N,
+        };
         r.init_by_array(&key);
         r
     }
 
     /// Aus der Uhr und dem Prozess, für den normalen Betrieb (Python nimmt hier os.urandom).
     pub fn from_entropy() -> PyRandom {
-        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
         PyRandom::new((nanos as u64) ^ ((std::process::id() as u64) << 32))
     }
 
     fn init_genrand(&mut self, s: u32) {
         self.mt[0] = s;
         for i in 1..N {
-            self.mt[i] = 1812433253u32.wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_add(i as u32);
+            self.mt[i] = 1812433253u32
+                .wrapping_mul(self.mt[i - 1] ^ (self.mt[i - 1] >> 30))
+                .wrapping_add(i as u32);
         }
         self.index = N;
     }
@@ -47,9 +55,10 @@ impl PyRandom {
         let (mut i, mut j) = (1usize, 0usize);
         let mut k = N.max(key.len());
         while k > 0 {
-            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
-                .wrapping_add(key[j])
-                .wrapping_add(j as u32);
+            self.mt[i] = (self.mt[i]
+                ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1664525))
+            .wrapping_add(key[j])
+            .wrapping_add(j as u32);
             i += 1;
             j += 1;
             if i >= N {
@@ -63,8 +72,9 @@ impl PyRandom {
         }
         k = N - 1;
         while k > 0 {
-            self.mt[i] = (self.mt[i] ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
-                .wrapping_sub(i as u32);
+            self.mt[i] = (self.mt[i]
+                ^ (self.mt[i - 1] ^ (self.mt[i - 1] >> 30)).wrapping_mul(1566083941))
+            .wrapping_sub(i as u32);
             i += 1;
             if i >= N {
                 self.mt[0] = self.mt[N - 1];

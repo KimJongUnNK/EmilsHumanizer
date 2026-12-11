@@ -69,7 +69,11 @@ pub fn raw_sentences(text: &str) -> Vec<String> {
 }
 
 pub fn sentences(text: &str) -> Vec<String> {
-    SENT_SPLIT.split(py::strip(&_mask(text))).into_iter().filter(|s| !s.is_empty()).collect()
+    SENT_SPLIT
+        .split(py::strip(&_mask(text)))
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect()
 }
 
 fn burst_of(lens: &[usize]) -> f64 {
@@ -88,7 +92,12 @@ pub fn burstiness(text: &str) -> f64 {
 
 pub fn tell_count(text: &str) -> usize {
     let low = py::lower(text);
-    AI_TELLS.iter().map(|t| low.matches(t).count()).sum::<usize>() + text.matches('—').count() + text.matches(" – ").count()
+    AI_TELLS
+        .iter()
+        .map(|t| low.matches(t).count())
+        .sum::<usize>()
+        + text.matches('—').count()
+        + text.matches(" – ").count()
 }
 
 /// Zeichen- (nicht Byte-) Bereiche wie in Python.
@@ -96,7 +105,11 @@ pub fn diff_spans(old: &str, new: &str) -> (Vec<(usize, usize)>, Vec<(usize, usi
     fn words(t: &str) -> Vec<(usize, usize, &str)> {
         let starts: Vec<usize> = t.char_indices().map(|(i, _)| i).collect();
         let ci = |b: usize| starts.partition_point(|&x| x < b);
-        NONSPACE.find_iter(t).into_iter().map(|m| (ci(m.start()), ci(m.end()), m.as_str())).collect()
+        NONSPACE
+            .find_iter(t)
+            .into_iter()
+            .map(|m| (ci(m.start()), ci(m.end()), m.as_str()))
+            .collect()
     }
     let a = words(old);
     let b = words(new);
@@ -130,11 +143,19 @@ pub fn changed_share(new: &str, added: &[(usize, usize)]) -> i64 {
 // --- Prompt ------------------------------------------------------------------------------------------------------
 
 pub fn style_text(style: &str) -> &'static str {
-    STYLES.iter().find(|(k, _)| *k == style).map(|(_, v)| *v).unwrap_or_else(|| panic!("Stil {style:?} unbekannt"))
+    STYLES
+        .iter()
+        .find(|(k, _)| *k == style)
+        .map(|(_, v)| *v)
+        .unwrap_or_else(|| panic!("Stil {style:?} unbekannt"))
 }
 
 pub fn style_groups(style: &str) -> &'static [&'static str] {
-    STYLE_GROUPS.iter().find(|(k, _)| *k == style).map(|(_, v)| *v).unwrap_or(&[])
+    STYLE_GROUPS
+        .iter()
+        .find(|(k, _)| *k == style)
+        .map(|(_, v)| *v)
+        .unwrap_or(&[])
 }
 
 pub fn system_prompt(style: &str, examples: &[String]) -> String {
@@ -164,7 +185,11 @@ pub fn crutches(result: &str) -> Vec<String> {
     if starts.len() > limit {
         let set: BTreeSet<&String> = starts.iter().collect();
         let names: Vec<&str> = set.into_iter().map(|s| s.as_str()).collect();
-        found.push(format!("{} Sätze mit {} begonnen", starts.len(), names.join("/")));
+        found.push(format!(
+            "{} Sätze mit {} begonnen",
+            starts.len(),
+            names.join("/")
+        ));
     }
     found
 }
@@ -191,7 +216,10 @@ pub fn protect(text: &str) -> (String, Mapping) {
                 return whole.to_string();
             }
             let k = kind.chars().next().unwrap();
-            let n = mapping.iter().filter(|(t, _)| t.chars().nth(1) == Some(k)).count();
+            let n = mapping
+                .iter()
+                .filter(|(t, _)| t.chars().nth(1) == Some(k))
+                .count();
             let token = _token(kind, n);
             mapping.push((token.clone(), whole.to_string()));
             token
@@ -202,7 +230,10 @@ pub fn protect(text: &str) -> (String, Mapping) {
     (t, mapping)
 }
 
-crate::re!(UNWRAP_CITED, r#"\(\s*(?:(?:vgl\.|siehe|s\.|nach)\s*)?((?:⟦Q[a-z]+⟧\s*[;,]?\s*)+)\)"#);
+crate::re!(
+    UNWRAP_CITED,
+    r#"\(\s*(?:(?:vgl\.|siehe|s\.|nach)\s*)?((?:⟦Q[a-z]+⟧\s*[;,]?\s*)+)\)"#
+);
 crate::re!(QTOKEN, r#"⟦Q[a-z]+⟧"#);
 
 pub fn unwrap_cited_tokens(text: &str) -> String {
@@ -235,7 +266,9 @@ pub fn normalize_tokens(text: &str, mapping: Option<&Mapping>) -> String {
 }
 
 pub fn author_names(text: &str) -> BTreeSet<String> {
-    const SKIP: &[&str] = &["S", "Vgl", "Editors", "Hrsg", "Ebd", "Ders", "Dies", "Aufl", "Bd", "Jg", "Nr"];
+    const SKIP: &[&str] = &[
+        "S", "Vgl", "Editors", "Hrsg", "Ebd", "Ders", "Dies", "Aufl", "Bd", "Jg", "Nr",
+    ];
     let mut out = BTreeSet::new();
     for c in CITATION.findall(text) {
         if TOKEN.fullmatch(&c) {
@@ -259,20 +292,37 @@ pub fn _names_in(sentence: &str, names: &BTreeSet<String>) -> BTreeSet<String> {
         .collect()
 }
 
-crate::re!(AUTHOR_PAIR, r#"\b([A-ZÄÖÜ][\wäöüß-]+) und ([A-ZÄÖÜ][\wäöüß-]+)\b"#);
+crate::re!(
+    AUTHOR_PAIR,
+    r#"\b([A-ZÄÖÜ][\wäöüß-]+) und ([A-ZÄÖÜ][\wäöüß-]+)\b"#
+);
 
-pub fn missing_attributions(source: &str, result: &str, names: Option<&BTreeSet<String>>) -> Vec<String> {
+pub fn missing_attributions(
+    source: &str,
+    result: &str,
+    names: Option<&BTreeSet<String>>,
+) -> Vec<String> {
     let names: BTreeSet<String> = match names {
         Some(n) => n.clone(),
-        None => author_names(source).union(&active_names()).cloned().collect(),
+        None => author_names(source)
+            .union(&active_names())
+            .cloned()
+            .collect(),
     };
     let outs = raw_sentences(result);
     let mut lost = Vec::new();
     for original in raw_sentences(source) {
         let mut broke = false;
         for name in _names_in(&original, &names) {
-            let near: Vec<&String> = outs.iter().filter(|s| overlap(&original, s) >= 0.3).collect();
-            let near: Vec<&String> = if near.is_empty() { outs.iter().collect() } else { near };
+            let near: Vec<&String> = outs
+                .iter()
+                .filter(|s| overlap(&original, s) >= 0.3)
+                .collect();
+            let near: Vec<&String> = if near.is_empty() {
+                outs.iter().collect()
+            } else {
+                near
+            };
             let single: BTreeSet<String> = [name.clone()].into();
             if !near.iter().any(|s| _names_in(s, &single).contains(&name)) {
                 lost.push(original.clone());
@@ -285,10 +335,16 @@ pub fn missing_attributions(source: &str, result: &str, names: Option<&BTreeSet<
             for pair in AUTHOR_PAIR.findall_groups(&plain) {
                 let (a, b) = (&pair[0], &pair[1]);
                 let ab: BTreeSet<String> = [a.clone(), b.clone()].into();
-                let near: Vec<&String> =
-                    outs.iter().filter(|s| overlap(&original, s) >= 0.3 && !_names_in(s, &ab).is_empty()).collect();
+                let near: Vec<&String> = outs
+                    .iter()
+                    .filter(|s| overlap(&original, s) >= 0.3 && !_names_in(s, &ab).is_empty())
+                    .collect();
                 let joined = format!("{a} und {b}");
-                if names.contains(a) && names.contains(b) && !near.is_empty() && !near.iter().any(|s| s.contains(&joined)) {
+                if names.contains(a)
+                    && names.contains(b)
+                    && !near.is_empty()
+                    && !near.iter().any(|s| s.contains(&joined))
+                {
                     lost.push(original.clone());
                     break;
                 }
@@ -305,8 +361,15 @@ pub fn missing_subjunctive(source: &str, result: &str) -> Vec<String> {
         if !SUBJUNCTIVE.is_match(&QUOTE.sub(&original, " ")) {
             continue;
         }
-        let near: Vec<&String> = outs.iter().filter(|s| overlap(&original, s) >= 0.3).collect();
-        if !near.is_empty() && !near.iter().any(|s| SUBJUNCTIVE.is_match(&QUOTE.sub(s, " "))) {
+        let near: Vec<&String> = outs
+            .iter()
+            .filter(|s| overlap(&original, s) >= 0.3)
+            .collect();
+        if !near.is_empty()
+            && !near
+                .iter()
+                .any(|s| SUBJUNCTIVE.is_match(&QUOTE.sub(s, " ")))
+        {
             lost.push(original);
         }
     }
@@ -317,7 +380,12 @@ pub fn original_hints(text: &str) -> Vec<String> {
     let mut hints = Vec::new();
     let blocks = split_blocks(text).0;
     let skip = protected_blocks(&blocks);
-    let blocks: Vec<String> = blocks.into_iter().enumerate().filter(|(i, _)| !skip.contains(i)).map(|(_, b)| b).collect();
+    let blocks: Vec<String> = blocks
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| !skip.contains(i))
+        .map(|(_, b)| b)
+        .collect();
     for paragraph in &blocks {
         let chars: Vec<char> = paragraph.chars().collect();
         let mut depth: i64 = 0;
@@ -331,7 +399,10 @@ pub fn original_hints(text: &str) -> Vec<String> {
                 if depth == 0 {
                     start = Some(i);
                 } else if depth >= 1 {
-                    hints.push(format!("Klammer nicht geschlossen: „{}…“", snippet(start.unwrap())));
+                    hints.push(format!(
+                        "Klammer nicht geschlossen: „{}…“",
+                        snippet(start.unwrap())
+                    ));
                     depth = 0;
                     start = Some(i);
                 }
@@ -352,8 +423,14 @@ pub fn original_hints(text: &str) -> Vec<String> {
             raw.insert(_mask(&r), r);
         }
         for sentence in repeated_sentences(paragraph) {
-            let shown = raw.get(&sentence).cloned().unwrap_or_else(|| sentence.clone());
-            hints.push(format!("Satz wiederholt einen vorherigen: „{}…“", py::head(&shown, 60)));
+            let shown = raw
+                .get(&sentence)
+                .cloned()
+                .unwrap_or_else(|| sentence.clone());
+            hints.push(format!(
+                "Satz wiederholt einen vorherigen: „{}…“",
+                py::head(&shown, 60)
+            ));
         }
     }
     py::unique(hints)
@@ -369,7 +446,11 @@ pub fn unprotect(text: &str, mapping: &Mapping) -> String {
 
 pub fn invented_citations(source: &str, result: &str) -> Vec<String> {
     let have: BTreeSet<String> = CITATION.findall(source).into_iter().collect();
-    let mut found: Vec<String> = CITATION.findall(result).into_iter().filter(|c| !have.contains(c)).collect();
+    let mut found: Vec<String> = CITATION
+        .findall(result)
+        .into_iter()
+        .filter(|c| !have.contains(c))
+        .collect();
     for m in PLACEHOLDER.find_iter(result) {
         let s = py::strip(m.as_str());
         if !source.contains(s) {
@@ -392,7 +473,11 @@ crate::re!(DIGITS, r#"\d+"#);
 pub fn citation_parts(citation: &str) -> (Vec<String>, Vec<String>) {
     let inner = CIT_HEAD.sub(citation, "");
     let inner = py::rstrip_chars(&inner, ")");
-    let authors = CAP_WORD.findall(inner).into_iter().filter(|w| w != "S" && w != "Vgl").collect();
+    let authors = CAP_WORD
+        .findall(inner)
+        .into_iter()
+        .filter(|w| w != "S" && w != "Vgl")
+        .collect();
     (authors, DIGITS.findall(inner))
 }
 
@@ -400,7 +485,8 @@ pub fn narrative_citation(citation: &str, result: &str) -> bool {
     let (authors, numbers) = citation_parts(citation);
     !authors.is_empty()
         && sentences(result).iter().any(|s| {
-            authors.iter().all(|a| s.contains(a.as_str())) && numbers.iter().all(|n| s.contains(n.as_str()))
+            authors.iter().all(|a| s.contains(a.as_str()))
+                && numbers.iter().all(|n| s.contains(n.as_str()))
         })
 }
 
@@ -464,19 +550,28 @@ pub fn fallback_plan(words: usize, strict: bool) -> Vec<i64> {
     plan
 }
 
-pub fn sentence_plan(paragraph: &str, pool: &[PoolEntry], rng: &mut crate::mt::PyRandom, strict: bool) -> (Vec<i64>, String) {
+pub fn sentence_plan(
+    paragraph: &str,
+    pool: &[PoolEntry],
+    rng: &mut crate::mt::PyRandom,
+    strict: bool,
+) -> (Vec<i64>, String) {
     let words = wc(paragraph);
     let count = sentences(paragraph).len() as i64;
     let mut candidates: Vec<&PoolEntry> = pool
         .iter()
         .filter(|c| {
-            0.75 * words as f64 <= c.0 as f64 && c.0 as f64 <= 1.25 * words as f64 && (c.1.len() as i64 - count).abs() <= 2
+            0.75 * words as f64 <= c.0 as f64
+                && c.0 as f64 <= 1.25 * words as f64
+                && (c.1.len() as i64 - count).abs() <= 2
         })
         .collect();
     rng.shuffle(&mut candidates);
     for c in candidates.iter().take(60) {
         let plan: Vec<i64> =
-            c.1.iter().map(|&n| 3.max(py::round((n * words) as f64 / c.0 as f64))).collect();
+            c.1.iter()
+                .map(|&n| 3.max(py::round((n * words) as f64 / c.0 as f64)))
+                .collect();
         if usable_plan(&plan, strict) {
             return (plan, c.2.clone());
         }
@@ -524,7 +619,12 @@ pub fn plan_fit(plan: &[i64], result: &str) -> f64 {
     }
     let error = |target: &[i64]| -> f64 {
         let missing = (target.len() as i64 - lengths.len() as i64).abs();
-        let sum = py::sum(target.iter().zip(lengths.iter()).map(|(a, b)| (a - b).abs() as f64 / *a as f64));
+        let sum = py::sum(
+            target
+                .iter()
+                .zip(lengths.iter())
+                .map(|(a, b)| (a - b).abs() as f64 / *a as f64),
+        );
         (sum + missing as f64) / target.len().max(lengths.len()) as f64
     };
     let mut best = error(plan);
@@ -551,7 +651,9 @@ pub fn comma_splice(text: &str) -> bool {
         let words = py::split(before);
         if words.len() >= 3
             && !"eEn".contains(py::last_char(words[words.len() - 1]).unwrap())
-            && words[1..].iter().any(|w| COMMA_VERB.fullmatch(w) && !COMMA_SKIP.contains(w))
+            && words[1..]
+                .iter()
+                .any(|w| COMMA_VERB.fullmatch(w) && !COMMA_SKIP.contains(w))
         {
             return true;
         }
@@ -562,7 +664,11 @@ pub fn comma_splice(text: &str) -> bool {
 pub fn habits(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (i, name) in HABIT_NAMES.iter().enumerate() {
-        let hit = if i < HABIT_PATTERNS.len() { HABIT_PATTERNS[i].is_match(text) } else { comma_splice(text) };
+        let hit = if i < HABIT_PATTERNS.len() {
+            HABIT_PATTERNS[i].is_match(text)
+        } else {
+            comma_splice(text)
+        };
         if hit {
             out.push(name.to_string());
         }
@@ -570,7 +676,12 @@ pub fn habits(text: &str) -> Vec<String> {
     out
 }
 
-pub fn paragraph_request(paragraph: &str, plan: &[i64], avoid: Option<&[String]>, qualifiers: Option<&[String]>) -> String {
+pub fn paragraph_request(
+    paragraph: &str,
+    plan: &[i64],
+    avoid: Option<&[String]>,
+    qualifiers: Option<&[String]>,
+) -> String {
     let mut cited: Vec<(String, String)> = Vec::new();
     for c in CITATION.findall(paragraph) {
         let k = _mask(&c);
@@ -595,8 +706,16 @@ pub fn paragraph_request(paragraph: &str, plan: &[i64], avoid: Option<&[String]>
     let mut required = CITATION.findall(paragraph);
     required.extend(facts(paragraph).into_iter().map(|f| f.2));
     let required = py::unique(required);
-    let lines: Vec<String> = plan.iter().enumerate().map(|(i, n)| format!("Satz {}: etwa {} Wörter", i + 1, n)).collect();
-    let mut out = format!("Schreib diesen Absatz um.\n\nBauplan: genau {} Sätze.\n{}\n\n", plan.len(), lines.join("\n"));
+    let lines: Vec<String> = plan
+        .iter()
+        .enumerate()
+        .map(|(i, n)| format!("Satz {}: etwa {} Wörter", i + 1, n))
+        .collect();
+    let mut out = format!(
+        "Schreib diesen Absatz um.\n\nBauplan: genau {} Sätze.\n{}\n\n",
+        plan.len(),
+        lines.join("\n")
+    );
     out.push_str(
         "So kommst du auf den Bauplan: Sätze zusammenlegen, lange Sätze teilen, die Reihenfolge der Aussagen im \
          Absatz ändern, ein anderes Subjekt wählen, aktiv statt passiv. Kein Satz darf so bleiben, wie er in der \
@@ -612,11 +731,17 @@ pub fn paragraph_request(paragraph: &str, plan: &[i64], avoid: Option<&[String]>
         ));
     }
     if let Some(q) = qualifiers.filter(|q| !q.is_empty()) {
-        out.push_str(&format!("Diese Einschränkungen müssen erhalten bleiben: {}\n", q.join("; ")));
+        out.push_str(&format!(
+            "Diese Einschränkungen müssen erhalten bleiben: {}\n",
+            q.join("; ")
+        ));
     }
     out.push_str(&claims);
     if let Some(a) = avoid.filter(|a| !a.is_empty()) {
-        out.push_str(&format!("Diese Wendungen sind verboten: {}\n", a.join(", ")));
+        out.push_str(&format!(
+            "Diese Wendungen sind verboten: {}\n",
+            a.join(", ")
+        ));
     }
     let hedges = extract_hedges(paragraph);
     if !hedges.is_empty() {
@@ -668,7 +793,10 @@ pub fn paragraph_problems(
     let mut found = Vec::new();
     let lost = missing_qualifiers(qualifiers, result);
     if !lost.is_empty() {
-        found.push(format!("Diese Einschränkungen aus der Vorlage fehlen und müssen rein: {}.", lost.join("; ")));
+        found.push(format!(
+            "Diese Einschränkungen aus der Vorlage fehlen und müssen rein: {}.",
+            lost.join("; ")
+        ));
     }
     for (citation, claim) in misplaced_citations(source, result) {
         found.push(format!(
@@ -683,18 +811,30 @@ pub fn paragraph_problems(
     }
     for (word, _extra, where_) in new_connectors(source, result) {
         let kind = connector_kind(&word);
-        let shown: Vec<String> = where_.iter().take(3).map(|s| format!("\"{}…\"", py::head(s, 80))).collect();
+        let shown: Vec<String> = where_
+            .iter()
+            .take(3)
+            .map(|s| format!("\"{}…\"", py::head(s, 80)))
+            .collect();
         found.push(format!(
             "Mit \"{word}\" behauptest du {kind} die Vorlage nicht nennt: {}. Verbinde diese Aussagen neutral oder lass zwei Sätze stehen.",
             shown.join(" / ")
         ));
     }
     for sentence in unsupported_sentences(source, result, 1.0 / 3.0) {
-        found.push(format!("Dieser Satz hat keine Grundlage in der Vorlage, streich ihn: \"{sentence}\""));
+        found.push(format!(
+            "Dieser Satz hat keine Grundlage in der Vorlage, streich ihn: \"{sentence}\""
+        ));
     }
-    let repeated: Vec<String> = habits(result).into_iter().filter(|h| avoid.contains(h)).collect();
+    let repeated: Vec<String> = habits(result)
+        .into_iter()
+        .filter(|h| avoid.contains(h))
+        .collect();
     if !repeated.is_empty() {
-        found.push(format!("Diese verbotenen Wendungen stehen noch drin, formuliere anders: {}.", repeated.join(", ")));
+        found.push(format!(
+            "Diese verbotenen Wendungen stehen noch drin, formuliere anders: {}.",
+            repeated.join(", ")
+        ));
     }
     if strict {
         for fragment in fragments(result) {
@@ -703,12 +843,18 @@ pub fn paragraph_problems(
     }
     let added = added_facts(source, result);
     if !added.is_empty() {
-        found.push(format!("Diese Angaben stehen nicht in der Vorlage und müssen raus: {}.", added.join(", ")));
+        found.push(format!(
+            "Diese Angaben stehen nicht in der Vorlage und müssen raus: {}.",
+            added.join(", ")
+        ));
     }
     let mut gone = missing_facts(source, result);
     gone.extend(missing_citations(source, result));
     if !gone.is_empty() {
-        found.push(format!("Diese Angaben fehlen und müssen wörtlich rein: {}.", gone.join("; ")));
+        found.push(format!(
+            "Diese Angaben fehlen und müssen wörtlich rein: {}.",
+            gone.join("; ")
+        ));
     }
     let doubled = doubled_citations(source, result);
     if !doubled.is_empty() {
@@ -734,16 +880,31 @@ pub fn paragraph_problems(
     }
     let same = unchanged_sentences(source, result, 0.8);
     if !same.is_empty() {
-        let shown: Vec<String> = same.iter().map(|s| format!("\"{}…\"", py::head(s, 60))).collect();
-        found.push(format!("Diese Sätze hast du fast wörtlich übernommen, bau sie um: {}.", shown.join(" / ")));
+        let shown: Vec<String> = same
+            .iter()
+            .map(|s| format!("\"{}…\"", py::head(s, 60)))
+            .collect();
+        found.push(format!(
+            "Diese Sätze hast du fast wörtlich übernommen, bau sie um: {}.",
+            shown.join(" / ")
+        ));
     }
     let low = py::lower(result);
-    let left: Vec<&str> = AI_TELLS.iter().filter(|t| low.contains(**t)).copied().collect();
+    let left: Vec<&str> = AI_TELLS
+        .iter()
+        .filter(|t| low.contains(**t))
+        .copied()
+        .collect();
     if !left.is_empty() {
-        found.push(format!("Diese Floskeln stehen noch drin: {}. Formuliere sie konkret.", left.join(", ")));
+        found.push(format!(
+            "Diese Floskeln stehen noch drin: {}. Formuliere sie konkret.",
+            left.join(", ")
+        ));
     }
     for crutch in crutches(result) {
-        found.push(format!("Du hast {crutch}. Das wirkt mechanisch, bau diese Sätze anders."));
+        found.push(format!(
+            "Du hast {crutch}. Das wirkt mechanisch, bau diese Sätze anders."
+        ));
     }
     found
 }
@@ -762,9 +923,15 @@ pub fn paragraph_badness(
     let fidelity = 20 * missing_qualifiers(qualifiers, result).len()
         + 25 * misplaced_citations(source, result).len()
         + 10 * repeated_sentences(result).len()
-        + 20 * new_connectors(source, result).iter().map(|c| c.1).sum::<usize>()
+        + 20 * new_connectors(source, result)
+            .iter()
+            .map(|c| c.1)
+            .sum::<usize>()
         + 20 * unsupported_sentences(source, result, 1.0 / 3.0).len();
-    let repeated = habits(result).into_iter().filter(|h| avoid.contains(h)).count();
+    let repeated = habits(result)
+        .into_iter()
+        .filter(|h| avoid.contains(h))
+        .count();
     let off = (((words - target).abs() / target.max(1.0)) - 0.2).max(0.0) * 100.0;
     let mut score = (25
         * (missing_facts(source, result).len()
@@ -778,7 +945,11 @@ pub fn paragraph_badness(
     score += (5 * crutches(result).len()) as f64;
     score += (12 * repeated) as f64;
     score += fidelity as f64;
-    score += if strict { (25 * fragments(result).len()) as f64 } else { 0.0 };
+    score += if strict {
+        (25 * fragments(result).len()) as f64
+    } else {
+        0.0
+    };
     score
 }
 
@@ -808,7 +979,10 @@ pub struct Issues {
 
 impl Issues {
     pub fn is_empty(&self) -> bool {
-        self.floskel.is_empty() && self.woertlich.is_empty() && self.verknuepfung.is_empty() && self.unbelegt.is_empty()
+        self.floskel.is_empty()
+            && self.woertlich.is_empty()
+            && self.verknuepfung.is_empty()
+            && self.unbelegt.is_empty()
     }
 
     pub fn to_json(&self) -> serde_json::Value {
@@ -828,9 +1002,17 @@ impl Issues {
 
     pub fn from_json(v: &serde_json::Value) -> Issues {
         let get = |k: &str| -> Vec<String> {
-            v.get(k).and_then(|x| x.as_array()).map(|a| a.iter().map(|s| s.as_str().unwrap().to_string()).collect()).unwrap_or_default()
+            v.get(k)
+                .and_then(|x| x.as_array())
+                .map(|a| a.iter().map(|s| s.as_str().unwrap().to_string()).collect())
+                .unwrap_or_default()
         };
-        Issues { floskel: get("floskel"), woertlich: get("wörtlich"), verknuepfung: get("verknüpfung"), unbelegt: get("unbelegt") }
+        Issues {
+            floskel: get("floskel"),
+            woertlich: get("wörtlich"),
+            verknuepfung: get("verknüpfung"),
+            unbelegt: get("unbelegt"),
+        }
     }
 }
 
@@ -840,9 +1022,16 @@ fn connector_re(w: &str) -> std::sync::Arc<Re> {
 
 pub fn sentence_issues(source: &str, sentence: &str) -> Issues {
     let low = py::lower(sentence);
-    let mut floskel: Vec<String> = AI_TELLS.iter().filter(|t| low.contains(**t)).map(|t| t.to_string()).collect();
+    let mut floskel: Vec<String> = AI_TELLS
+        .iter()
+        .filter(|t| low.contains(**t))
+        .map(|t| t.to_string())
+        .collect();
     floskel.extend(habits(sentence));
-    let woertlich: Vec<String> = unchanged_sentences(source, sentence, 0.8).into_iter().take(1).collect();
+    let woertlich: Vec<String> = unchanged_sentences(source, sentence, 0.8)
+        .into_iter()
+        .take(1)
+        .collect();
     let mut verknuepfung = Vec::new();
     for (_, words) in CONNECTORS {
         for w in *words {
@@ -856,17 +1045,28 @@ pub fn sentence_issues(source: &str, sentence: &str) -> Issues {
     unbelegt.extend(added_negations(source, sentence).into_iter().take(1));
     unbelegt.extend(invented_citations(source, sentence));
     unbelegt.extend(meta_talk(source, sentence));
-    Issues { floskel, woertlich, verknuepfung, unbelegt }
+    Issues {
+        floskel,
+        woertlich,
+        verknuepfung,
+        unbelegt,
+    }
 }
 
 pub fn issue_score(issues: &Issues) -> usize {
-    issues.floskel.len() + 2 * issues.woertlich.len() + 2 * issues.verknuepfung.len() + 3 * issues.unbelegt.len()
+    issues.floskel.len()
+        + 2 * issues.woertlich.len()
+        + 2 * issues.verknuepfung.len()
+        + 3 * issues.unbelegt.len()
 }
 
 pub fn repair_request(sentence: &str, issues: &Issues) -> String {
     let mut lines: Vec<String> = Vec::new();
     if !issues.floskel.is_empty() {
-        lines.push(format!("Vermeide diese Wendungen: {}. Sag konkret, was gemeint ist.", issues.floskel.join(", ")));
+        lines.push(format!(
+            "Vermeide diese Wendungen: {}. Sag konkret, was gemeint ist.",
+            issues.floskel.join(", ")
+        ));
     }
     if !issues.woertlich.is_empty() {
         lines.push(
@@ -876,7 +1076,11 @@ pub fn repair_request(sentence: &str, issues: &Issues) -> String {
         );
     }
     if !issues.verknuepfung.is_empty() {
-        let words: Vec<String> = issues.verknuepfung.iter().map(|w| format!("\"{w}\"")).collect();
+        let words: Vec<String> = issues
+            .verknuepfung
+            .iter()
+            .map(|w| format!("\"{w}\""))
+            .collect();
         lines.push(format!(
             "Die Wörter {} behaupten einen Zusammenhang, der nicht belegt ist. Verbinde die Aussagen neutral (mit \"und\", \
              Relativsatz oder Doppelpunkt) oder mach zwei Sätze daraus.",
@@ -894,37 +1098,71 @@ pub fn repair_request(sentence: &str, issues: &Issues) -> String {
     keep.extend(facts(&CITATION.sub(sentence, " ")).into_iter().map(|f| f.2));
     let keep = py::unique(keep);
     if !keep.is_empty() {
-        lines.push(format!("Diese Angaben bleiben wörtlich: {}", keep.join("; ")));
+        lines.push(format!(
+            "Diese Angaben bleiben wörtlich: {}",
+            keep.join("; ")
+        ));
     }
-    format!("Formuliere diesen Satz neu.\n{}\n\nSatz: {sentence}", lines.join("\n"))
+    format!(
+        "Formuliere diesen Satz neu.\n{}\n\nSatz: {sentence}",
+        lines.join("\n")
+    )
 }
 
-pub fn keeps_content(source: &str, old: &str, new: &str, qualifiers: &[String], loose: bool) -> bool {
+pub fn keeps_content(
+    source: &str,
+    old: &str,
+    new: &str,
+    qualifiers: &[String],
+    loose: bool,
+) -> bool {
     let old_stems = core_stems(old);
-    let carried: Vec<String> = qualifiers.iter().filter(|q| core_stems(q).is_subset(&old_stems)).cloned().collect();
+    let carried: Vec<String> = qualifiers
+        .iter()
+        .filter(|q| core_stems(q).is_subset(&old_stems))
+        .cloned()
+        .collect();
     let n_old = wc(old) as f64;
-    let (low, high) = if loose { (0.5, 2.0 * n_old + 4.0) } else { (0.6, 1.6 * n_old + 3.0) };
+    let (low, high) = if loose {
+        (0.5, 2.0 * n_old + 4.0)
+    } else {
+        (0.6, 1.6 * n_old + 3.0)
+    };
     let n_new = wc(new) as f64;
     let names = active_names();
     !py::strip(new).is_empty()
         && low * n_old <= n_new
         && n_new <= high
         && missing_facts(old, new).is_empty()
-        && CITATION.findall(old).iter().all(|c| new.contains(c.as_str()))
+        && CITATION
+            .findall(old)
+            .iter()
+            .all(|c| new.contains(c.as_str()))
         && added_facts(source, new).is_empty()
         && unsupported_sentences(source, new, 1.0 / 3.0).is_empty()
         && missing_qualifiers(&carried, new).is_empty()
         && missing_hedges(&extract_hedges(old), new).is_empty()
-        && (_negations(new) as i64) >= _negations(old) as i64 - if added_negations(source, old).is_empty() { 0 } else { 1 }
+        && (_negations(new) as i64)
+            >= _negations(old) as i64
+                - if added_negations(source, old).is_empty() {
+                    0
+                } else {
+                    1
+                }
         && added_negations(source, new).is_empty()
         && invented_citations(source, new).is_empty()
         && keeps_statement(old, new)
         && added_facts(old, new).is_empty()
         && _names_in(old, &names).is_subset(&_names_in(new, &names))
-        && (!SUBJUNCTIVE.is_match(&QUOTE.sub(old, " ")) || SUBJUNCTIVE.is_match(&QUOTE.sub(new, " ")))
+        && (!SUBJUNCTIVE.is_match(&QUOTE.sub(old, " "))
+            || SUBJUNCTIVE.is_match(&QUOTE.sub(new, " ")))
 }
 
-crate::re!(REPLY_HEAD, r#"^(?:Satz|Neuer Satz|Umformulierung)\s*:\s*"#, i);
+crate::re!(
+    REPLY_HEAD,
+    r#"^(?:Satz|Neuer Satz|Umformulierung)\s*:\s*"#,
+    i
+);
 
 pub fn clean_reply(reply: &str) -> String {
     let reply = flatten(reply);
@@ -936,12 +1174,25 @@ pub fn clean_reply(reply: &str) -> String {
 crate::re!(ANY_DIGIT, r#"\d"#);
 
 pub fn strip_list_echo(text: &str) -> String {
-    let Some(m) = LIST_ECHO.search(text) else { return text.to_string() };
-    let pieces: Vec<&str> =
-        m.as_str().split(';').map(|p| py::strip_chars(p, " .")).filter(|p| !p.is_empty()).collect();
-    if pieces.iter().all(|p| wc(p) <= 3 && (ANY_DIGIT.is_match(p) || wc(p) == 1) && !TOKEN.is_match(p)) {
+    let Some(m) = LIST_ECHO.search(text) else {
+        return text.to_string();
+    };
+    let pieces: Vec<&str> = m
+        .as_str()
+        .split(';')
+        .map(|p| py::strip_chars(p, " ."))
+        .filter(|p| !p.is_empty())
+        .collect();
+    if pieces
+        .iter()
+        .all(|p| wc(p) <= 3 && (ANY_DIGIT.is_match(p) || wc(p) == 1) && !TOKEN.is_match(p))
+    {
         let head = &text[..m.start()];
-        let dot = if py::rstrip(head).ends_with('.') { "" } else { "." };
+        let dot = if py::rstrip(head).ends_with('.') {
+            ""
+        } else {
+            "."
+        };
         return format!("{}{}", py::rstrip_chars(head, " ,;"), dot);
     }
     text.to_string()
@@ -955,8 +1206,12 @@ fn stock_replace(i: usize, text: &str) -> String {
         0 => p.sub(text, "Außerdem"),
         1 => p.sub(text, "außerdem"),
         2 => p.sub(text, r"große\1 Rolle"),
-        3 => p.sub_fn(text, |m| format!("{}ichtig", if m.g(1) == "E" { "W" } else { "w" })),
-        4 => p.sub_fn(text, |m| format!("{}otwendig", if m.g(1) == "U" { "N" } else { "n" })),
+        3 => p.sub_fn(text, |m| {
+            format!("{}ichtig", if m.g(1) == "E" { "W" } else { "w" })
+        }),
+        4 => p.sub_fn(text, |m| {
+            format!("{}otwendig", if m.g(1) == "U" { "N" } else { "n" })
+        }),
         5 => p.sub_fn(text, |m| format!("{}etztlich", m.g(1))),
         6 => p.sub(text, "sichern"),
         7 => p.sub(text, r"\1 "),
@@ -972,7 +1227,8 @@ pub fn strip_stock_words(source: &str, sentence: &str, qualifiers: &[String]) ->
     new = MULTI_SPACE.sub(&new, " ");
     if new != sentence
         && keeps_content(source, sentence, &new, qualifiers, true)
-        && issue_score(&sentence_issues(source, &new)) < issue_score(&sentence_issues(source, sentence))
+        && issue_score(&sentence_issues(source, &new))
+            < issue_score(&sentence_issues(source, sentence))
     {
         return new;
     }
@@ -983,7 +1239,11 @@ pub fn new_citations(sentence: &str, rest: &str) -> Vec<String> {
     let act = active();
     let resolve = |c: &str| map_get(&act, c).unwrap_or(c).to_string();
     let seen: BTreeSet<String> = CITATION.findall(rest).iter().map(|c| resolve(c)).collect();
-    CITATION.findall(sentence).into_iter().filter(|c| !seen.contains(&resolve(c))).collect()
+    CITATION
+        .findall(sentence)
+        .into_iter()
+        .filter(|c| !seen.contains(&resolve(c)))
+        .collect()
 }
 
 pub fn bare_reference(sentence: &str) -> bool {
@@ -992,7 +1252,9 @@ pub fn bare_reference(sentence: &str) -> bool {
     let words = py::split(rest);
     CITATION.is_match(sentence)
         && words.len() <= 4
-        && words.iter().all(|w| py::starts_upper(w) || ["et", "al", "und", "sowie", "u.", "a."].contains(w))
+        && words
+            .iter()
+            .all(|w| py::starts_upper(w) || ["et", "al", "und", "sowie", "u.", "a."].contains(w))
 }
 
 pub fn covered_by_rest(sentence: &str, rest: &str, share: f64) -> bool {
@@ -1004,7 +1266,11 @@ pub fn drop_unfounded(source: &str, parts: &[String], strict: bool) -> Vec<Strin
     let mut kept: Vec<String> = Vec::new();
     let joined_all = parts.join(" ");
     for (i, sentence) in parts.iter().enumerate() {
-        let rest: Vec<&str> = parts[..i].iter().chain(parts[i + 1..].iter()).map(|s| s.as_str()).collect();
+        let rest: Vec<&str> = parts[..i]
+            .iter()
+            .chain(parts[i + 1..].iter())
+            .map(|s| s.as_str())
+            .collect();
         let rest = rest.join(" ");
         let carries = CITATION.is_match(sentence) || !missing_facts(sentence, &rest).is_empty();
         let share = if strict { 0.5 } else { 1.0 / 3.0 };
@@ -1013,22 +1279,27 @@ pub fn drop_unfounded(source: &str, parts: &[String], strict: bool) -> Vec<Strin
         }
         if strict
             && (!fragments(sentence).is_empty() || bare_reference(sentence))
-            && !(!new_citations(sentence, &rest).is_empty() || !missing_facts(sentence, &rest).is_empty())
+            && !(!new_citations(sentence, &rest).is_empty()
+                || !missing_facts(sentence, &rest).is_empty())
         {
             continue;
         }
-        if filler_sentences(&joined_all).contains(sentence) && missing_hedges(&extract_hedges(sentence), &rest).is_empty() {
+        if filler_sentences(&joined_all).contains(sentence)
+            && missing_hedges(&extract_hedges(sentence), &rest).is_empty()
+        {
             continue;
         }
         if !kept.is_empty() {
             let kept_text = kept.join(" ");
-            let unique = !new_citations(sentence, &kept_text).is_empty() || !missing_facts(sentence, &rest).is_empty();
+            let unique = !new_citations(sentence, &kept_text).is_empty()
+                || !missing_facts(sentence, &rest).is_empty();
             if !unique {
                 let mut with = kept.clone();
                 with.push(sentence.clone());
                 let masked = _mask(sentence);
                 let masked = py::strip(&masked).to_string();
-                if (repeated_sentences(&with.join(" ")).contains(&masked) || covered_by_rest(sentence, &kept_text, 0.8))
+                if (repeated_sentences(&with.join(" ")).contains(&masked)
+                    || covered_by_rest(sentence, &kept_text, 0.8))
                     && missing_hedges(&extract_hedges(sentence), &rest).is_empty()
                     && added_negations(&kept_text, sentence).is_empty()
                 {
@@ -1052,7 +1323,12 @@ pub fn statement_stems(sentence: &str) -> Stems {
     }
     core_stems(&low)
         .into_iter()
-        .filter(|w| !VERDICT_STEMS.iter().chain(STOCK_STEMS.iter()).any(|p| w.starts_with(p)))
+        .filter(|w| {
+            !VERDICT_STEMS
+                .iter()
+                .chain(STOCK_STEMS.iter())
+                .any(|p| w.starts_with(p))
+        })
         .collect()
 }
 
@@ -1062,9 +1338,12 @@ pub fn unsupported_clauses(source: &str, result: &str) -> Vec<String> {
     for sentence in raw_sentences(result) {
         let cleaned = CITATION.sub(&PLACEHOLDER.sub(&sentence, " "), " ");
         for clause in CLAUSE_SPLIT.split(&cleaned) {
-            let stems: Stems =
-                core_stems(&py::lower(&clause)).into_iter().filter(|w| !STOCK_STEMS.iter().any(|p| w.starts_with(p))).collect();
-            if wc(&clause) >= 4 && stems.len() >= 2 && div(inter(&stems, &have), stems.len()) < 0.34 {
+            let stems: Stems = core_stems(&py::lower(&clause))
+                .into_iter()
+                .filter(|w| !STOCK_STEMS.iter().any(|p| w.starts_with(p)))
+                .collect();
+            if wc(&clause) >= 4 && stems.len() >= 2 && div(inter(&stems, &have), stems.len()) < 0.34
+            {
                 found.push(py::strip_chars(&WS.sub(&clause, " "), " .!?").to_string());
             }
         }
@@ -1111,13 +1390,23 @@ pub fn doubled_clauses(sentence: &str) -> Option<(String, String)> {
 }
 
 pub fn merge_doubled(sentence: &str) -> String {
-    let Some((first, second)) = doubled_clauses(sentence) else { return sentence.to_string() };
+    let Some((first, second)) = doubled_clauses(sentence) else {
+        return sentence.to_string();
+    };
     if !missing_facts(&second, &first).is_empty() {
         return sentence.to_string();
     }
-    let citations: Vec<String> = CITATION.findall(&second).into_iter().filter(|c| !first.contains(c.as_str())).collect();
+    let citations: Vec<String> = CITATION
+        .findall(&second)
+        .into_iter()
+        .filter(|c| !first.contains(c.as_str()))
+        .collect();
     let first = py::rstrip_chars(&first, " .,;");
-    let extra = if citations.is_empty() { String::new() } else { format!(" {}", citations.join(" ")) };
+    let extra = if citations.is_empty() {
+        String::new()
+    } else {
+        format!(" {}", citations.join(" "))
+    };
     format!("{first}{extra}.")
 }
 
@@ -1132,7 +1421,10 @@ pub fn strip_stray_parens(source: &str, text: &str) -> String {
     ECHO_PAREN.sub_fn(&text, |m| {
         let inner = core_stems(m.g(1));
         let rest = core_stems(&text.replace(m.as_str(), " "));
-        if !source.contains(py::strip(m.as_str())) && !inner.is_empty() && div(inter(&inner, &rest), inner.len()) >= 0.6 {
+        if !source.contains(py::strip(m.as_str()))
+            && !inner.is_empty()
+            && div(inter(&inner, &rest), inner.len()) >= 0.6
+        {
             String::new()
         } else {
             m.as_str().to_string()
@@ -1152,7 +1444,10 @@ pub fn drop_repeats(parts: &[String]) -> Vec<String> {
             let mut with = kept.clone();
             with.push(sentence.clone());
             let masked = _mask(sentence);
-            if repeated_sentences(&with.join(" ")).iter().any(|r| r == py::strip(&masked)) || covered_by_rest(sentence, &rest, 0.8)
+            if repeated_sentences(&with.join(" "))
+                .iter()
+                .any(|r| r == py::strip(&masked))
+                || covered_by_rest(sentence, &rest, 0.8)
             {
                 continue;
             }
@@ -1172,7 +1467,10 @@ pub fn dedupe_tokens(parts: &[String]) -> Vec<String> {
         let mut sentence = sentence.clone();
         for token in py::unique(TOKEN.findall(&sentence)) {
             if seen.contains(&token) {
-                let pat = format!(r"(?:\s*,)?(?:\s+(?:und|sowie|bzw\.|oder))?\s*\[?\s*{}\s*\]?", rx::escape(&token));
+                let pat = format!(
+                    r"(?:\s*,)?(?:\s+(?:und|sowie|bzw\.|oder))?\s*\[?\s*{}\s*\]?",
+                    rx::escape(&token)
+                );
                 sentence = rx::dynamic(&pat, false).sub_fn(&sentence, |_| String::new());
             }
             seen.insert(token);
@@ -1202,7 +1500,13 @@ pub fn strip_token_debris(source: &str, text: &str, mapping: &Mapping) -> String
     });
     let mut text = TOKEN_DEBRIS.sub(&text, "");
     if !source.contains('[') {
-        text = BRACKET_DEBRIS.sub_fn(&text, |m| if m.g(1).starts_with('\x01') { m.g(1).to_string() } else { String::new() });
+        text = BRACKET_DEBRIS.sub_fn(&text, |m| {
+            if m.g(1).starts_with('\x01') {
+                m.g(1).to_string()
+            } else {
+                String::new()
+            }
+        });
     }
     let text = HIDDEN.sub_fn(&text, |m| keep[m.g(1).parse::<usize>().unwrap()].clone());
     SPACE_PUNCT6.sub(&DOUBLE_SPACE.sub(&text, " "), r"\1")
@@ -1212,7 +1516,10 @@ crate::re!(CLUMP, r#"⟦Q[a-z]+⟧(?:\s*⟦Q[a-z]+⟧)+"#);
 
 pub fn clumped_citations(source: &str, sentence: &str) -> bool {
     let src = WS.sub(source, " ");
-    CLUMP.findall(sentence).iter().any(|run| !src.contains(WS.sub(run, " ").as_str()))
+    CLUMP
+        .findall(sentence)
+        .iter()
+        .any(|run| !src.contains(WS.sub(run, " ").as_str()))
 }
 
 crate::re!(COMMA_WS, r#",\s+"#);
@@ -1228,7 +1535,11 @@ pub fn strip_quote_echo(parts: &[String], mapping: &Mapping) -> Vec<String> {
         let mut sentence = sentence.clone();
         for (token, original) in mapping {
             let n = py::clen(original);
-            let inner = if n >= 2 { py::strip(py::slice(original, 1, n - 1)) } else { "" };
+            let inner = if n >= 2 {
+                py::strip(py::slice(original, 1, n - 1))
+            } else {
+                ""
+            };
             if token.starts_with("⟦Z") && !inner.is_empty() {
                 let pat = format!(r"(?<!\w){}\s+{}", rx::escape(inner), rx::escape(token));
                 let t = token.clone();
@@ -1239,17 +1550,27 @@ pub fn strip_quote_echo(parts: &[String], mapping: &Mapping) -> Vec<String> {
             Some(c) if ".!?".contains(c) => c.to_string(),
             _ => String::new(),
         };
-        let body = if end.is_empty() { sentence.as_str() } else { py::drop_last(&sentence) };
+        let body = if end.is_empty() {
+            sentence.as_str()
+        } else {
+            py::drop_last(&sentence)
+        };
         let clauses = COMMA_WS.split(body);
         let mut kept: Vec<String> = clauses.iter().take(1).cloned().collect();
         for c in clauses.iter().skip(1) {
             let cs = core_stems(c);
-            let echo = quotes.iter().any(|q| div(inter(&cs, q), q.len()) >= 0.7 && cs.difference(q).count() <= 2);
+            let echo = quotes
+                .iter()
+                .any(|q| div(inter(&cs, q), q.len()) >= 0.7 && cs.difference(q).count() <= 2);
             if TOKEN.is_match(c) || !echo {
                 kept.push(c.clone());
             }
         }
-        out.push(if kept.len() < clauses.len() { format!("{}{}", kept.join(", "), end) } else { sentence });
+        out.push(if kept.len() < clauses.len() {
+            format!("{}{}", kept.join(", "), end)
+        } else {
+            sentence
+        });
     }
     out
 }
@@ -1279,7 +1600,13 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
     let mut parts = parts.to_vec();
     let mut changes = 0usize;
 
-    fn put(parts: &mut Vec<String>, changes: &mut usize, originals: &[String], original: &str, at: Option<usize>) {
+    fn put(
+        parts: &mut Vec<String>,
+        changes: &mut usize,
+        originals: &[String],
+        original: &str,
+        at: Option<usize>,
+    ) {
         *changes += 1;
         if parts.iter().any(|p| p == original) {
             return;
@@ -1297,7 +1624,8 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
             parts[i] = original.to_string();
         } else {
             let idx = originals.iter().position(|o| o == original).unwrap();
-            let position = py::round(idx as f64 * parts.len() as f64 / originals.len().max(1) as f64) as usize;
+            let position =
+                py::round(idx as f64 * parts.len() as f64 / originals.len().max(1) as f64) as usize;
             let position = position.min(parts.len());
             parts.insert(position, original.to_string());
         }
@@ -1308,7 +1636,10 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
 
     for _ in 0..(3 * originals.len() + 3) {
         let text = parts.join(" ");
-        if let Some(invented) = parts.iter().position(|p| !added_facts(source, p).is_empty()) {
+        if let Some(invented) = parts
+            .iter()
+            .position(|p| !added_facts(source, p).is_empty())
+        {
             let best = closest(&parts, invented);
             if overlap(&originals[best], &parts[invented]) >= 0.3 {
                 let o = originals[best].clone();
@@ -1327,7 +1658,11 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
         let moved = misplaced_citations(source, &text);
         if let Some((citation, _)) = moved.first() {
             let at = parts.iter().position(|p| p.contains(citation.as_str()));
-            let o = originals.iter().find(|o| o.contains(citation.as_str())).expect("StopIteration").clone();
+            let o = originals
+                .iter()
+                .find(|o| o.contains(citation.as_str()))
+                .expect("StopIteration")
+                .clone();
             put(&mut parts, &mut changes, &originals, &o, at);
             continue;
         }
@@ -1347,9 +1682,9 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
         if !complete {
             break;
         }
-        if let Some(linked) =
-            parts.iter().position(|p| !originals.contains(p) && !sentence_issues(source, p).verknuepfung.is_empty())
-        {
+        if let Some(linked) = parts.iter().position(|p| {
+            !originals.contains(p) && !sentence_issues(source, p).verknuepfung.is_empty()
+        }) {
             let o = originals[closest(&parts, linked)].clone();
             put(&mut parts, &mut changes, &originals, &o, Some(linked));
             continue;
@@ -1379,11 +1714,16 @@ pub fn restore_facts(source: &str, parts: &[String], complete: bool) -> (Vec<Str
             }
         }
         for hedge in missing_hedges(&extract_hedges(source), &text) {
-            if let Some(o) = originals.iter().find(|o| extract_hedges(o).contains(&hedge) && !parts.contains(o)) {
+            if let Some(o) = originals
+                .iter()
+                .find(|o| extract_hedges(o).contains(&hedge) && !parts.contains(o))
+            {
                 lost.push(o.clone());
             }
         }
-        let Some(first) = lost.first().cloned() else { break };
+        let Some(first) = lost.first().cloned() else {
+            break;
+        };
         put(&mut parts, &mut changes, &originals, &first, None);
     }
     (parts, changes)
@@ -1438,7 +1778,8 @@ fn number_word(n: &str) -> Option<&'static str> {
 }
 
 pub fn missing_facts(source: &str, result: &str) -> Vec<String> {
-    let have: BTreeSet<(String, String)> = facts(result).into_iter().map(|(n, u, _)| (n, u)).collect();
+    let have: BTreeSet<(String, String)> =
+        facts(result).into_iter().map(|(n, u, _)| (n, u)).collect();
     let numbers: BTreeSet<&String> = have.iter().map(|(n, _)| n).collect();
     let mut missing: Vec<String> = Vec::new();
     for (number, unit, surface) in facts(&CITATION.sub(source, " ")) {
@@ -1452,10 +1793,14 @@ pub fn missing_facts(source: &str, result: &str) -> Vec<String> {
             } else {
                 String::new()
             };
-            spelled = !after.is_empty() && rx::dynamic(&format!(r"\bein(?:e[nmrs]?)?\s+{after}"), true).is_match(result);
+            spelled = !after.is_empty()
+                && rx::dynamic(&format!(r"\bein(?:e[nmrs]?)?\s+{after}"), true).is_match(result);
         }
-        let present =
-            if !unit.is_empty() { have.contains(&(number.clone(), unit.clone())) } else { numbers.contains(&number) };
+        let present = if !unit.is_empty() {
+            have.contains(&(number.clone(), unit.clone()))
+        } else {
+            numbers.contains(&number)
+        };
         if !present && !spelled && !missing.contains(&surface) {
             missing.push(surface);
         }
@@ -1464,7 +1809,10 @@ pub fn missing_facts(source: &str, result: &str) -> Vec<String> {
 }
 
 pub fn added_facts(source: &str, result: &str) -> Vec<String> {
-    let mut have: BTreeSet<String> = FACT.findall(&CITATION.sub(source, " ")).into_iter().collect();
+    let mut have: BTreeSet<String> = FACT
+        .findall(&CITATION.sub(source, " "))
+        .into_iter()
+        .collect();
     for citation in CITATION.findall(source) {
         if !result.contains(citation.as_str()) && narrative_citation(&citation, result) {
             have.extend(citation_parts(&citation).1);
@@ -1506,7 +1854,10 @@ pub fn new_connectors(source: &str, result: &str) -> Vec<(String, usize, Vec<Str
             let pattern = connector_re(word);
             let extra = pattern.count(result) as i64 - pattern.count(source) as i64;
             if extra > 0 {
-                let where_ = sentences(result).into_iter().filter(|s| pattern.is_match(s)).collect();
+                let where_ = sentences(result)
+                    .into_iter()
+                    .filter(|s| pattern.is_match(s))
+                    .collect();
                 found.push((connector_name(word), extra as usize, where_));
             }
         }
@@ -1523,7 +1874,12 @@ pub fn unsupported_sentences(source: &str, result: &str, share: f64) -> Vec<Stri
         if facts(&sentence).iter().any(|f| numbers.contains(&f.0)) {
             continue;
         }
-        if stems.len() >= 2 && div(stems.iter().filter(|st| text.contains(st.as_str())).count(), stems.len()) < share {
+        if stems.len() >= 2
+            && div(
+                stems.iter().filter(|st| text.contains(st.as_str())).count(),
+                stems.len(),
+            ) < share
+        {
             found.push(sentence);
         }
     }
@@ -1531,7 +1887,11 @@ pub fn unsupported_sentences(source: &str, result: &str, share: f64) -> Vec<Stri
 }
 
 pub fn year_as_publication(source: &str, result: &str) -> Vec<String> {
-    let have: BTreeSet<String> = PUBLICATION_YEAR.find_iter(source).iter().map(|m| py::lower(m.as_str())).collect();
+    let have: BTreeSet<String> = PUBLICATION_YEAR
+        .find_iter(source)
+        .iter()
+        .map(|m| py::lower(m.as_str()))
+        .collect();
     py::unique(
         PUBLICATION_YEAR
             .find_iter(result)
@@ -1548,7 +1908,9 @@ pub fn misplaced_citations(source: &str, result: &str) -> Vec<(String, String)> 
         let masked = _mask(&citation);
         let before = src.iter().find(|s| s.contains(masked.as_str()));
         let after = out.iter().find(|s| s.contains(masked.as_str()));
-        let (Some(before), Some(after)) = (before, after) else { continue };
+        let (Some(before), Some(after)) = (before, after) else {
+            continue;
+        };
         let stems = core_stems(before);
         if !stems.is_empty() && div(inter(&stems, &core_stems(after)), stems.len()) < 0.4 {
             let claim = CITATION.sub(&before.replace(masked.as_str(), ""), "");
@@ -1563,7 +1925,11 @@ pub fn repeated_sentences(result: &str) -> Vec<String> {
     let mut repeated = Vec::new();
     for sentence in sentences(result) {
         let stems = core_stems(&sentence);
-        if stems.len() >= 4 && seen.iter().any(|s| div(inter(&stems, s), stems.len().min(s.len())) >= 0.6) {
+        if stems.len() >= 4
+            && seen
+                .iter()
+                .any(|s| div(inter(&stems, s), stems.len().min(s.len())) >= 0.6)
+        {
             repeated.push(sentence.clone());
         }
         if stems.len() >= 4 {
@@ -1576,15 +1942,32 @@ pub fn repeated_sentences(result: &str) -> Vec<String> {
 crate::re!(PAREN_NAME, r#"\([A-ZÄÖÜ][\wäöüß-]{3,}\)"#);
 
 pub fn extract_qualifiers(paragraph: &str) -> Vec<String> {
-    let mut found: Vec<String> = QUALIFIER_PP.find_iter(paragraph).iter().map(|m| m.as_str().to_string()).collect();
-    found.extend(QUALIFIER_ADJ.find_iter(paragraph).iter().map(|m| m.as_str().to_string()));
-    found.extend(PAREN_NAME.find_iter(paragraph).iter().map(|m| m.as_str().to_string()));
+    let mut found: Vec<String> = QUALIFIER_PP
+        .find_iter(paragraph)
+        .iter()
+        .map(|m| m.as_str().to_string())
+        .collect();
+    found.extend(
+        QUALIFIER_ADJ
+            .find_iter(paragraph)
+            .iter()
+            .map(|m| m.as_str().to_string()),
+    );
+    found.extend(
+        PAREN_NAME
+            .find_iter(paragraph)
+            .iter()
+            .map(|m| m.as_str().to_string()),
+    );
     let mut kept = Vec::new();
     let mut stems: Vec<Stems> = Vec::new();
     for item in found {
         let core = core_stems(&item);
         let last = py::lower(py::split(&item).last().copied().unwrap_or(""));
-        if GENERIC_NOUNS.contains(&last.as_str()) || core.is_empty() || stems.iter().any(|o| core.is_subset(o)) {
+        if GENERIC_NOUNS.contains(&last.as_str())
+            || core.is_empty()
+            || stems.iter().any(|o| core.is_subset(o))
+        {
             continue;
         }
         kept.push(item);
@@ -1595,11 +1978,19 @@ pub fn extract_qualifiers(paragraph: &str) -> Vec<String> {
 
 pub fn missing_qualifiers(qualifiers: &[String], result: &str) -> Vec<String> {
     let have = core_stems(result);
-    qualifiers.iter().filter(|q| !core_stems(q).is_subset(&have)).cloned().collect()
+    qualifiers
+        .iter()
+        .filter(|q| !core_stems(q).is_subset(&have))
+        .cloned()
+        .collect()
 }
 
 fn hedge_words(name: &str) -> &'static [&'static str] {
-    HEDGE_GROUPS.iter().find(|(k, _)| *k == name).map(|(_, v)| *v).unwrap()
+    HEDGE_GROUPS
+        .iter()
+        .find(|(k, _)| *k == name)
+        .map(|(_, v)| *v)
+        .unwrap()
 }
 
 pub fn _has_any(words: &[&str], text: &str) -> bool {
@@ -1616,7 +2007,11 @@ pub fn _has_any(words: &[&str], text: &str) -> bool {
 pub fn extract_hedges(paragraph: &str) -> Vec<String> {
     let mut found = Vec::new();
     for (name, words) in HEDGE_GROUPS {
-        let take = if ["muss", "kann", "soll", "darf"].contains(name) { 4 } else { 1 };
+        let take = if ["muss", "kann", "soll", "darf"].contains(name) {
+            4
+        } else {
+            1
+        };
         if _has_any(&words[..take.min(words.len())], paragraph) {
             found.push(name.to_string());
         }
@@ -1625,14 +2020,22 @@ pub fn extract_hedges(paragraph: &str) -> Vec<String> {
 }
 
 pub fn missing_hedges(hedges: &[String], result: &str) -> Vec<String> {
-    hedges.iter().filter(|h| !_has_any(hedge_words(h), result)).cloned().collect()
+    hedges
+        .iter()
+        .filter(|h| !_has_any(hedge_words(h), result))
+        .cloned()
+        .collect()
 }
 
 pub fn _negations(text: &str) -> usize {
     NEGATION.count(&NEGATION_IDIOMS.sub(text, " "))
 }
 
-crate::re!(NEG_PHRASE, r#"\b(?:nicht|kein\w*|nie|weder)\s+(?:\w+\s+){0,1}\w+"#, i);
+crate::re!(
+    NEG_PHRASE,
+    r#"\b(?:nicht|kein\w*|nie|weder)\s+(?:\w+\s+){0,1}\w+"#,
+    i
+);
 
 pub fn missing_negations(source: &str, result: &str) -> Vec<String> {
     let outs = raw_sentences(result);
@@ -1641,15 +2044,23 @@ pub fn missing_negations(source: &str, result: &str) -> Vec<String> {
         if _negations(&original) == 0 {
             continue;
         }
-        let near: Vec<&String> = outs.iter().filter(|s| overlap(&original, s) >= 0.3).collect();
+        let near: Vec<&String> = outs
+            .iter()
+            .filter(|s| overlap(&original, s) >= 0.3)
+            .collect();
         if near.iter().any(|s| _negations(s) > 0) {
             continue;
         }
-        let phrases: Vec<String> = NEG_PHRASE.find_iter(&original).iter().map(|m| m.as_str().to_string()).collect();
+        let phrases: Vec<String> = NEG_PHRASE
+            .find_iter(&original)
+            .iter()
+            .map(|m| m.as_str().to_string())
+            .collect();
         let kept = phrases.iter().any(|p| {
             let tail = py::split(p)[1..].join(" ");
             let ps = core_stems(&tail);
-            outs.iter().any(|s| _negations(s) > 0 && !ps.is_empty() && ps.is_subset(&core_stems(s)))
+            outs.iter()
+                .any(|s| _negations(s) > 0 && !ps.is_empty() && ps.is_subset(&core_stems(s)))
         });
         if !kept {
             lost.push(original);
@@ -1664,13 +2075,23 @@ pub fn filler_sentences(result: &str) -> Vec<String> {
         let parts = raw_sentences(&paragraph);
         for (i, sentence) in parts.iter().enumerate() {
             let n = wc(sentence);
-            if !(3..=12).contains(&n) || !sentence.ends_with('.') || !facts(sentence).is_empty() || CITATION.is_match(sentence) {
+            if !(3..=12).contains(&n)
+                || !sentence.ends_with('.')
+                || !facts(sentence).is_empty()
+                || CITATION.is_match(sentence)
+            {
                 continue;
             }
-            let content: Stems =
-                core_stems(sentence).into_iter().filter(|w| !VERDICT_STEMS.iter().any(|p| w.starts_with(p))).collect();
-            let neighbours: Vec<&String> =
-                [i.checked_sub(1), Some(i + 1)].into_iter().flatten().filter(|&j| j < parts.len()).map(|j| &parts[j]).collect();
+            let content: Stems = core_stems(sentence)
+                .into_iter()
+                .filter(|w| !VERDICT_STEMS.iter().any(|p| w.starts_with(p)))
+                .collect();
+            let neighbours: Vec<&String> = [i.checked_sub(1), Some(i + 1)]
+                .into_iter()
+                .flatten()
+                .filter(|&j| j < parts.len())
+                .map(|j| &parts[j])
+                .collect();
             if neighbours.is_empty() {
                 continue;
             }
@@ -1702,7 +2123,10 @@ crate::re!(ENDS_SENTENCE, r#"[.!?]\s*$"#);
 
 pub fn is_heading(line: &str) -> bool {
     let line = py::strip(line);
-    !line.is_empty() && wc(line) <= 14 && !ENDS_SENTENCE.is_match(line) && HEADING.matches_start(line)
+    !line.is_empty()
+        && wc(line) <= 14
+        && !ENDS_SENTENCE.is_match(line)
+        && HEADING.matches_start(line)
 }
 
 pub fn is_structural(line: &str) -> bool {
@@ -1735,10 +2159,25 @@ pub fn split_blocks(text: &str) -> (Vec<String>, Vec<String>) {
         let starts_new = STARTS_NEW.matches_start(nxt);
         let ends = LINE_ENDS.is_match(line) || (is_heading(line) && starts_new);
         let newlines = sep.matches('\n').count();
-        if sep.is_empty() || newlines > 1 || ends || is_heading(nxt) || is_structural(nxt) || is_structural(line) {
+        if sep.is_empty()
+            || newlines > 1
+            || ends
+            || is_heading(nxt)
+            || is_structural(nxt)
+            || is_structural(line)
+        {
             if !current.is_empty() {
                 blocks.push(current.clone());
-                seps.push(if newlines > 1 { "\n\n" } else if !sep.is_empty() { "\n" } else { "" }.to_string());
+                seps.push(
+                    if newlines > 1 {
+                        "\n\n"
+                    } else if !sep.is_empty() {
+                        "\n"
+                    } else {
+                        ""
+                    }
+                    .to_string(),
+                );
             }
             current.clear();
         }
@@ -1751,7 +2190,10 @@ crate::re!(CHAPTER, r#"\d+(?:\.\d+)*\s+\S"#);
 
 pub fn protected_blocks(blocks: &[String]) -> BTreeSet<usize> {
     let mut protected = BTreeSet::new();
-    if let Some(toc) = blocks.iter().position(|b| TOC_HEAD.matches_start(py::strip(b))) {
+    if let Some(toc) = blocks
+        .iter()
+        .position(|b| TOC_HEAD.matches_start(py::strip(b)))
+    {
         protected.extend(0..toc);
     }
     let mut zone: Option<&str> = None;
@@ -1764,7 +2206,11 @@ pub fn protected_blocks(blocks: &[String]) -> BTreeSet<usize> {
             zone = None;
         }
         if zone.is_none() && ZONE_HEAD.matches_start(text) {
-            zone = Some(if TOC_HEAD.matches_start(text) { "toc" } else { "end" });
+            zone = Some(if TOC_HEAD.matches_start(text) {
+                "toc"
+            } else {
+                "end"
+            });
         }
         if zone.is_some() {
             protected.insert(i);
@@ -1785,7 +2231,13 @@ pub fn paragraphs(text: &str) -> Vec<String> {
 crate::re!(BLANK_LINE, r#"\n\s*\n"#);
 
 pub fn raw_paragraphs(text: &str) -> Vec<String> {
-    BLANK_LINE.split(text).iter().map(|p| py::strip(p)).filter(|p| !p.is_empty()).map(|p| p.to_string()).collect()
+    BLANK_LINE
+        .split(text)
+        .iter()
+        .map(|p| py::strip(p))
+        .filter(|p| !p.is_empty())
+        .map(|p| p.to_string())
+        .collect()
 }
 
 pub fn shrinkage(source: &str, result: &str) -> i64 {
@@ -1800,7 +2252,12 @@ pub fn aligned_blocks(source: &str, result: &str) -> Vec<(usize, String, String)
     let old = split_blocks(source).0;
     let new = split_blocks(result).0;
     if old.len() == new.len() {
-        return old.into_iter().zip(new).enumerate().map(|(i, (a, b))| (i, a, b)).collect();
+        return old
+            .into_iter()
+            .zip(new)
+            .enumerate()
+            .map(|(i, (a, b))| (i, a, b))
+            .collect();
     }
     let mut out = Vec::new();
     let mut j = 0;
@@ -1839,9 +2296,16 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
     }
     let mut pairs = rewritten_pairs(source, result);
     if pairs.is_empty() {
-        pairs = paragraphs(source).into_iter().zip(paragraphs(result)).collect();
+        pairs = paragraphs(source)
+            .into_iter()
+            .zip(paragraphs(result))
+            .collect();
     }
-    let body = pairs.iter().map(|(_, b)| b.as_str()).collect::<Vec<_>>().join(" ");
+    let body = pairs
+        .iter()
+        .map(|(_, b)| b.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
     let fragmentary: Vec<String> = pairs.iter().flat_map(|(_, b)| fragments(b)).collect();
     if strict && !fragmentary.is_empty() {
         let f: Vec<String> = fragmentary.iter().map(|f| format!("\"{f}\"")).collect();
@@ -1855,19 +2319,46 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
     if !lost.is_empty() {
         parts.push(format!("Einschränkung fehlt: {}", lost.join("; ")));
     }
-    let weaker: Vec<String> = pairs.iter().flat_map(|(a, b)| missing_hedges(&extract_hedges(a), b)).collect();
+    let weaker: Vec<String> = pairs
+        .iter()
+        .flat_map(|(a, b)| missing_hedges(&extract_hedges(a), b))
+        .collect();
     if !weaker.is_empty() {
-        parts.push(format!("Abschwächung fehlt, Aussage jetzt absoluter: {}", py::unique(weaker).join(", ")));
+        parts.push(format!(
+            "Abschwächung fehlt, Aussage jetzt absoluter: {}",
+            py::unique(weaker).join(", ")
+        ));
     }
-    for s in pairs.iter().flat_map(|(a, b)| missing_attributions(a, b, None)) {
-        parts.push(format!("Autor nicht mehr genannt, jetzt eigene Behauptung: \"{}\"", py::head(&s, 60)));
+    for s in pairs
+        .iter()
+        .flat_map(|(a, b)| missing_attributions(a, b, None))
+    {
+        parts.push(format!(
+            "Autor nicht mehr genannt, jetzt eigene Behauptung: \"{}\"",
+            py::head(&s, 60)
+        ));
     }
     for s in pairs.iter().flat_map(|(a, b)| missing_subjunctive(a, b)) {
-        parts.push(format!("Konjunktiv der Wiedergabe fehlt: \"{}\"", py::head(&s, 60)));
+        parts.push(format!(
+            "Konjunktiv der Wiedergabe fehlt: \"{}\"",
+            py::head(&s, 60)
+        ));
     }
-    let changed: Vec<String> = QUOTE.findall(source).into_iter().filter(|q| !result.contains(q.as_str())).collect();
+    let changed: Vec<String> = QUOTE
+        .findall(source)
+        .into_iter()
+        .filter(|q| !result.contains(q.as_str()))
+        .collect();
     if !changed.is_empty() {
-        parts.push(format!("Zitat verändert oder fehlt: {}", changed.iter().take(3).cloned().collect::<Vec<_>>().join(" / ")));
+        parts.push(format!(
+            "Zitat verändert oder fehlt: {}",
+            changed
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" / ")
+        ));
     }
     for s in pairs.iter().flat_map(|(a, b)| missing_negations(a, b)) {
         parts.push(format!("Verneinung fehlt: \"{}\"", py::head(&s, 60)));
@@ -1876,7 +2367,10 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
         parts.push(format!("Aussage fehlt: \"{}\"", py::head(&s, 60)));
     }
     for c in pairs.iter().flat_map(|(a, b)| unsupported_clauses(a, b)) {
-        parts.push(format!("Teilsatz ohne Grundlage, prüfen: \"{}\"", py::head(&c, 60)));
+        parts.push(format!(
+            "Teilsatz ohne Grundlage, prüfen: \"{}\"",
+            py::head(&c, 60)
+        ));
     }
     for s in pairs.iter().flat_map(|(a, b)| added_negations(a, b)) {
         parts.push(format!("Verneinung dazugekommen: \"{}\"", py::head(&s, 60)));
@@ -1905,12 +2399,21 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
     }
     let links = new_connectors(source, result);
     if !links.is_empty() {
-        let l: Vec<String> = links.iter().map(|(w, e, _)| format!("{w} ({e}×)")).collect();
-        parts.push(format!("neue Begründung oder Gegensatz, prüfen: {}", l.join(", ")));
+        let l: Vec<String> = links
+            .iter()
+            .map(|(w, e, _)| format!("{w} ({e}×)"))
+            .collect();
+        parts.push(format!(
+            "neue Begründung oder Gegensatz, prüfen: {}",
+            l.join(", ")
+        ));
     }
     let unsup = unsupported_sentences(source, result, 1.0 / 3.0);
     if !unsup.is_empty() {
-        let l: Vec<String> = unsup.iter().map(|s| format!("\"{}\"", py::head(s, 50))).collect();
+        let l: Vec<String> = unsup
+            .iter()
+            .map(|s| format!("\"{}\"", py::head(s, 50)))
+            .collect();
         parts.push(format!("ohne Grundlage im Original: {}", l.join(" / ")));
     }
     let gone = missing_facts(source, result);
@@ -1919,20 +2422,29 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
     }
     let added = added_facts(source, result);
     if !added.is_empty() {
-        parts.push(format!("neu, steht nicht im Original: {}", added.join(", ")));
+        parts.push(format!(
+            "neu, steht nicht im Original: {}",
+            added.join(", ")
+        ));
     }
     let shorter = shrinkage(source, result);
     if shorter > 30 {
         parts.push(format!("Ausgabe ist {shorter} % kürzer als das Original"));
     }
-    let same: usize = pairs.iter().map(|(a, b)| unchanged_sentences(a, b, 0.8).len()).sum();
+    let same: usize = pairs
+        .iter()
+        .map(|(a, b)| unchanged_sentences(a, b, 0.8).len())
+        .sum();
     if same > 1 {
         parts.push(format!("{same} Sätze kaum verändert"));
     }
     if parts.is_empty() {
         String::new()
     } else {
-        format!("Achtung: {}. Gegenlesen oder noch einmal umschreiben.", parts.join("  ·  "))
+        format!(
+            "Achtung: {}. Gegenlesen oder noch einmal umschreiben.",
+            parts.join("  ·  ")
+        )
     }
 }
 
@@ -1951,7 +2463,11 @@ pub fn _searchable(text: &str) -> String {
 }
 
 pub fn quotes_not_in_sources(text: &str, sources: &[String]) -> Vec<String> {
-    let haystack = sources.iter().map(|s| _searchable(s)).collect::<Vec<_>>().join(" ");
+    let haystack = sources
+        .iter()
+        .map(|s| _searchable(s))
+        .collect::<Vec<_>>()
+        .join(" ");
     let mut missing = Vec::new();
     for quote in py::unique(QUOTE.findall(text)) {
         let needle = _searchable(&quote);
@@ -1979,8 +2495,9 @@ pub fn citations_not_in_sources(text: &str, sources: &[String]) -> Vec<String> {
                 .filter(|a| !["S", "Vgl", "Editors"].contains(&a.as_str()))
                 .collect();
             let years = YEAR.findall(part);
-            if authors.iter().any(|a| !rx::dynamic(&format!(r"\b{}\b", rx::escape(a)), false).is_match(&haystack))
-                || years.iter().any(|y| !haystack.contains(y.as_str()))
+            if authors.iter().any(|a| {
+                !rx::dynamic(&format!(r"\b{}\b", rx::escape(a)), false).is_match(&haystack)
+            }) || years.iter().any(|y| !haystack.contains(y.as_str()))
             {
                 missing.push(py::strip(part).to_string());
             }
@@ -1997,11 +2514,17 @@ pub fn source_hints(text: &str, sources: &[String]) -> String {
     let quotes = quotes_not_in_sources(text, sources);
     if !quotes.is_empty() {
         let q: Vec<&str> = quotes.iter().map(|q| py::head(q, 70)).collect();
-        hints.push(format!("Zitat nicht in den Quellen gefunden: {}", q.join(" / ")));
+        hints.push(format!(
+            "Zitat nicht in den Quellen gefunden: {}",
+            q.join(" / ")
+        ));
     }
     let citations = citations_not_in_sources(text, sources);
     if !citations.is_empty() {
-        hints.push(format!("Quelle nicht in den geladenen Dateien: {}", citations.join("; ")));
+        hints.push(format!(
+            "Quelle nicht in den geladenen Dateien: {}",
+            citations.join("; ")
+        ));
     }
     if hints.is_empty() {
         "Quellen-Check: alle Zitate und Angaben gefunden.".to_string()
@@ -2019,7 +2542,12 @@ pub fn verdict(need_vram: f64, need_ram: f64, ram: Option<f64>, vram: Option<f64
         }
     }
     let Some(ram) = ram else { return String::new() };
-    if py::round(ram) as f64 >= need_ram { "läuft, aber langsamer" } else { "zu groß für diesen Rechner" }.into()
+    if py::round(ram) as f64 >= need_ram {
+        "läuft, aber langsamer"
+    } else {
+        "zu groß für diesen Rechner"
+    }
+    .into()
 }
 
 pub fn backup_path(executable: &str) -> String {
@@ -2027,7 +2555,11 @@ pub fn backup_path(executable: &str) -> String {
     match (p.extension(), p.file_stem()) {
         (Some(ext), Some(_)) => {
             let ext = ext.to_string_lossy();
-            format!("{}.old.{}", &executable[..executable.len() - ext.len() - 1], ext)
+            format!(
+                "{}.old.{}",
+                &executable[..executable.len() - ext.len() - 1],
+                ext
+            )
         }
         _ => format!("{executable}.old"),
     }

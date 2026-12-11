@@ -7,6 +7,8 @@
 pub mod consts;
 pub mod difflib;
 pub mod mt;
+pub mod pipeline;
 pub mod py;
 pub mod rx;
+pub mod store;
 pub mod text;

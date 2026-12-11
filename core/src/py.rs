@@ -160,7 +160,10 @@ pub fn argmax_first<T>(items: &[T], mut key: impl FnMut(&T) -> f64) -> Option<us
 
 /// Python-`str` eines kleinen Zahlenwerts in einer Liste: `", ".join(map(str, ints))`.
 pub fn join_ints(v: &[i64], sep: &str) -> String {
-    v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(sep)
+    v.iter()
+        .map(|n| n.to_string())
+        .collect::<Vec<_>>()
+        .join(sep)
 }
 
 #[cfg(test)]

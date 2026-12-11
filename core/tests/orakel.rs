@@ -8,14 +8,19 @@ use humanizer_core::text::{self as h, Issues, Mapping};
 use serde_json::{json, Value};
 
 fn fixtures(name: &str) -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(name)
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
+        .join(name)
 }
 
 struct A<'a>(&'a serde_json::Map<String, Value>);
 
 impl<'a> A<'a> {
     fn v(&self, k: &str) -> &'a Value {
-        self.0.get(k).unwrap_or_else(|| panic!("Argument {k} fehlt"))
+        self.0
+            .get(k)
+            .unwrap_or_else(|| panic!("Argument {k} fehlt"))
     }
     fn s(&self, k: &str) -> &'a str {
         self.v(k).as_str().unwrap()
@@ -41,7 +46,12 @@ impl<'a> A<'a> {
         }
     }
     fn vi(&self, k: &str) -> Vec<i64> {
-        self.v(k).as_array().unwrap().iter().map(|x| x.as_i64().unwrap()).collect()
+        self.v(k)
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_i64().unwrap())
+            .collect()
     }
     fn set(&self, k: &str) -> BTreeSet<String> {
         strs(self.v(k)).into_iter().collect()
@@ -52,11 +62,19 @@ impl<'a> A<'a> {
 }
 
 fn strs(v: &Value) -> Vec<String> {
-    v.as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect()
+    v.as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_str().unwrap().to_string())
+        .collect()
 }
 
 fn mapping(v: &Value) -> Mapping {
-    v.as_object().unwrap().iter().map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string())).collect()
+    v.as_object()
+        .unwrap()
+        .iter()
+        .map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string()))
+        .collect()
 }
 
 fn map_json(m: &Mapping) -> Value {
@@ -92,25 +110,40 @@ fn call(f: &str, a: &A) -> Value {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|p| (p[0].as_u64().unwrap() as usize, p[1].as_u64().unwrap() as usize))
+                .map(|p| {
+                    (
+                        p[0].as_u64().unwrap() as usize,
+                        p[1].as_u64().unwrap() as usize,
+                    )
+                })
                 .collect();
             json!(h::changed_share(a.s("new"), &added))
         }
         "chunks" => json!(h::chunks(a.s("paragraph"))),
         "citation_parts" => json!(h::citation_parts(a.s("citation"))),
-        "citations_not_in_sources" => json!(h::citations_not_in_sources(a.s("text"), &a.vs("sources"))),
+        "citations_not_in_sources" => {
+            json!(h::citations_not_in_sources(a.s("text"), &a.vs("sources")))
+        }
         "clean_reply" => json!(h::clean_reply(a.s("reply"))),
         "clumped_citations" => json!(h::clumped_citations(a.s("source"), a.s("sentence"))),
         "connector_name" => json!(h::connector_name(a.s("pattern"))),
         "core_stems" => json!(h::core_stems(a.s("text"))),
-        "covered_by_rest" => json!(h::covered_by_rest(a.s("sentence"), a.s("rest"), a.f("share"))),
+        "covered_by_rest" => json!(h::covered_by_rest(
+            a.s("sentence"),
+            a.s("rest"),
+            a.f("share")
+        )),
         "crutches" => json!(h::crutches(a.s("result"))),
         "dedupe_tokens" => json!(h::dedupe_tokens(&a.vs("parts"))),
         "diff_spans" => json!(h::diff_spans(a.s("old"), a.s("new"))),
         "doubled_citations" => json!(h::doubled_citations(a.s("source"), a.s("result"))),
         "doubled_clauses" => json!(h::doubled_clauses(a.s("sentence"))),
         "drop_repeats" => json!(h::drop_repeats(&a.vs("parts"))),
-        "drop_unfounded" => json!(h::drop_unfounded(a.s("source"), &a.vs("parts"), a.b("strict"))),
+        "drop_unfounded" => json!(h::drop_unfounded(
+            a.s("source"),
+            &a.vs("parts"),
+            a.b("strict")
+        )),
         "dropped_statements" => json!(h::dropped_statements(a.s("source"), a.s("result"))),
         "echo_pairs" => json!(h::echo_pairs(a.s("result"))),
         "extract_hedges" => json!(h::extract_hedges(a.s("paragraph"))),
@@ -127,15 +160,29 @@ fn call(f: &str, a: &A) -> Value {
         "is_structural" => json!(h::is_structural(a.s("line"))),
         "issue_score" => json!(h::issue_score(&Issues::from_json(a.v("issues")))),
         "keeps_content" => {
-            json!(h::keeps_content(a.s("source"), a.s("old"), a.s("new"), &a.vs("qualifiers"), a.b("loose")))
+            json!(h::keeps_content(
+                a.s("source"),
+                a.s("old"),
+                a.s("new"),
+                &a.vs("qualifiers"),
+                a.b("loose")
+            ))
         }
         "keeps_statement" => json!(h::keeps_statement(a.s("old"), a.s("new"))),
         "merge_doubled" => json!(h::merge_doubled(a.s("sentence"))),
         "meta_talk" => json!(h::meta_talk(a.s("source"), a.s("text"))),
         "misplaced_citations" => json!(h::misplaced_citations(a.s("source"), a.s("result"))),
         "missing_attributions" => {
-            let names = if a.v("names").is_null() { None } else { Some(a.set("names")) };
-            json!(h::missing_attributions(a.s("source"), a.s("result"), names.as_ref()))
+            let names = if a.v("names").is_null() {
+                None
+            } else {
+                Some(a.set("names"))
+            };
+            json!(h::missing_attributions(
+                a.s("source"),
+                a.s("result"),
+                names.as_ref()
+            ))
         }
         "missing_citations" => json!(h::missing_citations(a.s("source"), a.s("result"))),
         "missing_facts" => json!(h::missing_facts(a.s("source"), a.s("result"))),
@@ -148,7 +195,11 @@ fn call(f: &str, a: &A) -> Value {
         "new_citations" => json!(h::new_citations(a.s("sentence"), a.s("rest"))),
         "new_connectors" => json!(h::new_connectors(a.s("source"), a.s("result"))),
         "normalize_tokens" => {
-            let m = if a.v("mapping").is_null() { None } else { Some(a.mapping("mapping")) };
+            let m = if a.v("mapping").is_null() {
+                None
+            } else {
+                Some(a.mapping("mapping"))
+            };
             json!(h::normalize_tokens(a.s("text"), m.as_ref()))
         }
         "original_hints" => json!(h::original_hints(a.s("text"))),
@@ -185,9 +236,16 @@ fn call(f: &str, a: &A) -> Value {
         "quotes_not_in_sources" => json!(h::quotes_not_in_sources(a.s("text"), &a.vs("sources"))),
         "raw_paragraphs" => json!(h::raw_paragraphs(a.s("text"))),
         "raw_sentences" => json!(h::raw_sentences(a.s("text"))),
-        "repair_request" => json!(h::repair_request(a.s("sentence"), &Issues::from_json(a.v("issues")))),
+        "repair_request" => json!(h::repair_request(
+            a.s("sentence"),
+            &Issues::from_json(a.v("issues"))
+        )),
         "repeated_sentences" => json!(h::repeated_sentences(a.s("result"))),
-        "restore_facts" => json!(h::restore_facts(a.s("source"), &a.vs("parts"), a.b("complete"))),
+        "restore_facts" => json!(h::restore_facts(
+            a.s("source"),
+            &a.vs("parts"),
+            a.b("complete")
+        )),
         "rewritten_pairs" => json!(h::rewritten_pairs(a.s("source"), a.s("result"))),
         "sentence_issues" => h::sentence_issues(a.s("source"), a.s("sentence")).to_json(),
         "sentences" => json!(h::sentences(a.s("text"))),
@@ -198,15 +256,31 @@ fn call(f: &str, a: &A) -> Value {
         "strip_list_echo" => json!(h::strip_list_echo(a.s("text"))),
         "strip_placeholders" => json!(h::strip_placeholders(a.s("text"))),
         "strip_quote_echo" => json!(h::strip_quote_echo(&a.vs("parts"), &a.mapping("mapping"))),
-        "strip_stock_words" => json!(h::strip_stock_words(a.s("source"), a.s("sentence"), &a.vs("qualifiers"))),
+        "strip_stock_words" => json!(h::strip_stock_words(
+            a.s("source"),
+            a.s("sentence"),
+            &a.vs("qualifiers")
+        )),
         "strip_stray_parens" => json!(h::strip_stray_parens(a.s("source"), a.s("text"))),
-        "strip_token_debris" => json!(h::strip_token_debris(a.s("source"), a.s("text"), &a.mapping("mapping"))),
+        "strip_token_debris" => json!(h::strip_token_debris(
+            a.s("source"),
+            a.s("text"),
+            &a.mapping("mapping")
+        )),
         "system_prompt" => json!(h::system_prompt(a.s("style"), &a.vs("examples"))),
         "tell_count" => json!(h::tell_count(a.s("text"))),
-        "unchanged_sentences" => json!(h::unchanged_sentences(a.s("source"), a.s("result"), a.f("threshold"))),
+        "unchanged_sentences" => json!(h::unchanged_sentences(
+            a.s("source"),
+            a.s("result"),
+            a.f("threshold")
+        )),
         "unprotect" => json!(h::unprotect(a.s("text"), &a.mapping("mapping"))),
         "unsupported_clauses" => json!(h::unsupported_clauses(a.s("source"), a.s("result"))),
-        "unsupported_sentences" => json!(h::unsupported_sentences(a.s("source"), a.s("result"), a.f("share"))),
+        "unsupported_sentences" => json!(h::unsupported_sentences(
+            a.s("source"),
+            a.s("result"),
+            a.f("share")
+        )),
         "unwrap_cited_tokens" => json!(h::unwrap_cited_tokens(a.s("text"))),
         "usable_plan" => json!(h::usable_plan(&a.vi("plan"), a.b("strict"))),
         "verdict" => json!(h::verdict(
@@ -215,7 +289,12 @@ fn call(f: &str, a: &A) -> Value {
             a.v("ram").as_f64(),
             a.v("vram").as_f64()
         )),
-        "warnings" => json!(h::warnings(a.s("source"), a.s("result"), a.ovs("qualifiers").as_deref(), a.b("strict"))),
+        "warnings" => json!(h::warnings(
+            a.s("source"),
+            a.s("result"),
+            a.ovs("qualifiers").as_deref(),
+            a.b("strict")
+        )),
         "year_as_publication" => json!(h::year_as_publication(a.s("source"), a.s("result"))),
         other => panic!("Funktion {other} hat im Test keine Zuordnung"),
     }
@@ -233,7 +312,8 @@ fn norm(v: &Value) -> Value {
 
 #[test]
 fn jede_funktion_wie_python() {
-    let file = std::fs::File::open(fixtures("aufrufe.jsonl.gz")).expect("Fixtures fehlen: python werkzeuge/orakel.py");
+    let file = std::fs::File::open(fixtures("aufrufe.jsonl.gz"))
+        .expect("Fixtures fehlen: python werkzeuge/orakel.py");
     let reader = BufReader::new(flate2::read::GzDecoder::new(file));
     let only = std::env::var("ORAKEL_NUR").ok();
     let mut total: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -246,7 +326,10 @@ fn jede_funktion_wie_python() {
             continue;
         }
         let ctx = &entry["c"];
-        h::set_context(mapping(&ctx["active"]), strs(&ctx["names"]).into_iter().collect());
+        h::set_context(
+            mapping(&ctx["active"]),
+            strs(&ctx["names"]).into_iter().collect(),
+        );
         let args = A(entry["a"].as_object().unwrap());
         let got = norm(&call(&f, &args));
         let want = norm(&entry["r"]);
@@ -259,15 +342,30 @@ fn jede_funktion_wie_python() {
                 *n += 1;
                 eprintln!(
                     "\n=== {f} weicht ab\nArgumente: {}\nPython: {}\nRust:   {}",
-                    serde_json::to_string(&entry["a"]).unwrap().chars().take(1500).collect::<String>(),
-                    serde_json::to_string(&want).unwrap().chars().take(1500).collect::<String>(),
-                    serde_json::to_string(&got).unwrap().chars().take(1500).collect::<String>()
+                    serde_json::to_string(&entry["a"])
+                        .unwrap()
+                        .chars()
+                        .take(1500)
+                        .collect::<String>(),
+                    serde_json::to_string(&want)
+                        .unwrap()
+                        .chars()
+                        .take(1500)
+                        .collect::<String>(),
+                    serde_json::to_string(&got)
+                        .unwrap()
+                        .chars()
+                        .take(1500)
+                        .collect::<String>()
                 );
             }
         }
     }
-    let bad: Vec<String> =
-        total.iter().filter(|(_, (_, b))| *b > 0).map(|(f, (n, b))| format!("{f}: {b}/{n}")).collect();
+    let bad: Vec<String> = total
+        .iter()
+        .filter(|(_, (_, b))| *b > 0)
+        .map(|(f, (n, b))| format!("{f}: {b}/{n}"))
+        .collect();
     let calls: usize = total.values().map(|t| t.0).sum();
     eprintln!("{} Funktionen, {calls} Aufrufe geprüft", total.len());
     assert!(bad.is_empty(), "Abweichungen: {}", bad.join(", "));

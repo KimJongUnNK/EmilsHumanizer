@@ -131,7 +131,9 @@ impl App {
             .to_string();
         let source = match settings.get("stilvorlage").and_then(Value::as_str) {
             Some(s) if STYLE_SOURCES.contains(&s) => s.to_string(),
-            _ if !store::load_texts(&store::user_dir()).is_empty() => "Meine Texte".into(),
+            _ if std::fs::read_dir(store::user_dir()).is_ok_and(|mut d| d.next().is_some()) => {
+                "Meine Texte".into()
+            }
             _ => "Mitgeliefert".into(),
         };
         let source_paths = settings
@@ -415,11 +417,12 @@ impl App {
         self.spawn(move |tx| {
             let start = Instant::now();
             let own = if source == "Meine Texte" {
-                store::load_texts(&store::user_dir())
+                humanizer_core::korpus::corpus_texts(&store::user_dir())
             } else {
                 Vec::new()
             };
             let (pool, note) = pipeline::plan_pool(&source, &style, &own, &crate::group_pool);
+            let index = pipeline::similarity_index(&source, &own, &pool);
             let mut m = ollama::OllamaModel {
                 ollama: client,
                 model,
@@ -428,6 +431,7 @@ impl App {
                 model: &mut m,
                 rng: humanizer_core::mt::PyRandom::from_entropy(),
                 cancel,
+                index,
             };
             let progress_tx = tx.clone();
             let result = pipeline::humanize_checked(
@@ -556,7 +560,7 @@ impl App {
         match store::open_folder(&folder) {
             Ok(()) => self.set_status(
                 format!(
-                    "Leg dort .txt-Dateien mit Texten ab, die du selbst geschrieben hast. Ordner: {}",
+                    "Leg dort Texte ab, deren Stil du willst: eigene Arbeiten oder Fachtexte aus deinem Gebiet, als .txt, .docx oder .pdf. Die App bereinigt sie und nimmt Vorbilder zum selben Thema. Ordner: {}",
                     folder.display()
                 ),
                 MUTED,

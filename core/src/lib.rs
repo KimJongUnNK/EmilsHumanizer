@@ -11,6 +11,7 @@
 pub mod consts;
 pub mod difflib;
 pub mod docs;
+pub mod korpus;
 pub mod mt;
 pub mod net;
 pub mod ollama;

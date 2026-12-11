@@ -51,6 +51,9 @@ pub struct Run<'m> {
     pub model: &'m mut dyn Model,
     pub rng: PyRandom,
     pub cancel: Arc<AtomicBool>,
+    /// Suchindex über die Texte des Pools (gleiche Reihenfolge). Ist er da, kommen die Vorbilder aus thematisch
+    /// ähnlichen Absätzen ([`crate::korpus::sentence_plan_similar`]), sonst zufällig wie in der Python-Version.
+    pub index: Option<Arc<crate::korpus::Bm25>>,
 }
 
 impl Run<'_> {
@@ -69,6 +72,17 @@ impl Run<'_> {
             Err(ModelError::Failed(_)) => Ok(None),
         }
     }
+}
+
+/// Suchindex für eigene Vorlagen, damit die Vorbilder zum Thema passen. Für die mitgelieferten Texte keiner: Die
+/// stammen aus anderen Themen und Zeiten, dort zählt nur der Satzbau.
+pub fn similarity_index(
+    source: &str,
+    own: &[String],
+    pool: &[PoolEntry],
+) -> Option<Arc<crate::korpus::Bm25>> {
+    (source == "Meine Texte" && !own.is_empty() && !pool.is_empty())
+        .then(|| Arc::new(crate::korpus::Bm25::new(pool.iter().map(|e| e.2.as_str()))))
 }
 
 pub fn plan_pool(
@@ -335,7 +349,12 @@ fn rewrite_masked(
 ) -> Result<(String, usize, Vec<String>), ModelError> {
     let qualifiers = extract_qualifiers(paragraph);
     let strict = style == "Akademisch";
-    let (plan, example) = sentence_plan(paragraph, pool, &mut run.rng, strict);
+    let (plan, example) = match run.index.clone() {
+        Some(index) => {
+            crate::korpus::sentence_plan_similar(paragraph, pool, &index, &mut run.rng, strict)
+        }
+        None => sentence_plan(paragraph, pool, &mut run.rng, strict),
+    };
     let examples = if example.is_empty() {
         vec![]
     } else {

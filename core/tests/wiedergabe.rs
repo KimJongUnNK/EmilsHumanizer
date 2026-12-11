@@ -113,6 +113,7 @@ fn pipeline_wie_python() {
             model: &mut model,
             rng: PyRandom::new(r["seed"].as_u64().unwrap()),
             cancel: Arc::new(AtomicBool::new(false)),
+            index: None,
         };
         let out =
             pipeline::humanize_checked(&mut run, text, style, &pool, 1, &mut |_, _| {}).unwrap();

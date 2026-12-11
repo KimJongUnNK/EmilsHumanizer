@@ -1,9 +1,11 @@
 //! Humanizer: schreibt deutsche Texte mit einem lokalen Sprachmodell (Ollama) so um, dass sie nach Mensch klingen.
 //!
-//! Ohne Argumente startet die Oberfläche. Für Build-Prüfung, Testreihe und Netzwerk-Nachweis gibt es zwei Befehle:
+//! Ohne Argumente startet die Oberfläche. Für Build-Prüfung, Testreihe, Netzwerk-Nachweis und Training gibt es drei Befehle:
 //!
 //! - `Humanizer --selftest <datei.json>`: schreibt Version und eingebaute Teile als JSON.
 //! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V]`: schreibt eine Datei um, Ergebnis auf stdout.
+//! - `Humanizer korpus [--roh] <dateien oder ordner>`: bereinigte Absätze aus PDF, Word und Text als JSON-Zeilen
+//!   (`--roh`: .txt-Dateien sind rohe PDF-Auszüge und werden auch bereinigt).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -123,11 +125,12 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     let client = ollama::Ollama::new(&url);
     client.ensure(15).map_err(|e| e.to_string())?;
     let own = if source == "Meine Texte" {
-        store::load_texts(&store::user_dir())
+        humanizer_core::korpus::corpus_texts(&store::user_dir())
     } else {
         Vec::new()
     };
     let (pool, note) = pipeline::plan_pool(&source, &style, &own, &group_pool);
+    let index = pipeline::similarity_index(&source, &own, &pool);
     let mut m = ollama::OllamaModel {
         ollama: client,
         model,
@@ -136,6 +139,7 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         model: &mut m,
         rng: humanizer_core::mt::PyRandom::from_entropy(),
         cancel: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        index,
     };
     let input = humanizer_core::py::strip(&input).to_string();
     let out = pipeline::humanize_checked(&mut run, &input, &style, &pool, 1, &mut |done, total| {
@@ -160,6 +164,41 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Bereinigte Absätze aus Dateien oder Ordnern als JSON-Zeilen {"datei", "absatz"}: Grundlage für das Training.
+fn korpus_cli(args: &[String]) {
+    use std::io::Write;
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    let mut files = Vec::new();
+    let raw = args.iter().any(|a| a == "--roh");
+    for a in args.iter().filter(|a| *a != "--roh") {
+        let p = std::path::PathBuf::from(a);
+        if p.is_dir() {
+            let mut inner: Vec<_> = std::fs::read_dir(&p)
+                .map(|d| d.filter_map(|e| e.ok()).map(|e| e.path()).collect())
+                .unwrap_or_default();
+            inner.sort();
+            files.extend(inner);
+        } else {
+            files.push(p);
+        }
+    }
+    for f in files {
+        let name = f
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let Some(text) = humanizer_core::korpus::read_corpus_file_as(&f, raw) else {
+            eprintln!("{name}: nichts Brauchbares");
+            continue;
+        };
+        let paragraphs = humanizer_core::text::raw_paragraphs(&text);
+        eprintln!("{name}: {} Absätze", paragraphs.len());
+        for p in paragraphs {
+            let _ = writeln!(out, "{}", serde_json::json!({"datei": name, "absatz": p}));
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -168,6 +207,10 @@ fn main() {
                 eprintln!("{e}");
                 std::process::exit(1);
             }
+        }
+        Some("korpus") => {
+            attach_console();
+            korpus_cli(&args[2..]);
         }
         Some("umschreiben") => {
             attach_console();

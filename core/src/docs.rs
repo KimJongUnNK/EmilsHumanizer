@@ -140,25 +140,53 @@ pub fn read_docx(path: &Path) -> Result<String, DocumentError> {
     docx_xml_text(&xml).map_err(fail)
 }
 
+/// Führt `f` aus und macht aus einer Panik der PDF-Bibliothek einen Fehler, ohne Meldung auf der Konsole.
+fn quiet<T>(f: impl FnOnce() -> T) -> Option<T> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).ok();
+    std::panic::set_hook(hook);
+    result
+}
+
+/// Liest ein PDF Seite für Seite. Eine defekte Seite (kaputter Inhaltsstrom, exotische Schrift) wird übersprungen,
+/// statt das ganze Dokument scheitern zu lassen. Gibt den Text und die Zahl der übersprungenen Seiten zurück.
+pub fn read_pdf_pages(bytes: &[u8]) -> Result<(Vec<String>, usize), String> {
+    use pdf_extract::{output_doc_page, Document, PlainTextOutput};
+    let doc = match quiet(|| Document::load_mem(bytes)) {
+        Some(Ok(d)) => d,
+        Some(Err(e)) => return Err(e.to_string()),
+        None => return Err("unbekanntes PDF-Format".into()),
+    };
+    let mut doc = doc;
+    if doc.is_encrypted() && doc.decrypt("").is_err() {
+        return Err("die Datei ist mit einem Passwort geschützt".into());
+    }
+    let numbers: Vec<u32> = doc.get_pages().keys().copied().collect();
+    let (mut pages, mut skipped) = (Vec::with_capacity(numbers.len()), 0);
+    for n in numbers {
+        let page = quiet(|| {
+            let mut text = String::new();
+            let mut out = PlainTextOutput::new(&mut text);
+            output_doc_page(&doc, &mut out, n).map(|_| text)
+        });
+        match page {
+            Some(Ok(t)) => pages.push(t),
+            _ => skipped += 1,
+        }
+    }
+    Ok((pages, skipped))
+}
+
 pub fn read_pdf(path: &Path) -> Result<String, DocumentError> {
     let name = basename(path);
     let bytes = std::fs::read(path)
         .map_err(|e| DocumentError(format!("{name} ließ sich nicht lesen ({e}).")))?;
-    // pdf-extract bricht bei manchen kaputten PDFs mit einer Panik ab; die fängt die App hier ab.
-    let result = std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem(&bytes));
-    let text = match result {
-        Ok(Ok(t)) => t,
-        Ok(Err(e)) => {
-            return Err(DocumentError(format!(
-                "{name} ließ sich nicht lesen ({e})."
-            )))
-        }
-        Err(_) => {
-            return Err(DocumentError(format!(
-                "{name} ließ sich nicht lesen (unbekanntes PDF-Format)."
-            )))
-        }
-    };
+    let (pages, _skipped) = read_pdf_pages(&bytes)
+        .map_err(|e| DocumentError(format!("{name} ließ sich nicht lesen ({e}).")))?;
+    let text = pages.join("\n");
     if py::strip(&text).is_empty() {
         return Err(DocumentError(format!(
             "In {name} ist kein Text gefunden worden, vermutlich ein Scan."

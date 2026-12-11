@@ -1,0 +1,10 @@
+# Binärdateien nie umwandeln. Ohne das macht Git unter Windows aus LF in der kleinen Selbsttest-PDF CRLF,
+# die Byte-Offsets im xref stimmen dann nicht mehr und der PDF-Leser fällt im Selbsttest durch.
+*.pdf   binary
+*.png   binary
+*.ico   binary
+*.rgba  binary
+*.gz    binary
+*.ttf   binary
+*.woff2 binary
+*.gguf  binary

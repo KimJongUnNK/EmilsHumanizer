@@ -1,0 +1,333 @@
+//! Ollama auf diesem Rechner: Modelle auflisten, laden, löschen, entladen, umschreiben. Meldungen wie die Python-Version.
+
+use std::io::{BufRead, BufReader};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use serde_json::{json, Value};
+
+use crate::consts::OLLAMA_CONTEXT;
+use crate::net::{self, NetError};
+use crate::pipeline::{Model, ModelError, Msg};
+use crate::py;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OllamaError {
+    Failed(String),
+    Unreachable(String),
+    Cancelled(String),
+}
+
+impl OllamaError {
+    pub fn message(&self) -> &str {
+        match self {
+            OllamaError::Failed(m) | OllamaError::Unreachable(m) | OllamaError::Cancelled(m) => m,
+        }
+    }
+}
+
+impl std::fmt::Display for OllamaError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.message())
+    }
+}
+
+const UNREACHABLE: &str = "Ollama läuft nicht. Starte die Ollama-App und dann den Humanizer neu.";
+
+pub fn default_url() -> String {
+    std::env::var("OLLAMA_URL").unwrap_or_else(|_| "http://localhost:11434".to_string())
+}
+
+#[derive(Clone, Debug)]
+pub struct Ollama {
+    pub url: String,
+}
+
+impl Ollama {
+    pub fn new(url: &str) -> Ollama {
+        Ollama {
+            url: url.trim_end_matches('/').to_string(),
+        }
+    }
+
+    fn request(
+        &self,
+        path: &str,
+        payload: Option<Value>,
+        timeout: u64,
+        method: &str,
+    ) -> Result<Value, OllamaError> {
+        net::check_ollama_url(&self.url).map_err(OllamaError::Failed)?;
+        let resp = net::request(
+            method,
+            &format!("{}{path}", self.url),
+            &[("Content-Type", "application/json")],
+            payload.as_ref(),
+            Duration::from_secs(timeout),
+            "Ollama",
+        )
+        .map_err(map_err)?;
+        let body = resp
+            .into_string()
+            .map_err(|_| OllamaError::Unreachable(UNREACHABLE.into()))?;
+        if py::strip(&body).is_empty() {
+            return Ok(json!({}));
+        }
+        serde_json::from_str(&body)
+            .map_err(|e| OllamaError::Failed(format!("Ollama antwortet unverständlich ({e}).")))
+    }
+
+    pub fn list_models(&self) -> Result<Vec<String>, OllamaError> {
+        let v = self.request("/api/tags", None, 5, "GET")?;
+        let mut names: Vec<String> = v["models"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|m| m["name"].as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        names.sort();
+        Ok(names)
+    }
+
+    /// Liefert die installierten Modelle und startet Ollama, falls es nicht läuft.
+    pub fn ensure(&self, wait: u32) -> Result<Vec<String>, OllamaError> {
+        match self.list_models() {
+            Err(OllamaError::Unreachable(_)) => {}
+            other => return other,
+        }
+        let mut cmd = std::process::Command::new("ollama");
+        cmd.arg("serve")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        if cmd.spawn().is_err() {
+            return Err(OllamaError::Unreachable(
+                "Ollama ist nicht installiert. Lade es von ollama.com/download, installiere es und starte den \
+                 Humanizer neu."
+                    .into(),
+            ));
+        }
+        for _ in 0..wait {
+            std::thread::sleep(Duration::from_secs(1));
+            match self.list_models() {
+                Err(OllamaError::Unreachable(_)) => continue,
+                other => return other,
+            }
+        }
+        self.list_models()
+    }
+
+    /// Wirft alle geladenen Modelle aus dem Speicher. Liefert, wie viele es waren.
+    pub fn unload_models(&self) -> Result<usize, OllamaError> {
+        let v = self.request("/api/ps", None, 5, "GET")?;
+        let loaded: Vec<String> = v["models"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|m| m["name"].as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        for name in &loaded {
+            self.request(
+                "/api/generate",
+                Some(json!({"model": name, "keep_alive": 0})),
+                30,
+                "POST",
+            )?;
+        }
+        Ok(loaded.len())
+    }
+
+    pub fn delete_model(&self, name: &str) -> Result<(), OllamaError> {
+        self.request("/api/delete", Some(json!({"model": name})), 60, "DELETE")
+            .map(|_| ())
+    }
+
+    /// Lädt ein Modell herunter und meldet den Fortschritt in Prozent. Ist `cancel` gesetzt, bricht der Download ab.
+    pub fn pull_model(
+        &self,
+        name: &str,
+        on_progress: &mut dyn FnMut(i64, &str),
+        cancel: &AtomicBool,
+    ) -> Result<(), OllamaError> {
+        net::check_ollama_url(&self.url).map_err(OllamaError::Failed)?;
+        let lost = || {
+            OllamaError::Unreachable(
+                "Die Verbindung zu Ollama ist abgebrochen. Download noch einmal starten.".into(),
+            )
+        };
+        let resp = net::request(
+            "POST",
+            &format!("{}/api/pull", self.url),
+            &[("Content-Type", "application/json")],
+            Some(&json!({"model": name, "stream": true})),
+            Duration::from_secs(120),
+            "Ollama",
+        )
+        .map_err(|e| match e {
+            NetError::Io(_) => lost(),
+            other => map_err(other),
+        })?;
+        let mut layers: Vec<(String, (u64, u64))> = Vec::new();
+        for line in BufReader::new(resp.into_reader()).lines() {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(OllamaError::Cancelled(format!(
+                    "Download von {name} abgebrochen. Was schon geladen ist, bleibt liegen: Beim nächsten Versuch geht \
+                     es dort weiter."
+                )));
+            }
+            let line = line.map_err(|_| lost())?;
+            if py::strip(&line).is_empty() {
+                continue;
+            }
+            let msg: Value = serde_json::from_str(&line).map_err(|_| lost())?;
+            if let Some(err) = msg.get("error") {
+                let err = err
+                    .as_str()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| err.to_string());
+                return Err(OllamaError::Failed(format!(
+                    "Download von \"{name}\" fehlgeschlagen: {err}"
+                )));
+            }
+            let digest = msg["digest"].as_str().unwrap_or("");
+            let total = msg["total"].as_u64().unwrap_or(0);
+            if !digest.is_empty() && total > 0 {
+                let done = msg["completed"].as_u64().unwrap_or(0);
+                match layers.iter_mut().find(|(d, _)| d == digest) {
+                    Some(l) => l.1 = (done, total),
+                    None => layers.push((digest.to_string(), (done, total))),
+                }
+            }
+            let total: u64 = layers.iter().map(|l| l.1 .1).sum();
+            let done: u64 = layers.iter().map(|l| l.1 .0).sum();
+            let percent = if total > 0 {
+                py::round(100.0 * done as f64 / total as f64)
+            } else {
+                0
+            };
+            on_progress(percent, msg["status"].as_str().unwrap_or(""));
+        }
+        Ok(())
+    }
+
+    pub fn chat(&self, model: &str, messages: &[Msg]) -> Result<String, OllamaError> {
+        let reply = self.request(
+            "/api/chat",
+            Some(json!({
+                "model": model,
+                "stream": false,
+                "options": {"num_ctx": OLLAMA_CONTEXT},
+                "messages": messages,
+            })),
+            600,
+            "POST",
+        )?;
+        match reply["message"]["content"].as_str() {
+            Some(c) => Ok(py::strip(c).to_string()),
+            None => Err(OllamaError::Failed(
+                "Ollama hat keine Antwort geliefert.".into(),
+            )),
+        }
+    }
+}
+
+fn map_err(e: NetError) -> OllamaError {
+    match e {
+        NetError::Status(code, body) => OllamaError::Failed(format!("Ollama meldet Fehler {code}: {body}")),
+        NetError::Blocked(host) => OllamaError::Failed(format!(
+            "Verbindung zu {host} blockiert: Der Humanizer spricht nur mit Ollama auf diesem Rechner."
+        )),
+        NetError::Io(_) => OllamaError::Unreachable(UNREACHABLE.into()),
+    }
+}
+
+/// Ein Ollama-Modell als [`Model`] für die Pipeline.
+pub struct OllamaModel {
+    pub ollama: Ollama,
+    pub model: String,
+}
+
+impl Model for OllamaModel {
+    fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
+        self.ollama
+            .chat(&self.model, messages)
+            .map_err(|e| ModelError::Failed(e.to_string()))
+    }
+}
+
+/// (RAM, Grafikspeicher) dieses Rechners in GB. `None`, wenn sich ein Wert nicht ermitteln lässt.
+pub fn system_memory() -> (Option<f64>, Option<f64>) {
+    (ram_gb(), vram_gb())
+}
+
+#[cfg(windows)]
+fn ram_gb() -> Option<f64> {
+    #[repr(C)]
+    struct MemoryStatusEx {
+        length: u32,
+        load: u32,
+        total: u64,
+        avail: u64,
+        page_total: u64,
+        page_avail: u64,
+        virtual_total: u64,
+        virtual_avail: u64,
+        extended: u64,
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalMemoryStatusEx(buffer: *mut MemoryStatusEx) -> i32;
+    }
+    let mut s = MemoryStatusEx {
+        length: std::mem::size_of::<MemoryStatusEx>() as u32,
+        load: 0,
+        total: 0,
+        avail: 0,
+        page_total: 0,
+        page_avail: 0,
+        virtual_total: 0,
+        virtual_avail: 0,
+        extended: 0,
+    };
+    // SAFETY: Puffer mit korrekter Größe, wie von der Windows-API verlangt.
+    let ok = unsafe { GlobalMemoryStatusEx(&mut s) };
+    (ok != 0).then(|| s.total as f64 / 1024f64.powi(3))
+}
+
+#[cfg(not(windows))]
+fn ram_gb() -> Option<f64> {
+    let info = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let kb: f64 = info
+        .lines()
+        .find(|l| l.starts_with("MemTotal:"))?
+        .split_whitespace()
+        .nth(1)?
+        .parse()
+        .ok()?;
+    Some(kb / 1024f64.powi(2))
+}
+
+/// Nur NVIDIA-Karten, andere bleiben unbekannt.
+fn vram_gb() -> Option<f64> {
+    let mut cmd = std::process::Command::new("nvidia-smi");
+    cmd.args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output().ok()?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    text.split_whitespace()
+        .filter_map(|x| x.parse::<f64>().ok())
+        .reduce(f64::max)
+        .map(|mb| mb / 1024.0)
+}

@@ -1,7 +1,9 @@
 name: Testreihe (gemma3 12B)
 
-# Schreibt die 7 Testtexte je zweimal mit einem echten gemma3:12b um und prüft jede Ausgabe.
-# Läuft nur auf Knopfdruck oder per Push auf den Branch "testreihe". Dauer: ca. 1 h, alle Texte parallel.
+# Schreibt die 7 Testtexte je dreimal mit einem echten gemma3:12b um und prüft jede Ausgabe, einmal mit der
+# Rust-App und einmal mit der eingefrorenen Python-Referenz, unter genau denselben Bedingungen. So zeigt sich, ob der
+# Port etwas verschlechtert hat, unabhängig vom Zufall des Modells.
+# Läuft nur auf Knopfdruck oder per Push auf den Branch "testreihe". Dauer: ca. 3 h, alles parallel.
 # Das Modell läuft lokal im Runner (llama.cpp); nichts geht an eine KI-Cloud.
 on:
   workflow_dispatch:
@@ -30,13 +32,14 @@ jobs:
           path: target/release/Humanizer
 
   lauf:
-    name: ${{ matrix.text }}
+    name: ${{ matrix.variante }} ${{ matrix.text }}
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
+        variante: [rust, python]
         text: [1_nachhaltigkeit, 2_technikgeschichte, 3_sponsoring, 4_zeitplanung, 5_kaffee, 6_versenkung_muster,
                7_projektarbeit_muster]
     steps:
@@ -51,7 +54,7 @@ jobs:
           echo "$MODELL_SHA256  $RUNNER_TEMP/modell.gguf" | sha256sum -c -
       - name: llama.cpp für Python
         run: |
-          sudo apt-get install -y -q python3-tk
+          sudo apt-get install -y -q python3-tk python3-pypdf
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q llama-cpp-python==0.3.37 \
             --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
@@ -64,14 +67,15 @@ jobs:
       - name: Umschreiben und prüfen
         run: |
           chmod +x bin/Humanizer
-          python3 werkzeuge/testreihe.py --exe bin/Humanizer --url http://127.0.0.1:11500 --runs 2 \
-            --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.text }}.json"
+          exe=""; [ "${{ matrix.variante }}" = rust ] && exe="--exe bin/Humanizer"
+          python3 werkzeuge/testreihe.py $exe --url http://127.0.0.1:11500 --runs 3 \
+            --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json"
           cat shim.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ergebnis_${{ matrix.text }}
-          path: ergebnis_${{ matrix.text }}.json
+          name: ergebnis_${{ matrix.variante }}_${{ matrix.text }}
+          path: ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json
 
   auswertung:
     name: Quote
@@ -90,16 +94,20 @@ jobs:
       - name: Zusammenfassen
         run: |
           python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
-          import glob, json
-          alle = {}
+          import glob, json, os
+          alle = {"rust": {}, "python": {}}
           for p in sorted(glob.glob("ergebnisse/*.json")):
-              alle.update(json.load(open(p, encoding="utf-8")))
+              variante = os.path.basename(p).split("_")[1]
+              alle[variante].update(json.load(open(p, encoding="utf-8")))
           json.dump(alle, open("testreihe.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          ok = sum(r["bestanden"] for r in alle.values())
-          print(f"## {ok} von {len(alle)} Läufen bestanden (gemma3:12b, Rust-App)\n")
-          print("| Lauf | Ergebnis | Sekunden |\n|---|---|---|")
-          for k, r in alle.items():
-              print(f"| {k} | {'bestanden' if r['bestanden'] else 'durchgefallen: ' + ', '.join(r['durchgefallen'])} | {r['sekunden']} |")
+          quote = {v: (sum(r["bestanden"] for r in d.values()), len(d)) for v, d in alle.items()}
+          for v, (ok, n) in quote.items():
+              print(f"## {v}: {ok} von {n} Läufen bestanden (gemma3:12b)\n")
+          print("| Lauf | Rust | Python |\n|---|---|---|")
+          zeigen = lambda r: "–" if r is None else ("bestanden" if r["bestanden"] else ", ".join(r["durchgefallen"]))
+          for k in sorted(set(alle["rust"]) | set(alle["python"])):
+              print(f"| {k} | {zeigen(alle['rust'].get(k))} | {zeigen(alle['python'].get(k))} |")
+          open("quote.txt", "w").write(f"{quote['rust'][0]} {quote['rust'][1]} {quote['python'][0]} {quote['python'][1]}\n")
           EOF
       # Ergebnis auf einen eigenen Branch legen, damit es ohne Actions-API lesbar ist.
       - name: Ergebnis sichern
@@ -111,3 +119,9 @@ jobs:
           git add testreihe.json
           git commit -qm "Testreihe ${GITHUB_SHA::7}"
           git push -f origin testreihe-ergebnis
+      # Der Port darf nicht schlechter sein als das Original. Bei je 21 Läufen gelten 2 Läufe Unterschied als Zufall.
+      - name: Rust nicht schlechter als Python
+        run: |
+          read rok rn pok pn < quote.txt
+          echo "Rust $rok/$rn, Python $pok/$pn"
+          [ "$rn" -gt 0 ] && [ "$pn" -gt 0 ] && [ "$rok" -ge $((pok - 2)) ]

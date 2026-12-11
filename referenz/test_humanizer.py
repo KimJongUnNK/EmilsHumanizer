@@ -1154,7 +1154,7 @@ def test_rhythmus_probiert_weiter_wenn_erster_versuch_scheitert(monkeypatch):
 # --- Emils Lauf vom 18.11.: faktisch sauber, aber Füllsätze, verlorene Abschwächungen und Verneinungen -----------
 
 def _emil():
-    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "werkzeuge")
+    base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "werkzeuge")
     src = open(os.path.join(base, "testtexte", "1_nachhaltigkeit.txt"), encoding="utf-8").read().split("\n", 1)[1].strip()
     out = open(os.path.join(base, "pruefaelle", "1_nachhaltigkeit_emil.txt"), encoding="utf-8").read().strip()
     return src, out

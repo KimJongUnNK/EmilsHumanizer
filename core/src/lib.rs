@@ -20,4 +20,5 @@ pub mod py;
 pub mod rx;
 pub mod store;
 pub mod text;
+pub mod training;
 pub mod update;

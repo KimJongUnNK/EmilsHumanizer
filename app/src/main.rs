@@ -1,11 +1,12 @@
 //! Humanizer: schreibt deutsche Texte mit einem lokalen Sprachmodell (Ollama) so um, dass sie nach Mensch klingen.
 //!
-//! Ohne Argumente startet die Oberfläche. Für Build-Prüfung, Testreihe, Netzwerk-Nachweis und Training gibt es drei Befehle:
+//! Ohne Argumente startet die Oberfläche. Für Build-Prüfung, Testreihe, Netzwerk-Nachweis und Training gibt es Befehle:
 //!
 //! - `Humanizer --selftest <datei.json>`: schreibt Version und eingebaute Teile als JSON.
-//! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V]`: schreibt eine Datei um, Ergebnis auf stdout.
+//! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N]`: schreibt eine Datei um, Ergebnis auf stdout.
 //! - `Humanizer korpus [--roh] <dateien oder ordner>`: bereinigte Absätze aus PDF, Word und Text als JSON-Zeilen
 //!   (`--roh`: .txt-Dateien sind rohe PDF-Auszüge und werden auch bereinigt).
+//! - `Humanizer trainingspaare <paare.jsonl>`: Paare aus KI-Fassung und Original als Chat-Beispiele fürs Training.
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -96,6 +97,7 @@ fn attach_console() {
 fn rewrite_cli(args: &[String]) -> Result<(), String> {
     use humanizer_core::{ollama, pipeline, store, text};
     let mut path = None;
+    let mut seed: Option<u64> = None;
     let (mut style, mut model, mut source) = (
         humanizer_core::consts::STYLES[0].0.to_string(),
         humanizer_core::consts::PREFERRED_MODEL.to_string(),
@@ -106,6 +108,13 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         match a.as_str() {
             "--stil" => style = it.next().cloned().ok_or("--stil braucht einen Wert")?,
             "--modell" => model = it.next().cloned().ok_or("--modell braucht einen Wert")?,
+            "--seed" => {
+                seed = Some(
+                    it.next()
+                        .and_then(|v| v.parse().ok())
+                        .ok_or("--seed braucht eine Zahl")?,
+                )
+            }
             "--vorlage" => source = it.next().cloned().ok_or("--vorlage braucht einen Wert")?,
             other => path = Some(other.to_string()),
         }
@@ -117,7 +126,7 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         return Err(format!("Unbekannter Stil: {style}"));
     }
     let path = path.ok_or(
-        "Welche Datei? Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V]",
+        "Welche Datei? Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N]",
     )?;
     let input = humanizer_core::docs::read_document(std::path::Path::new(&path))
         .map_err(|e| e.to_string())?;
@@ -137,7 +146,9 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     };
     let mut run = pipeline::Run {
         model: &mut m,
-        rng: humanizer_core::mt::PyRandom::from_entropy(),
+        rng: seed
+            .map(humanizer_core::mt::PyRandom::new)
+            .unwrap_or_else(humanizer_core::mt::PyRandom::from_entropy),
         cancel: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         index,
     };
@@ -199,6 +210,33 @@ fn korpus_cli(args: &[String]) {
     }
 }
 
+/// JSON-Zeilen {"ki", "original", ...} → Chat-Beispiele im Anfrageformat der App (siehe training/LIESMICH.md).
+fn pairs_cli(args: &[String]) -> Result<(), String> {
+    use std::io::{BufRead, Write};
+    let path = args
+        .first()
+        .ok_or("Welche Datei? Humanizer trainingspaare <paare.jsonl>")?;
+    let file = std::fs::File::open(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    let (mut kept, mut dropped) = (0, 0);
+    for line in std::io::BufReader::new(file).lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(&line) else {
+            dropped += 1;
+            continue;
+        };
+        match humanizer_core::training::pair_line(&v) {
+            Some(p) => {
+                kept += 1;
+                let _ = writeln!(out, "{p}");
+            }
+            None => dropped += 1,
+        }
+    }
+    eprintln!("{kept} Beispiele, {dropped} verworfen (Quellen oder Zitate verändert, zu kurz)");
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
@@ -211,6 +249,13 @@ fn main() {
         Some("korpus") => {
             attach_console();
             korpus_cli(&args[2..]);
+        }
+        Some("trainingspaare") => {
+            attach_console();
+            if let Err(e) = pairs_cli(&args[2..]) {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
         }
         Some("umschreiben") => {
             attach_console();

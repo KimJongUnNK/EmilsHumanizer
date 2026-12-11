@@ -23,7 +23,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "referenz"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import humanizer as h  # noqa: E402
 import fehlermodell  # noqa: E402
@@ -209,7 +209,7 @@ def main() -> None:
     print("1. Tests", flush=True)
     import pytest
     os.chdir(ROOT)
-    pytest.main(["-q", "-p", "no:cacheprovider", "-x", "-k", "not app_", "test_humanizer.py"])
+    pytest.main(["-q", "-p", "no:cacheprovider", "-x", "-k", "not app_", "referenz/test_humanizer.py"])
 
     print("2. Pipeline", flush=True)
     runs = pipeline_runs()

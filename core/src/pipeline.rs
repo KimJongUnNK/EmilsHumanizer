@@ -299,6 +299,42 @@ impl Drop for ContextGuard {
     }
 }
 
+/// Die Erklärung der Platzhalter vor der Anfrage, mit dem Wortlaut der Zitate.
+pub fn legend_for(mapping: &Mapping) -> String {
+    if mapping.is_empty() {
+        return String::new();
+    }
+    let quotes: Vec<String> = mapping
+        .iter()
+        .filter(|(t, _)| t.starts_with("⟦Z"))
+        .map(|(t, o)| format!("{t} = {o}"))
+        .collect();
+    format!("{LEGEND}{}\n\n", quotes.join("\n"))
+}
+
+/// Die erste Anfrage für einen (maskierten) Absatz: Systemtext mit Stil und Vorbild, dann Absatz mit Bauplan. Dieselbe
+/// Form nutzt das Training, damit ein nachtrainiertes Modell genau das Format sieht, das die App schickt.
+pub fn first_request(
+    masked: &str,
+    legend: &str,
+    style: &str,
+    plan: &[i64],
+    examples: &[String],
+    avoid: &[String],
+    qualifiers: &[String],
+) -> Vec<Msg> {
+    vec![
+        Msg::new("system", system_prompt(style, examples)),
+        Msg::new(
+            "user",
+            format!(
+                "{legend}{}",
+                paragraph_request(masked, plan, Some(avoid), Some(qualifiers))
+            ),
+        ),
+    ]
+}
+
 pub fn rewrite_paragraph(
     run: &mut Run,
     paragraph: &str,
@@ -308,16 +344,7 @@ pub fn rewrite_paragraph(
     avoid: &[String],
 ) -> Result<(String, usize, Vec<String>), ModelError> {
     let (masked, mapping) = protect(paragraph);
-    let legend = if mapping.is_empty() {
-        String::new()
-    } else {
-        let quotes: Vec<String> = mapping
-            .iter()
-            .filter(|(t, _)| t.starts_with("⟦Z"))
-            .map(|(t, o)| format!("{t} = {o}"))
-            .collect();
-        format!("{LEGEND}{}\n\n", quotes.join("\n"))
-    };
+    let legend = legend_for(&mapping);
     let result = {
         set_context(mapping.clone(), author_names(paragraph));
         let _guard = ContextGuard;
@@ -360,16 +387,15 @@ fn rewrite_masked(
     } else {
         vec![example]
     };
-    let messages = vec![
-        Msg::new("system", system_prompt(style, &examples)),
-        Msg::new(
-            "user",
-            format!(
-                "{legend}{}",
-                paragraph_request(paragraph, &plan, Some(avoid), Some(&qualifiers))
-            ),
-        ),
-    ];
+    let messages = first_request(
+        paragraph,
+        legend,
+        style,
+        &plan,
+        &examples,
+        avoid,
+        &qualifiers,
+    );
     let mut draft = flatten(&run.chat(&messages)?);
     let badness =
         |d: &str| paragraph_badness(paragraph, d, &plan, Some(avoid), Some(&qualifiers), strict);

@@ -1,5 +1,5 @@
 [workspace]
-members = ["core"]
+members = ["core", "app"]
 resolver = "2"
 
 [workspace.package]
@@ -8,8 +8,18 @@ edition = "2021"
 license = "MIT"
 repository = "https://github.com/KimJongUnNK/EmilsHumanizer"
 
+# Klein für die Oberfläche, schnell für Textprüfung und Regex: die laufen pro Absatz tausendfach.
 [profile.release]
-opt-level = 3
+opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
+
+[profile.release.package.humanizer-core]
+opt-level = 3
+
+[profile.release.package.fancy-regex]
+opt-level = 3
+
+[profile.release.package.regex-automata]
+opt-level = 3

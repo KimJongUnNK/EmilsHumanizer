@@ -146,7 +146,13 @@ impl Response {
 
 fn agent(timeout: Duration) -> ureq::Agent {
     // Kein Proxy aus der Umgebung, keine automatischen Umleitungen: jeder Sprung wird hier selbst geprüft.
-    ureq::AgentBuilder::new()
+    let builder = ureq::AgentBuilder::new();
+    #[cfg(windows)]
+    let builder = match native_tls::TlsConnector::new() {
+        Ok(tls) => builder.tls_connector(std::sync::Arc::new(tls)),
+        Err(_) => builder,
+    };
+    builder
         .redirects(0)
         .timeout_connect(Duration::from_secs(10).min(timeout))
         .timeout_read(timeout)

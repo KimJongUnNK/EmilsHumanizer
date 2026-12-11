@@ -15,9 +15,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11.3"
 zip = { version = "2", default-features = false, features = ["deflate"] }
-ureq = { version = "2", default-features = false, features = ["tls", "json"] }
 url = "2.5.9"
 
 [dev-dependencies]
 flate2 = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+# HTTPS: Unter Windows über die eingebaute Windows-Verschlüsselung (SChannel, nutzt die Zertifikate des Systems) statt
+# einer mitgelieferten TLS-Bibliothek. Das spart rund ein Megabyte in der .exe. Anderswo rustls.
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "2", default-features = false, features = ["native-tls", "json"] }
+native-tls = "0.2"
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }

@@ -1,0 +1,113 @@
+name: Testreihe (gemma3 12B)
+
+# Schreibt die 7 Testtexte je zweimal mit einem echten gemma3:12b um und prüft jede Ausgabe.
+# Läuft nur auf Knopfdruck oder per Push auf den Branch "testreihe". Dauer: ca. 1 h, alle Texte parallel.
+# Das Modell läuft lokal im Runner (llama.cpp); nichts geht an eine KI-Cloud.
+on:
+  workflow_dispatch:
+  push:
+    branches: [testreihe]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # unsloth/gemma-3-12b-it-GGUF, Stand fest eingefroren, Datei per SHA256 geprüft.
+  MODELL_URL: https://huggingface.co/unsloth/gemma-3-12b-it-GGUF/resolve/d15e4c7dc21dc55d56bf8549db57a71ad8a2a35d/gemma-3-12b-it-Q4_K_M.gguf
+  MODELL_SHA256: 15b8fd9d8672cd4240c178c217ca781409291f34e353d2e913b29c7602ceb3ff
+
+jobs:
+  bauen:
+    name: Humanizer (Linux) bauen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: cargo build --release -p humanizer-app --locked
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: humanizer-linux
+          path: target/release/Humanizer
+
+  lauf:
+    name: ${{ matrix.text }}
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        text: [1_nachhaltigkeit, 2_technikgeschichte, 3_sponsoring, 4_zeitplanung, 5_kaffee, 6_versenkung_muster,
+               7_projektarbeit_muster]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: humanizer-linux
+          path: bin
+      - name: Modell laden und prüfen
+        run: |
+          curl -sSfL --retry 4 -o "$RUNNER_TEMP/modell.gguf" "$MODELL_URL"
+          echo "$MODELL_SHA256  $RUNNER_TEMP/modell.gguf" | sha256sum -c -
+      - name: llama.cpp für Python
+        run: |
+          sudo apt-get install -y -q python3-tk
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q llama-cpp-python==0.3.37 \
+            --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Ollama-Ersatz starten
+        run: |
+          nohup "$RUNNER_TEMP/venv/bin/python" werkzeuge/ollama_shim.py "$RUNNER_TEMP/modell.gguf" 11500 shim.log \
+            > shim.out 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:11500/api/tags && exit 0; sleep 4; done
+          cat shim.out; exit 1
+      - name: Umschreiben und prüfen
+        run: |
+          chmod +x bin/Humanizer
+          python3 werkzeuge/testreihe.py --exe bin/Humanizer --url http://127.0.0.1:11500 --runs 2 \
+            --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.text }}.json"
+          cat shim.log
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ergebnis_${{ matrix.text }}
+          path: ergebnis_${{ matrix.text }}.json
+
+  auswertung:
+    name: Quote
+    needs: lauf
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ergebnis_*
+          merge-multiple: true
+          path: ergebnisse
+      - name: Zusammenfassen
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          alle = {}
+          for p in sorted(glob.glob("ergebnisse/*.json")):
+              alle.update(json.load(open(p, encoding="utf-8")))
+          json.dump(alle, open("testreihe.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          ok = sum(r["bestanden"] for r in alle.values())
+          print(f"## {ok} von {len(alle)} Läufen bestanden (gemma3:12b, Rust-App)\n")
+          print("| Lauf | Ergebnis | Sekunden |\n|---|---|---|")
+          for k, r in alle.items():
+              print(f"| {k} | {'bestanden' if r['bestanden'] else 'durchgefallen: ' + ', '.join(r['durchgefallen'])} | {r['sekunden']} |")
+          EOF
+      # Ergebnis auf einen eigenen Branch legen, damit es ohne Actions-API lesbar ist.
+      - name: Ergebnis sichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan testreihe-ergebnis
+          git rm -rfq .
+          git add testreihe.json
+          git commit -qm "Testreihe ${GITHUB_SHA::7}"
+          git push -f origin testreihe-ergebnis

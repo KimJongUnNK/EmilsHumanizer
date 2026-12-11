@@ -37,7 +37,7 @@ jobs:
           python3 werkzeuge/netzwerk_nachweis.py target/release/Humanizer
       - name: Python-Referenz (eingefroren) läuft noch
         run: |
-          sudo apt-get install -y -q python3-tk python3-pytest
+          sudo apt-get install -y -q python3-tk python3-pytest python3-pypdf
           python3 -m pytest -q -k "not app_" referenz/test_humanizer.py
 
   windows:

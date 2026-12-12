@@ -1,0 +1,5342 @@
+{
+ "rust": {
+  "1_nachhaltigkeit#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Aussagen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "In der heutigen Zeit spielt Nachhaltigkeit eine entscheidend",
+      "Veranstalter stehen nicht nur vor ökonomischen, sondern auch"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.46,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.78,
+     "ok": true
+    }
+   },
+   "sekunden": 1087,
+   "durchgaenge": 0,
+   "text": "Außerdem wird von Besucherinnen und Besuchern zunehmend erwartet, dass Events verantwortungsvoll gestaltet werden (vgl. Berger 2021, S. 45). Diese Anforderungen haben sich in den letzten Jahren deutlich verschärft.\n\nBis zu 1,2 Gigawattstunden Strom können Licht-, Ton- und Videosysteme bei einem mehrtägigen Festival mit rund 50.000 Besucherinnen und Besuchern verbrauchen (vgl. Hofer/Lindner 2019, S. 112). Der Einsatz von LED-Scheinwerfern kann den Stromverbrauch im Bereich der Beleuchtung um etwa 60 % senken und trägt so zur Reduktion von Emissionen bei.\n\nDie Sicherheit der Teilnehmenden ist ebenfalls von wesentlicher Bedeutung. Dieses beinhaltet die Analyse von Besucherströmen, die Planung von Fluchtwegen und die Schulung des Personals; die Versammlungsstättenverordnung erlaubt beispielsweise bei Stehplätzen eine maximale Dichte von 2 Personen pro Quadratmeter. Welche schwerwiegenden Konsequenzen eine unzureichende Planung haben kann, wurde bei der Loveparade am 24.07.2010 in Duisburg deutlich (vgl. Schmidt 2015, S. 78).\n\nBei der Beurteilung des Schallschutzes müssen gesetzliche Grenzwerte beachtet werden. In Österreich liegt für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen über 30 Minuten, und Anrainerinnen und Anrainer müssen gleichzeitig vor übermäßiger Lärmbelastung geschützt werden. Diese Balance zwischen Publikumserlebnis und Schutzpflichten gestaltet sich nicht immer einfach.\n\nIm Veranstaltungsmanagement wird die Digitalisierung wichtiger. Europäische Festivalveranstalter setzen bereits auf digitale Lösungen (vgl. Event Industry Report 2023, S. 9). Eine Studie aus dem Jahr 2023 zeigt, dass 38 % von ihnen derartige Systeme nutzen, und die Digitalisierung ermöglicht so eine bessere Steuerung von Besucherströmen und verbindet Sicherheit, Effizienz und Nachhaltigkeit.\n\nModerne Eventmanagement-Projekte vereinen technische, rechtliche und ökologische Aspekte in einem komplexen Handlungsfeld. Letztlich zeigt sich: Nachhaltigkeit und Sicherheit sind keine Gegensätze, sondern bilden gemeinsam das Fundament zukunftsfähiger Veranstaltungen. Wer Großveranstaltungen erfolgreich plant, muss sich intensiv mit diesen Dimensionen auseinandersetzen."
+  },
+  "1_nachhaltigkeit#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Verneinungen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [
+      "Letztendlich zeigt sich: Nachhaltigkeit und Sicherheit sind "
+     ],
+     "ok": false
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.67,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.93,
+     "ok": true
+    }
+   },
+   "sekunden": 1049,
+   "durchgaenge": 0,
+   "text": "Nachhaltigkeit gewinnt bei Großveranstaltungen zunehmend an Bedeutung. Veranstalter müssen ökonomische, ökologische und soziale Herausforderungen berücksichtigen. Besucherinnen und Besucher erwarten zunehmend verantwortungsvolle Gestaltung von Events (vgl. Berger 2021, S. 45). Die Anforderungen haben sich in den letzten Jahren deutlich verschärft, und dies betrifft sowohl die Planung als auch die Durchführung von Veranstaltungen.\n\nDie Veranstaltungstechnik benötigt bei einem mehrtägigen Festival mit rund 50.000 Besucherinnen und Besuchern bis zu 1,2 Gigawattstunden Strom, hauptsächlich durch den Verbrauch von Licht-, Ton- und Videosystemen (vgl. Hofer/Lindner 2019, S. 112), und der Einsatz von LED-Scheinwerfern kann den Verbrauch im Bereich der Beleuchtung um etwa 60 % reduzieren. Technische Innovationen leisten einen Beitrag zur Reduktion von Emissionen.\n\nDie Sicherheit der Teilnehmenden hat höchste Priorität. Ein umfassendes Konzept für das Crowd-Management analysiert Besucherströme, plant Fluchtwege und schult das Personal, um Besucher sicher zu leiten. Gemäß der Versammlungsstättenverordnung ist bei Stehplätzen eine maximale Dichte von 2 Personen pro Quadratmeter zulässig, und welche gravierenden Folgen eine unzureichende Planung haben kann, wurde durch die Ereignisse bei der Loveparade am 24.07.2010 in Duisburg verdeutlicht (vgl. Schmidt 2015, S. 78).\n\nIm Hinblick auf den Schallschutz ist festzustellen, dass gesetzliche Grenzwerte eingehalten werden müssen. In Österreich gilt für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen als Mittelwert über 30 Minuten. Anrainer müssen gleichzeitig vor übermäßiger Lärmbelastung geschützt werden, wobei dieser Balanceakt zwischen Publikumserlebnis und Schutzpflichten nicht immer einfach ist. Es gilt zu beachten, dass diese Aspekte berücksichtigt werden müssen.\n\nDurch die Digitalisierung können digitale Ticketing-Systeme eingesetzt, Besucherströme in Echtzeit überwacht und KI-gestützte Prognosemodelle genutzt werden, was eine präzisere Steuerung ermöglicht. (vgl. Event Industry Report 2023, S. 9) Laut einer Studie aus dem Jahr 2023 setzen bereits 38 % der europäischen Festivalveranstalter derartige Systeme ein, und das gewährleistet eine Verbindung von Sicherheit, Effizienz und Nachhaltigkeit.\n\nModernes Eventmanagement umfasst viele Bereiche und vereint Technik, Recht und Umwelt. Wer Großveranstaltungen erfolgreich plant, muss sich intensiv mit diesen Dimensionen auseinandersetzen. Nachhaltigkeit und Sicherheit sind demnach keine Widersprüche. Sie bilden gemeinsam die Grundlage für Veranstaltungen, die zukunftsfähig sind."
+  },
+  "1_nachhaltigkeit#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Aussagen fehlen",
+    "Floskeln",
+    "Streuung",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "in den letzten Jahren"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [
+      "deutlich"
+     ],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "In der heutigen Zeit spielt Nachhaltigkeit eine entscheidend",
+      "Es ist wichtig zu beachten, dass sich diese Anforderungen in",
+      "Die Digitalisierung gewährleistet somit eine nahtlose Verbin"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 4,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.41,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 6,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.8,
+     "ok": true
+    }
+   },
+   "sekunden": 1169,
+   "durchgaenge": 0,
+   "text": "Außerdem wird von Besucherinnen und Besuchern zunehmend erwartet, dass Events verantwortungsvoll gestaltet werden (vgl. Berger 2021, S. 45). Ökonomische, ökologische und soziale Herausforderungen fordern die Veranstalter heraus.\n\nEin Strombedarf von bis zu 1,2 Gigawattstunden kann bei einem mehrtägigen Festival mit rund 50.000 Besucherinnen und Besuchern durch Licht-, Ton- und Videosysteme entstehen (vgl. Hofer/Lindner 2019, S. 112). Der Energieverbrauch der Veranstaltungstechnik ist bedeutend, und durch den Einsatz von LED-Scheinwerfern kann der Verbrauch im Bereich der Beleuchtung um etwa 60 % gesenkt werden. Zusammenfassend lässt sich festhalten, dass technische Innovationen einen maßgeblichen Beitrag zur Reduktion von Emissionen leisten können.\n\nZur Analyse von Besucherströmen, zur Planung von Fluchtwegen und zur Schulung des Personals gehört ein Crowd-Management-Konzept. (vgl. Schmidt 2015, S. 78) Laut der Versammlungsstättenverordnung dürfen bei Stehplätzen maximal 2 Personen pro Quadratmeter anwesend sein, wobei die Ereignisse bei der Loveparade am 24.07.2010 in Duisburg zeigen, welche schwerwiegenden Konsequenzen eine mangelhafte Planung haben kann.\n\nGesetzliche Grenzwerte müssen bei der Beurteilung des Schallschutzes eingehalten werden. In Österreich empfiehlt sich für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen über 30 Minuten. Es gilt zu beachten, dass dieser Balanceakt zwischen Publikumserlebnis und Schutzpflichten nicht immer einfach ist. Das Schützen der Anrainer vor übermäßiger Lärmbelastung stellt dabei eine zusätzliche Anforderung dar.\n\nDigitale Ticketing-Systeme, Echtzeit-Monitoring und KI-gestützte Prognosemodelle ermöglichen eine präzisere Steuerung von Besucherströmen. Bereits 38 % der europäischen Festivalveranstalter verwenden derartigen Systeme, wie eine Studie aus dem Jahr 2023 zeigt (vgl. Event Industry Report 2023, S. 9).\n\nModernes Eventmanagement umfasst ein breites Tätigkeitsfeld, das technische, rechtliche und ökologische Aspekte kombiniert. Bei der Planung von Großveranstaltungen ist eine intensive Auseinandersetzung mit diesen Aspekten notwendig. Letztlich zeigt sich: Nachhaltigkeit und Sicherheit sind keine Gegensätze, sondern bilden gemeinsam das Fundament zukunftsfähiger Veranstaltungen."
+  },
+  "2_technikgeschichte#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Einschränkungen fehlen",
+    "Aussagen fehlen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "aus dem Kulturbetrieb",
+      "für das Verständnis",
+      "für damalige Verhältnisse"
+     ],
+     "ok": false
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [
+      "bis zu"
+     ],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "was für die damalige Zeit eine ungewöhnlich hohe Leistung da"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "In der heutigen Zeit ist professionelle Veranstaltungstechni",
+      "Ihre Entwicklung im 20. Jahrhundert spielt eine entscheidend"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.45,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.73,
+     "ok": true
+    }
+   },
+   "sekunden": 2021,
+   "durchgaenge": 0,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nAußerdem zeigt sich, dass technische Innovationen stets eng mit gesellschaftlichen Veränderungen verknüpft waren (vgl. Müller 2018, S. 23).\n\nDie Elektrifizierung der Bühnenbeleuchtung markierte einen wichtigen Fortschritt. Bereits 1881 wurde im Savoy Theatre in London erstmals eine vollständig elektrische Bühnenbeleuchtung mit rund 1.200 Glühlampen eingesetzt und im Jahr 1888 wurde in Wien das Burgtheater eröffnet. Die neue Technik erhöhte die Sicherheit und eröffnete zugleich völlig neue gestalterische Möglichkeiten (vgl. Huber 2015, S. 67).\n\nDie Beschallungstechnik veränderte grundlegend, wie Großveranstaltungen abliefen. Beim Woodstock-Festival im August 1969 setzte man eine Anlage mit rund 10.000 Watt ein, was für die damalige Zeit eine ungewöhnlich hohe Leistung darstellte. Vergleichbare Systeme waren in Europa erst in den 1970er-Jahren weit verbreitet.\n\nIm Hinblick auf die Steuerungstechnik ist festzustellen, dass die Einführung des DMX512-Protokolls im Jahr 1986 einen entscheidenden Wendepunkt darstellte. Laut einer Erhebung des Verbands für Licht- und Bühnentechnik nutzen heute über 90 % der professionellen Bühnen in Deutschland und Österreich DMX-basierte Systeme (vgl. VLB 2022, S. 14).\n\nDie Geschichte der Veranstaltungstechnik verbindet Technik, Kunst und Wirtschaft miteinander. Diese Entwicklung sollte bekannt sein, wer moderne Events plant. Letztlich zeigt sich: Technischer Fortschritt und künstlerische Gestaltung sind keine Gegensätze, sondern bedingen einander."
+  },
+  "2_technikgeschichte#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "für damalige Verhältnisse"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Seitdem ist es üblich",
+      "DMX512 für die Steuerung von Beleuchtung und anderen Geräten",
+      "nicht etwa widersprechen sie sich"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.68,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.9,
+     "ok": true
+    }
+   },
+   "sekunden": 1929,
+   "durchgaenge": 0,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nProfessionelle Veranstaltungstechnik ist aus dem Kulturbetrieb nicht mehr wegzudenken. Ihre Entwicklung im 20. Jahrhundert ermöglicht das Verständnis moderner Bühnenproduktionen und technische Innovationen waren stets eng mit gesellschaftlichen Veränderungen verknüpft (vgl. Müller 2018, S. 23).\n\nDie Elektrifizierung der Bühnenbeleuchtung stellte einen wichtigen Fortschritt dar. Bereits 1881 installierte das Savoy Theatre in London eine elektrische Bühnenbeleuchtung mit ungefähr 1.200 Glühlampen, und 1888 wurde das Burgtheater in Wien ebenfalls elektrifiziert; die neue Technik erhöhte nicht nur die Sicherheit, sondern eröffnete auch völlig neue gestalterische Möglichkeiten (vgl. Huber 2015, S. 67).\n\nDurch die veränderte Beschallungstechnik wurden Großveranstaltungen grundlegend anders durchgeführt. Beim Woodstock-Festival im August 1969 kam eine Anlage mit rund 10.000 Watt Leistung zum Einsatz, und in Europa wurden vergleichbare Systeme erst in den 1970er-Jahren eingesetzt.\n\nDie Einführung des DMX512-Protokolls im Jahr 1986 markierte einen wichtigen Schritt in der Steuerungstechnik. Es ermöglicht die Steuerung von bis zu 512 Kanälen über eine Leitung und DMX-basierte Systeme werden von mehr als 90 % der professionellen Bühnen in Deutschland und Österreich aktuell eingesetzt, wie eine Erhebung des Verbands für Licht- und Bühnentechnik zeigt (vgl. VLB 2022, S. 14). Bühnen verwenden diese Systeme zur Steuerung verschiedener Elemente. Seitdem ist es üblich, DMX512 für die Steuerung von Beleuchtung und anderen Geräten zu verwenden.\n\nDie Geschichte der Veranstaltungstechnik ist ein komplexes Zusammenspiel aus Technik, Kunst und Wirtschaft. Diese Entwicklung sollte bekannt sein, wenn moderne Events geplant werden. Technischer Fortschritt und künstlerische Gestaltung bedingen einander, nicht etwa widersprechen sie sich."
+  },
+  "2_technikgeschichte#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln",
+    "Streuung",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [
+      "bis zu"
+     ],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 6,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.43,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.84,
+     "ok": true
+    }
+   },
+   "sekunden": 1964,
+   "durchgaenge": 0,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nVeranstaltungstechnik ist heute ein unverzichtbarer Bestandteil des Kulturbetriebs. Ihre Entwicklung im 20. Jahrhundert beeinflusst unser Verständnis moderner Bühnenproduktionen maßgeblich, und technische Innovationen stehen stets in Verbindung mit gesellschaftlichen Veränderungen (vgl. Müller 2018, S. 23).\n\nEs ist wichtig zu beachten, dass die neue Technik nicht nur die Sicherheit erhöhte, sondern auch völlig neue gestalterische Möglichkeiten eröffnete (vgl. Huber 2015, S. 67). Bereits 1881 wurde im Savoy Theatre in London erstmals eine vollständig elektrische Bühnenbeleuchtung mit rund 1.200 Glühlampen eingesetzt. 1888 entstand in Wien das Burgtheater.\n\nDie Einführung neuer Beschallungstechnik veränderte die Durchführung von Großveranstaltungen entscheidend. Beim Woodstock-Festival nutzte man im August 1969 eine Anlage mit rund 10.000 Watt Gesamtleistung, was für damalige Verhältnisse ungewöhnlich viel war. Zusammenfassend lässt sich festhalten, dass die Leistungsfähigkeit der Tontechnik maßgeblich zur Entstehung des modernen Festivalformats beitrug. Vergleichbare Systeme etablierten sich in Europa erst in den 1970er-Jahren.\n\nIm Hinblick auf die Steuerungstechnik ist festzustellen, dass die Einführung des DMX512-Protokolls im Jahr 1986 einen entscheidenden Wendepunkt darstellte. Laut einer Erhebung des Verbands für Licht- und Bühnentechnik nutzen heute über 90 % der professionellen Bühnen in Deutschland und Österreich DMX-basierte Systeme (vgl. VLB 2022, S. 14).\n\nDie Geschichte der Veranstaltungstechnik verbindet Technik, Kunst und Wirtschaft miteinander. Diese Entwicklung sollte man kennen, wenn man moderne Events plant, und letztlich zeigt sich: Technischer Fortschritt und künstlerische Gestaltung sind keine Gegensätze, sondern bedingen einander."
+  },
+  "3_sponsoring#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "am Gesamtbudget"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 4,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.63,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.84,
+     "ok": true
+    }
+   },
+   "sekunden": 617,
+   "durchgaenge": 0,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nSponsoring unterstützt die Finanzierung von Kulturveranstaltungen maßgeblich. (vgl. Steiner 2020, S. 31) Öffentliche Fördermittel reichen nicht nur in kleinen Gemeinden, sondern auch in größeren Städten häufig nicht mehr aus, und zunehmend fordern Unternehmen für ihr Engagement messbare Gegenleistungen.\n\nEtwa 25 % (vgl. Kulturbericht 2022, S. 58) sind der durchschnittliche Anteil, der bei mittelgroßen Musikfestivals in Österreich zu finden ist, und in Vorarlberg erreichten einzelne Veranstaltungen im Jahr 2019 sogar Werte von bis zu 40 %. Eine hohe Abhängigkeit von einzelnen Geldgebern birgt erhebliche Risiken.\n\nDie Vertragsgestaltung ist von großer Bedeutung. Üblicherweise werden Laufzeiten von 3 Jahren festgelegt, wobei Leistungen und Gegenleistungen detailliert definiert werden, insbesondere bei Hauptsponsoren, wo oft Branchenexklusivität vereinbart wird. Klare vertragliche Regelungen können spätere Konflikte deutlich verringern (vgl. Winkler/Maier 2017, S. 104).\n\nSponsoring vereint wirtschaftliche und kulturelle Interessen in einem vielschichtigen Instrument. Letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Wer Veranstaltungen langfristig finanzieren will, muss Partnerschaften sorgfältig auswählen."
+  },
+  "3_sponsoring#1": {
+   "bestanden": true,
+   "durchgefallen": [],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "typischerweise über einen Zeitraum von 3 Jahren"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.54,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.88,
+     "ok": true
+    }
+   },
+   "sekunden": 554,
+   "durchgaenge": 0,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nSponsoring leistet einen wesentlichen Beitrag zur Finanzierung von Kulturveranstaltungen. (vgl. Steiner 2020, S. 31) Zunehmend fordern Unternehmen für ihr Engagement messbare Gegenleistungenund öffentliche Mittel sind häufig nicht ausreichend, weder in kleinen Gemeinden noch in größeren Städten.\n\nDer Anteil der Sponsorengelder am Gesamtbudget ist bedeutsam. (vgl. Kulturbericht 2022, S. 58) Bei mittelgroßen Musikfestivals in Österreich liegt dieser Anteil im Durchschnitt bei etwa 25 %, wobei einzelne Veranstaltungen in Vorarlberg im Jahr 2019 sogar Werte von bis zu 40 % erreichten. Eine hohe Abhängigkeit von einzelnen Geldgebern birgt erhebliche Risiken, was unbedingt zu beachten ist.\n\nDie Vertragsgestaltung erfordert klare Vereinbarungen über Leistungen und Gegenleistungen, typischerweise über einen Zeitraum von 3 Jahren. Häufig wird bei Hauptsponsoren Branchenexklusivität vereinbart. Klare vertragliche Regelungen können Konflikte in der Zukunft deutlich verringern (vgl. Winkler/Maier 2017, S. 104).\n\nWer Veranstaltungen langfristig finanzieren will, muss Partnerschaften sorgfältig auswählen. Letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Sponsoring ist ein vielschichtiges Instrument, das sowohl wirtschaftliche als auch kulturelle Interessen zusammenführt."
+  },
+  "3_sponsoring#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 5,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.55,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.88,
+     "ok": true
+    }
+   },
+   "sekunden": 704,
+   "durchgaenge": 0,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nSponsoring unterstützt die Finanzierung von Kulturveranstaltungen maßgeblich. (vgl. Steiner 2020, S. 31) Auch in größeren Städten sind öffentliche Fördermittel häufig nicht ausreichend, ebenso in kleineren Gemeinden, und zunehmend fordern Unternehmen für ihr Engagement messbare Gegenleistungen.\n\nDer Anteil der Sponsorengelder am Gesamtbudget ist bedeutend. In Österreich werden bei mittelgroßen Musikfestivals durchschnittlich rund 25 % (vgl. Kulturbericht 2022, S. 58) verzeichnet, und in Vorarlberg erreichten einzelne Veranstaltungen im Jahr 2019 Werte von bis zu 40 %, was eine hohe Abhängigkeit von einzelnen Geldgebern mit erheblichen Risiken verbindet.\n\nDie Vertragsgestaltung ist von wichtiger Bedeutung; üblich sind Laufzeiten von 3 Jahren, in denen Leistungen und Gegenleistungen genau festgelegt werden. Bei Hauptsponsoren wird häufig Branchenexklusivität vereinbart (vgl. Winkler/Maier 2017, S. 104), zusammenfassend lässt sich festhalten, dass klare vertragliche Regelungen spätere Konflikte maßgeblich reduzieren können.\n\nSponsoring stellt ein vielschichtiges Instrument dar, das wirtschaftliche und kulturelle Interessen zusammenführt. Letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Sorgfältige Auswahl von Partnerschaften ist erforderlich, wenn Veranstaltungen langfristig finanziert werden sollen."
+  },
+  "4_zeitplanung#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Aussagen fehlen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "Es gilt zu beachten, dass Nachtarbeit zusätzliche Kosten ver"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.55,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.92,
+     "ok": true
+    }
+   },
+   "sekunden": 900,
+   "durchgaenge": 0,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nFür die Produktion von Veranstaltungen ist eine genaue Zeitplanung notwendig. Der Produktionsplan beinhaltet den Aufbau, die Proben, die Durchführung und den Abbau; zudem müssen Pufferzeiten eingeplant werden, da Verzögerungen in der Praxis häufig auftreten (vgl. Bauer 2019, S. 88).\n\nDie Dauer des Aufbaus ist wichtig. Bei einer Open-Air-Bühne mit einer Breite von 18 Metern werden in der Regel 2 Tage für den Aufbau und 1 Tag für den Abbau veranschlagt. Der Aufbau dauert normalerweise 2 Tage. Bei Hallenveranstaltungen in Deutschland sind die Zeitfenster meist deutlich kürzer, weil Hallen an 300 Tagen im Jahr belegt sind (vgl. Hallenverband 2021, S. 12).\n\nDas Wetter hat bei Veranstaltungen im Freien einen zentralen Einfluss, wobei Bühnen ab einer Windgeschwindigkeit von 60 km/h in vielen Fällen geräumt werden müssen. Eine Auswertung aus dem Jahr 2020 ergab, dass 12 % der europäischen Open-Air-Veranstaltungen wetterbedingte Unterbrechungen erlitten haben (vgl. Sommer 2020, S. 45), und die Digitalisierung ermöglicht durch Wetterdienste in Echtzeit eine Überwachung.\n\nZeitplanung und Risikomanagement hängen eng zusammen. Wer Veranstaltungen sicher durchführen will, muss beide Bereiche gemeinsam betrachten. Flexibilität wird nicht durch gute Planung ersetzt, sondern erst durch diese ermöglicht, und eine gute Planung schafft Flexibilität."
+  },
+  "4_zeitplanung#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.66,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.93,
+     "ok": true
+    }
+   },
+   "sekunden": 1067,
+   "durchgaenge": 0,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nIm Hinblick auf die Produktion von Veranstaltungen ist festzustellen, dass eine präzise Zeitplanung von wichtiger Bedeutung ist, und der Aufbau, die Proben, die Durchführung und der Abbau sind Bestandteile eines umfassenden Produktionsplans. Da in der Praxis häufig Verzögerungen auftreten, müssen außerdem Pufferzeiten eingeplant werden (vgl. Bauer 2019, S. 88).\n\nDie Aufbaudauer ist ein wichtiger Faktor. Bei einer Open-Air-Bühne mit einer Breite von 18 Metern werden in der Regel 2 Tage für den Aufbau und 1 Tag für den Abbau veranschlagt. Da Hallen in Deutschland an 300 Tagen im Jahr belegt sind (vgl. Hallenverband 2021, S. 12), sind die Zeitfenster bei Hallenveranstaltungen meist deutlich kürzer. Nachtarbeit führt zu zusätzlichen Kosten.\n\nDas Wetter hat großen Einfluss auf Veranstaltungen im Freien. (vgl. Sommer 2020, S. 45) Ab einer Windgeschwindigkeit von 60 km/h müssen Bühnen in vielen Fällen geräumt werden, und dass 12 % der europäischen Open-Air-Veranstaltungen wetterbedingt unterbrochen wurden, wurde durch eine Auswertung aus dem Jahr 2020 offengelegt. Wetterdienste ermöglichen nun eine Echtzeitüberwachung.\n\nZusammenfassend lässt sich festhalten, dass Zeitplanung und Risikomanagement eng miteinander verbunden sind. Wer Veranstaltungen sicher durchführen will, muss beide Bereiche gemeinsam betrachten. Eine gute Planung ermöglicht Flexibilität und ersetzt diese nicht."
+  },
+  "4_zeitplanung#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.71,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.83,
+     "ok": true
+    }
+   },
+   "sekunden": 966,
+   "durchgaenge": 0,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nFür die Produktion von Veranstaltungen ist eine genaue Zeitplanung erforderlich, die den Aufbau, die Proben, die Durchführung und den Abbau einschließt. Da in der Praxis häufig Verzögerungen auftreten, müssen außerdem Pufferzeiten eingeplant werden (vgl. Bauer 2019, S. 88).\n\nFür eine Open-Air-Bühne mit einer Breite von 18 Metern werden in der Regel 2 Tage für den Aufbau und 1 Tag für den Abbau veranschlagt, und da Hallen in Deutschland an 300 Tagen im Jahr belegt sind (vgl. Hallenverband 2021, S. 12), sind die Zeitfenster bei Hallenveranstaltungen meist deutlich kürzer. Nachtarbeit führt zu zusätzlichen Kosten.\n\nDas Wetter beeinflusst Veranstaltungen im Freien maßgeblich, und Bühnen müssen bei Windgeschwindigkeiten ab 60 km/h in vielen Fällen geräumt werden. Eine Auswertung aus dem Jahr 2020 ergab, dass 12 % der europäischen Open-Air-Veranstaltungen wetterbedingt unterbrochen wurden (vgl. Sommer 2020, S. 45); die Digitalisierung ermöglicht durch Wetterdienste in Echtzeit eine kontinuierliche Überwachung.\n\nZeitplanung und Risikomanagement gehören zusammen. Wer Veranstaltungen sicher durchführen will, muss beide Bereiche gemeinsam betrachten. Letztlich zeigt sich: Gute Planung ersetzt keine Flexibilität, sondern ermöglicht sie erst."
+  },
+  "5_kaffee#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen",
+    "Floskeln"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Die Digitalisierung verändert die Art und Weise"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Kaffee verbindet Menschen und schafft Werte."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 3,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.51,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.82,
+     "ok": true
+    }
+   },
+   "sekunden": 607,
+   "durchgaenge": 0,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee spielt im Alltag vieler Menschen eine große Rolle und ist aus unterschiedlichen Lebensbereichen nicht mehr wegzudenken. Er ist ein beliebtes Heißgetränk, ein wichtiger Bestandteil des sozialen Lebens und rund um den Kaffee hat sich eine vielfältige Kultur entwickelt, die Menschen miteinander verbindet.\n\nDie Mitglieder profitieren nicht nur von wertvollen Einblicken, sondern auch von einem starken Zusammengehörigkeitsgefühl und regelmäßiger Austausch, das Kennenlernen neuer Sorten und gemeinsames Sammeln von Erfahrungen werden durch einen Coffee Club ermöglicht. Auf diese Weise wird aus einem einfachen Getränk ein verbindendes Element.\n\nDie Digitalisierung verändert die Art und Weise, wie Wissen sich verbreitet und Gemeinschaften entstehen, etwa durch soziale Medien, Online-Shops und spezialisierte Apps. So können Interessierte am 28.09.2026 an einem Online-Seminar teilnehmen. Täglich werden weltweit Milliarden Tassen davon konsumiert, sei es in Cafés, Büros oder direkt zu Hause.\n\nKaffeekultur vereint wirtschaftliche, soziale und ökologische Aspekte miteinander. Kaffee verbindet Menschen und schafft Werte."
+  },
+  "5_kaffee#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Röstereien und Veranstaltungen entwickelt"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 3,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.47,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.8,
+     "ok": true
+    }
+   },
+   "sekunden": 605,
+   "durchgaenge": 0,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee ist im Alltag vieler Menschen ein wichtiger Bestandteil und verbindet Menschen aus unterschiedlichen Lebensbereichen. Er ist ein beliebtes Heißgetränk und ein zentraler Punkt vieler sozialer Interaktionen, rund um den Kaffee hat sich eine Kultur mit Cafés, Röstereien und Veranstaltungen entwickelt.\n\nRegelmäßige Treffen im Coffee Club ermöglichen den Austausch, das Kennenlernen neuer Sorten und gemeinsames Sammeln von Erfahrungen. Die Mitglieder gewinnen Einblicke und fühlen sich verbunden. Ein verbindendes Element ergibt sich so aus einem einfachen Getränk.\n\nDie Digitalisierung ist relevant. Soziale Medien, Online-Shops und Apps verbreiten Wissen und bauen Communities auf. Interessierte können beispielsweise am 28.09.2026 an einem Online-Seminar teilnehmen, ohne ihr Zuhause zu verlassen. Weltweit werden täglich Milliarden Tassen Kaffee getrunken – in Cafés, Büros oder zu Hause.\n\nKaffeekultur vereint Wirtschaft, Soziales und Umwelt. Kaffee bringt Menschen zusammen, schafft Werte und prägt unsere Gesellschaft. Es ist ein facettenreiches Phänomen mit weitreichenden Folgen."
+  },
+  "5_kaffee#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Streuung"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "aus unterschiedlichen Lebensbereichen"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Das Getränk genießen viele Menschen gerne und schätzen es al"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.21,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.8,
+     "ok": true
+    }
+   },
+   "sekunden": 565,
+   "durchgaenge": 0,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee ist für viele Menschen heute ein fester Bestandteil des Alltags. Das Getränk genießen viele Menschen gerne und schätzen es als Teil ihres sozialen Lebens. Es hat sich eine große Kultur rund um Kaffee entwickelt. Diese verbindet Menschen aus verschiedenen Lebensbereichen miteinander.\n\nRegelmäßiger Austausch, das Kennenlernen neuer Sorten und gemeinsames Sammeln von Erfahrungen sind durch einen Coffee Club möglich. Die Mitglieder profitieren nicht nur von wertvollen Einblicken, sondern auch von einem starken Zusammengehörigkeitsgefühl. Ein einfaches Getränk wird so zu einem verbindenden Element.\n\nSoziale Medien, Online-Shops und Apps verbreiten Wissen schnell und ermöglichen den Aufbau von Communities. Am 28.09.2026 können Interessierte beispielsweise ohne zu reisen an einem Online-Seminar teilnehmen. Weltweit werden täglich Milliarden Tassen getrunken, beispielsweise in Cafés oder zu Hause.\n\nKaffeekultur ist ein vielschichtiges Phänomen, das wirtschaftliche, soziale und ökologische Bereiche umfasst. Kaffee verbindet Menschen und schafft Werte, die unsere Gesellschaft nachhaltig prägen."
+  },
+  "6_versenkung_muster#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Okafor nennt 1618 und Brandt 1626 als Zeitpunkt der ersten mechanischen Versenkung (vgl Okafor, 2011, S 63), (vgl Brandt, 1998, S 24), wobei eine mögliche Erklärung darin besteht, dass die Autoren verschiedene Bauarten als „erste Versenkung“ zählen."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.65,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 4,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 1.04,
+     "ok": true
+    }
+   },
+   "sekunden": 1776,
+   "durchgaenge": 0,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nDie Bühnenversenkung wird in der Theatergeschichte als eine vergleichsweise alte Einrichtung betrachtet, wie Arnold und Pech sie als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118) beschreiben, und Lindqvist beschreibt den Nutzen dieser Technik nüchtern und erläutert, dass eine Versenkung „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41) ermögliche. Zusammengefasst wird in diesem Kapitel, wie die Versenkung entstanden ist und wie ihre Ausbreitung verlief.\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon vor Beginn der Maschinerie. Brandt sieht Bodenöffnungen im römischen Theater als Vorläufer ein, ordnet sie aber nur so ein (vgl. Brandt, 1998, S. 22), und bewegliche Bodenteile finden sich auch bei mittelalterlichen Mysterienspielen, wie Arnold und Pech feststellen (vgl. Arnold und Pech, 2015, S. 119). Okafor datiert die erste mechanische Versenkung auf 1618 (vgl. Okafor, 2011, S. 63), Brandt nennt 1626 (vgl. Brandt, 1998, S. 24).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern begann die eigentliche Verbreitung. Nach Okafor besaßen um 1680 die meisten großen Opernhäuser Italiens mindestens zwei Versenkungen (vgl. Okafor, 2011, S. 65 f.). Der Antrieb war per Hand zu bedienen: Vier Arbeiter konnten eine Plattform von etwa 400 kg heben. Lindqvist hält fest, die Technik habe sich „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44). Im Jahr 1708 verzeichnet das Stadtarchiv (vgl. Stadtarchiv Wien, o. J.) für Wien eine erste Versenkung.\n\n3.3 Quellenkritik\nWidersprüche zeigen sich beim Vergleich der Quellen. Okafor nennt 1618 und Brandt 1626 als Zeitpunkt der ersten mechanischen Versenkung (vgl. Okafor, 2011, S. 63), (vgl. Brandt, 1998, S. 24), wobei eine mögliche Erklärung darin besteht, dass die Autoren verschiedene Bauarten als „erste Versenkung“ zählen. Die Bauart bleibt ungenannt und weder Okafor noch Brandt beschreiben diese. Brandt verfasst in seiner Diplomarbeit von 1998 (vgl. Brandt, 1998, S. 3), während die Angaben zu Wien und Italien übereinstimmen (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "6_versenkung_muster#1": {
+   "bestanden": true,
+   "durchgefallen": [],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "betrachtet sie aber lediglich als Vorläufer"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.67,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 1.06,
+     "ok": true
+    }
+   },
+   "sekunden": 1807,
+   "durchgaenge": 0,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nDie Bühnenversenkung ist in der Theatergeschichte eine vergleichsweise alte Einrichtung, wie Arnold und Pech sie als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118) bezeichnen, und nüchtern wird der Nutzen von Lindqvist beschrieben: Eine Versenkung erlaube „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41). In diesem Kapitel wird dargestellt, wie die Versenkung entstanden ist und wie sie sich verbreitete.\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon vor der Entwicklung komplexer Bühnenmaschinerien. Brandt erwähnt Bodenöffnungen im römischen Theater, betrachtet sie aber lediglich als Vorläufer (vgl. Brandt, 1998, S. 22). Die Angaben weichen bei der ersten mechanischen Versenkung voneinander ab. Sie werden von Okafor ins Jahr 1618 (vgl. Okafor, 2011, S. 63) und von Brandt ins Jahr 1626 (vgl. Brandt, 1998, S. 24) datiert, und bewegliche Bodenteile finden sich laut Arnold und Pech bereits bei mittelalterlichen Mysterienspielen (vgl. Arnold und Pech, 2015, S. 119).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern begann die eigentliche Verbreitung der Versenkung. Okafor stellt fest, dass um 1680 die meisten großen Opernhäuser Italiens mindestens zwei solcher Bühnenkonstruktionen besaßen (vgl. Okafor, 2011, S. 65 f.); der Antrieb war manuell bedienbar und vier Arbeiter konnten so eine Plattform von rund 400 kg bewegen. Für Wien wird laut Stadtarchiv eine erste Versenkung im Jahr 1708 (vgl. Stadtarchiv Wien, o. J.) verzeichnet. Die Technik habe sich laut Lindqvist „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44).\n\n3.3 Quellenkritik\nBeim Vergleichen der Quellen fallen Widersprüche auf. Okafor und Brandt nennen unterschiedliche Jahre für die erste mechanische Versenkung: Okafor gibt 1618 (vgl. Okafor, 2011, S. 63) an, während Brandt 1626 (vgl. Brandt, 1998, S. 24) nennt. Möglicherweise zählen die Autoren verschiedene Bauarten als „erste Versenkung“. Okafor und Brandt geben keine Auskunft über die Bauart. Brandt verfasste 1998 eine Diplomarbeit (vgl. Brandt, 1998, S. 3), während sich die Angaben zu Wien und Italien decken (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "6_versenkung_muster#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.55,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 8,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.98,
+     "ok": true
+    }
+   },
+   "sekunden": 1741,
+   "durchgaenge": 0,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nDie Bühnenversenkung gilt in der Theatergeschichte als vergleichsweise alte Einrichtung. Arnold und Pech bezeichnen sie als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118). Lindqvist beschreibt den Nutzen nüchtern: Eine Versenkung erlaube „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41). Dieses Kapitel fasst zusammen, wie die Versenkung entstand und wie sie sich ausbreitete.\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon lange vor komplexeren Maschinen. Brandt sieht Bodenöffnungen im römischen Theater lediglich als Vorläufer an (vgl. Brandt, 1998, S. 22). Auch bei mittelalterlichen Mysterienspielen werden bewegliche Bodenteile von Arnold und Pech benutzt (vgl. Arnold und Pech, 2015, S. 119), und die genaue Datierung der ersten mechanischen Versenkung ist umstritten: Okafor nennt 1618, Brandt 1626 (vgl. Okafor, 2011, S. 63); (vgl. Brandt, 1998, S. 24).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern war der Beginn der eigentlichen Verbreitung. Die Technik habe sich laut Lindqvist „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44). Um 1680 besaßen laut Okafor mindestens zwei von Italiens großen Opernhäusern bereits Versenkungen (vgl. Okafor, 2011, S. 65 f.). Vier Arbeiter konnten die Plattform, die etwa 400 kg wog, manuell antreiben und für Wien wird im Stadtarchiv eine erste Versenkung für das Jahr 1708 (vgl. Stadtarchiv Wien, o. J.) genannt.\n\n3.3 Quellenkritik\nBeim Vergleichen der Quellen fallen Widersprüche auf. Okafor und Brandt nennen unterschiedliche Jahre für die erste mechanische Versenkung: Okafor gibt 1618 (vgl. Okafor, 2011, S. 63) an, während Brandt 1626 (vgl. Brandt, 1998, S. 24) nennt. Möglicherweise haben die Autoren verschiedene Bauarten als „erste Versenkung“ gezählt. Okafor und Brandt geben keine Auskunft über die Bauart. Brandt verfasste 1998 eine Diplomarbeit (vgl. Brandt, 1998, S. 3), und übereinstimmend sind die Angaben zu Wien und Italien (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "7_projektarbeit_muster#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Tanaka, Okonkwo und Weidner nennen unterschiedliche Jahre für den ersten Scheinwerfer: Tanaka gibt 1837 (vgl. Tanaka, 2008, S. 91) an, Okonkwo 1846 (vgl. Okonkwo, 1999, S. 14) und Weidner 1891 (vgl. Weidner, 2006, S. 56), und das bleibt eine Vermutung, denn weder Tanaka noch Okonkwo sagen, welche Bauart sie meinen."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.61,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 4,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 1.02,
+     "ok": true
+    }
+   },
+   "sekunden": 1466,
+   "durchgaenge": 0,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit analysiert die Veränderungen von Lichtquellen und der Bedienung von Verfolgerscheinwerfern vom 19. Jahrhundert bis heute. Dabei orientiert sie sich an einem klaren Aufbau und beantwortet abschließend die Forschungsfrage.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nDer Verfolgerscheinwerfer ist eine relativ junge Erfindung in der Beleuchtungstechnik. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) sehen Halvorsen und Reinke vor, eine Person mit lediglich einem Lichtkegel zu verfolgen; Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel zeigt den Ursprung und die Verbreitung des Verfolgerscheinwerfers nach.\n2.1 Frühe Lichtquellen\nBewegliche Lichtquellen existieren bereits seit längerem und Weidner erwähnt Kerzenspiegel im Barocktheater (vgl. Weidner, 2006, S. 55), und Lampen mit Reflektor finden sich laut Halvorsen und Reinke zudem bei Wanderbühnen. Sie verschwanden, als sich die feste Fußrampe durchsetzte (vgl. Halvorsen und Reinke, 2012, S. 212. Die Angaben zum Kalklichtscheinwerfer weichen ab. Tanaka datiert ihn auf 1837 (vgl. Tanaka, 2008, S. 91) und Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14), wobei Tanaka ihn weiterhin auf 1837 (vgl. Tanaka, 2008, S. 91) und Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14) verorten. In Linz gab es laut Stadtmuseum einen sehr einfachen Versuch mit dem Scheinwerfer (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nNach Tanaka wurde die elektrische Bogenlampe (vgl. Tanaka, 2008, S. 93) erstmals bei einer Pariser Oper eingesetzt, womit die eigentliche Entwicklung begann. Jakob Brandl entwickelte die ersten Geräte, genannt Lichtkanone, und führte sie in den Jahren 1881 bis 1885 ein, wobei es sich um Handgeräte handelte, bei denen ein Bediener die Kohlestäbe manuell nachstellte. Eva Lindner schuf 1889 in Wien einen neuen Typ, der im Hofoper eingesetzt wurde (vgl. Tanaka, 2008, S. 93 f.), und Okonkwo ordnet ebenfalls die Erfindung des ersten Verfolgers diesem Jahr zu und teilt mit, dass seit 1902 die meisten großen Theater über ein solches Gerät verfügten (vgl. Okonkwo, 1999, S. 16). Weidner führt das Jahr 1891 an, betont aber, dass dieses Gerät in Bauart und Wirkung nicht dem später in Berlin gebauten entsprach (vgl. Weidner, 2006, S. 56 f.).\nMitarbeiter bedienten die Geräte zuvor ausschließlich per Hand und konnten ein Gerät, das über 30 kg wog, auf einem Stativ schwenken. Ein Mechanismus namens „Kugelkopf-Gelenk“, welcher im Hofoper-Theater beispielsweise die Reibung drastisch senkte (vgl. Tanaka, 2008, S. 95), bot den Bedienern einen Vorteil beim Schwenken, und das Lexikon ordnet diese Erfindung dem späten 19. Jahrhundert zu (vgl. Lexikon der Bühne, o. J.).\n2.3 Quellenkritik\nBeim Vergleichen der Quellen sind uns Widersprüche aufgefallen. Tanaka, Okonkwo und Weidner nennen unterschiedliche Jahre für den ersten Scheinwerfer: Tanaka gibt 1837 (vgl. Tanaka, 2008, S. 91) an, Okonkwo 1846 (vgl. Okonkwo, 1999, S. 14) und Weidner 1891 (vgl. Weidner, 2006, S. 56), und das bleibt eine Vermutung, denn weder Tanaka noch Okonkwo sagen, welche Bauart sie meinen. Dass die Autoren verschiedene Bauarten als Scheinwerfer „erster Verfolger“ ansehen, könnte eine mögliche Erklärung dafür sein. Okonkwo erstellte seine Arbeit im Jahr 1999 und wurde dabei von zwei Lehrenden betreut (vgl. Okonkwo, 1999, S. 3).\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung die identische Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Der Eintrag bietet keine genaueren Informationen und (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  },
+  "7_projektarbeit_muster#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Verneinungen fehlen",
+    "Wiederholungen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [
+      "Das bleibt eine Vermutung, denn weder Tanaka noch Okonkwo sa"
+     ],
+     "ok": false
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Sie strukturiert sich klar"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit einem einzigen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel zeigt den Ursprung und die Verbreitung des Verfolgerscheinwerfers nach.",
+      "Ein Mitarbeiter musste ein Stativ mit einem Gerät von über 30 kg schwenken und die Geräte bedurften zunächst reiner Handarbeit; beispielsweise im Hofoper-Theater unterstützte ein Gerät einen Mechanismus namens „Kugelkopf-Gelenk“, der die Reibung drastisch senkte und den Bedienern beim Schwenken half (vgl. Tanaka, 2008, S. 95)."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [
+      "Bewegliche Lichtquellen gab es schon vor dem Verfolgerscheinwerfer."
+     ],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.68,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.96,
+     "ok": true
+    }
+   },
+   "sekunden": 1416,
+   "durchgaenge": 0,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit analysiert Lichtquellen und deren Bedienung am Verfolgerscheinwerfer von 19 bis heute. Sie strukturiert sich klar, um am Ende die Forschungsfrage zu beantworten.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nDer Verfolgerscheinwerfer ist eine relativ junge Erfindung in der Beleuchtungstechnik. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit einem einzigen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel zeigt den Ursprung und die Verbreitung des Verfolgerscheinwerfers nach.\n2.1 Frühe Lichtquellen\nBewegliche Lichtquellen gab es schon vor dem Verfolgerscheinwerfer. Kerzenspiegel wurden im Barocktheater verwendet und Weidner betrachtet sie lediglich als eine frühe Form (vgl. Weidner, 2006, S. 55). Als sich die feste Fußrampe durchsetzte, waren sie verschwunden (vgl. Halvorsen und Reinke, 2012, S. 212. Lampen mit Reflektor finden sich laut Halvorsen und Reinke zudem bei Wanderbühnen. Die Angaben zum ersten Kalklichtscheinwerfer gehen auseinander. Tanaka (vgl. Tanaka, 2008, S. 91) und Okonkwo (vgl. Okonkwo, 1999, S. 14) nennen unterschiedliche Jahreszahlen: 1837 (vgl. Tanaka, 2008, S. 91) bzw. 1846 (vgl. Okonkwo, 1999, S. 14), während das Stadtmuseum einen Versuch in Linz erwähnte, den es als sehr einfach beschreibt (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nNach Tanaka wurde die elektrische Bogenlampe erstmals bei einer Pariser Oper eingesetzt, was den Beginn der eigentlichen Entwicklung markierte (vgl. Tanaka, 2008, S. 93), und Jakob Brandl entwickelte die ersten Geräte, Lichtkanonen genannt, und führte diese in den Jahren 1881 bis 1885 ein. Diese Handgeräte benötigten einen Bediener, der die Kohlestäbe manuell nachstellen musste. Eva Lindner konstruierte 1889 in Wien einen neuen Typ für das Hofoper (vgl. Tanaka, 2008, S. 93 f.). Okonkwo zufolge wurde der erste Verfolger ebenfalls 1889 erfunden und ab 1902 verfügten die meisten großen Theater über ein solches Gerät (vgl. Okonkwo, 1999, S. 16). Weidner nennt das Jahr 1891, betont aber, dass dieses Gerät hinsichtlich Bauart und Wirkung nicht mit der späteren Ausführung in Berlin vergleichbar war (vgl. Weidner, 2006, S. 56 f.).\nEin Mitarbeiter musste ein Stativ mit einem Gerät von über 30 kg schwenken und die Geräte bedurften zunächst reiner Handarbeit; beispielsweise im Hofoper-Theater unterstützte ein Gerät einen Mechanismus namens „Kugelkopf-Gelenk“, der die Reibung drastisch senkte und den Bedienern beim Schwenken half (vgl. Tanaka, 2008, S. 95). Diese Erfindung wird laut Lexikon auf das späte 19. Jahrhundert zurückgeführt (vgl. Lexikon der Bühne, o. J.).\n2.3 Quellenkritik\nBeim Vergleich der Quellen zeigten sich Diskrepanzen. Tanaka, Okonkwo und Weidner nennen unterschiedliche Jahreszahlen für den ersten Scheinwerfer: 1837 (vgl. Tanaka, 2008, S. 91), 1846 (vgl. Okonkwo, 1999, S. 14) bzw. 1891 (vgl. Weidner, 2006, S. 56) „erster Verfolger“. Okonkwo erstellte seine Arbeit im Jahr 1999 (vgl. Okonkwo, 1999, S. 3), und zwei Lehrende betreuten die Diplomarbeit.\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung die gleiche Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Der Eintrag dort enthält keine genaueren Angaben dazu (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  },
+  "7_projektarbeit_muster#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage",
+    "Wiederholungen",
+    "Zuschreibungen fehlen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "betrachtet sie aber lediglich als eine frühe Entwicklung",
+      "während Okonkwo das Jahr 1846 angibt"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Bewegliche Lichtquellen existieren schon länger als der Verfolgerscheinwerfer.",
+      "Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person durch einen einzelnen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel untersucht den Ursprung sowie die Verbreitung des Verfolgerscheinwerfers."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [
+      "Okonkwo datiert die Erfindung des ersten Verfolgers ebenfall"
+     ],
+     "ok": false
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.62,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 6,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.98,
+     "ok": true
+    }
+   },
+   "sekunden": 1730,
+   "durchgaenge": 0,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit analysiert die Entwicklung von Lichtquellen und der Bedienung von Verfolgerscheinwerfern vom 19. Jahrhundert bis zur Gegenwart. Abschließend wird die Forschungsfrage beantwortet, und dies geschieht im Anschluss an einen klaren Aufbau.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nIn der Beleuchtungstechnik betrachtet man den Verfolgerscheinwerfer als eine relativ neue Erfindung. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person durch einen einzelnen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel untersucht den Ursprung sowie die Verbreitung des Verfolgerscheinwerfers.\n2.1 Frühe Lichtquellen\nBewegliche Lichtquellen existieren schon länger als der Verfolgerscheinwerfer. Weidner weist auf Kerzenspiegel im Barocktheater hin, betrachtet sie aber lediglich als eine frühe Entwicklung (vgl. Weidner, 2006, S. 55). Sie verschwanden, als sich die feste Fußrampe durchsetzte (vgl. Halvorsen und Reinke, 2012, S. 212. Lampen mit Reflektor finden sich laut Halvorsen und Reinke ebenso bei Wanderbühnen. Die Datierungen des ersten Kalklichtscheinwerfers weichen ab. Tanaka nennt 1837 (vgl. Tanaka, 2008, S. 91), während Okonkwo das Jahr 1846 angibt (vgl. Okonkwo, 1999, S. 14), (vgl. Tanaka, 2008, S. 91), (vgl. Okonkwo, 1999, S. 14). Das Stadtmuseum berichtet von einem sehr einfachen Versuch, der in Linz stattfand (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nDie elektrische Bogenlampe, erstmals in einer Pariser Oper eingesetzt, markierte nach Tanaka (vgl. Tanaka, 2008, S. 93) den Beginn der eigentlichen Entwicklung. Jakob Brandl entwickelte die ersten Geräte, genannt Lichtkanone, und führte sie in den Jahren 1881 bis 1885 ein; diese Handgeräte benötigten einen Bediener, der die Kohlestäbe manuell nachstellte. Eva Lindner schuf 1889 in Wien, am Hofoper, einen neuen Typ (vgl. Tanaka, 2008, S. 93 f.). Weidner führt das Jahr 1891 an, betont aber, dass dieses Gerät in Bauart und Wirkung nicht dem später in Berlin gebauten entsprach (vgl. Weidner, 2006, S. 56 f.). Okonkwo datiert die Erfindung auf 1889. Ab 1902 besaßen die meisten großen Theater ein solches Gerät (vgl. Okonkwo, 1999, S. 16).\nDie Bedienung erfolgte durch Handarbeit und ein Gerät im Hofoper-Theater nutzte einen Mechanismus namens „Kugelkopf-Gelenk“, welcher den Bedienern half, beim Schwenken (vgl. Tanaka, 2008, S. 95), wobei ein Mitarbeiter ein Gerät von über 30 kg auf einem Stativ schwenken konnte. Dem späten 19. Jahrhundert wird die Erfindung laut Lexikon zugeordnet (vgl. Lexikon der Bühne, o. J.).\n2.3 Quellenkritik\nBeim Vergleichen der Quellen sind uns Widersprüche aufgefallen. Tanaka, Okonkwo und Weidner nennen unterschiedliche Jahre für den ersten Scheinwerfer: 1837 (vgl. Tanaka, 2008, S. 91), 1846 (vgl. Okonkwo, 1999, S. 14) bzw. 1891 (vgl. Weidner, 2006, S. 56), das bleibt eine Vermutung, denn weder Tanaka noch Okonkwo sagen, welche Bauart sie meinen. Dass die Autoren verschiedene Bauarten als „erster Verfolger“ zählen, könnte eine mögliche Erklärung sein. Okonkwo fertigte zudem im Jahr 1999 eine Diplomarbeit an (vgl. Okonkwo, 1999, S. 3), die von zwei Lehrkräften betreut wurde.\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung dieselbe Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Dort werden keine genaueren Angaben gemacht, so der Eintrag (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  }
+ },
+ "python": {
+  "1_nachhaltigkeit#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen",
+    "Aussagen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Außerdem wird von Besucherinnen und Besuchern zunehmend erwartet, dass Events verantwortungsvoll gestaltet werden, und diese Anforderungen haben sich in den letzten Jahren deutlich verschärft.",
+      "Bereits 38 % der europäischen Festivalveranstalter nutzen diese Systeme (vgl. Event Industry Report 2023, S. 9), und schon 38 % der europäischen Festivalveranstalter nutzen der Studie aus dem Jahr 2023 zufolge bereits solche Systeme (vgl. Event Industry Report 2023, S. 9)."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "In der heutigen Zeit spielt Nachhaltigkeit eine entscheidend"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.59,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.93,
+     "ok": true
+    }
+   },
+   "sekunden": 1209,
+   "durchgaenge": 27,
+   "text": "Außerdem wird von Besucherinnen und Besuchern zunehmend erwartet, dass Events verantwortungsvoll gestaltet werden (vgl. Berger 2021, S. 45). Ökonomische, ökologische und soziale Herausforderungen fordern die Veranstalter heraus. Außerdem wird von Besucherinnen und Besuchern zunehmend erwartet, dass Events verantwortungsvoll gestaltet werden, und diese Anforderungen haben sich in den letzten Jahren deutlich verschärft.\n\nDie Veranstaltungstechnik verursacht einen erheblichen Energieverbrauch, insbesondere bei mehrtägigen Festivals mit rund 50.000 Besucherinnen und Besuchern, bei denen Licht-, Ton- und Videosysteme bis zu 1,2 Gigawattstunden Strom benötigen (vgl. Hofer/Lindner 2019, S. 112), und der Einsatz von LED-Scheinwerfern kann den Stromverbrauch für die Beleuchtung um etwa 60 % reduzieren. Technische Innovationen tragen zu einer Reduktion von Emissionen bei und die Studie zeigt dies.\n\nDie Sicherheit der Teilnehmenden hat höchste Priorität, und ein umfassendes Konzept für das Crowd-Management analysiert Besucherströme, plant Fluchtwege und schult das Personal. Laut der Versammlungsstättenverordnung sind bei Stehplätzen maximal 2 Personen pro Quadratmeter erlaubt, wobei die Ereignisse bei der Loveparade am 24.07.2010 in Duisburg zeigen, welche schwerwiegenden Konsequenzen eine mangelhafte Planung haben kann (vgl. Schmidt 2015, S. 78).\n\nGesetzliche Grenzwerte müssen beim Schallschutz eingehalten werden und in Österreich empfiehlt sich für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen über 30 Minuten. Dabei müssen Anrainer vor übermäßiger Lärmbelastung geschützt werden. Dieser Balanceakt zwischen Publikumserlebnis und Schutzpflichten gestaltet sich nicht immer einfach.\n\nDigitale Ticketing-Systeme, Echtzeit-Monitoring und KI-gestützte Prognosemodelle ermöglichen eine präzisere Steuerung von Besucherströmen. Bereits 38 % der europäischen Festivalveranstalter nutzen diese Systeme (vgl. Event Industry Report 2023, S. 9), und schon 38 % der europäischen Festivalveranstalter nutzen der Studie aus dem Jahr 2023 zufolge bereits solche Systeme (vgl. Event Industry Report 2023, S. 9). Die Digitalisierung verbessert so Sicherheit und Effizienz. Sie schafft zudem eine Verbindung von Nachhaltigkeit und einem optimierten Festivalerlebnis.\n\nModernes Eventmanagement umfasst ein breites Handlungsfeld, in dem technische, rechtliche und ökologische Aspekte zusammenkommen. Wer Großveranstaltungen erfolgreich plant, muss sich intensiv mit diesen Dimensionen auseinandersetzen und zukunftsfähige Veranstaltungen basieren auf Nachhaltigkeit und Sicherheit, die sich als keine Gegensätze erweisen, sondern vielmehr als ein gemeinsames Fundament."
+  },
+  "1_nachhaltigkeit#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 3,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.56,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.84,
+     "ok": true
+    }
+   },
+   "sekunden": 1259,
+   "durchgaenge": 13,
+   "text": "Nachhaltigkeit gewinnt bei Großveranstaltungen zunehmend an Bedeutung. Veranstalter müssen sowohl ökonomische als auch ökologische und soziale Aspekte berücksichtigen und Besucher erwarten zunehmend verantwortungsvolle Gestaltung von Events (vgl. Berger 2021, S. 45). Diese Anforderungen haben sich in den letzten Jahren deutlich verschärft.\n\nBei einem mehrtägigen Festival mit rund 50.000 Besucherinnen und Besuchern verbrauchen Licht-, Ton- und Videosysteme bis zu 1,2 Gigawattstunden Strom (vgl. Hofer/Lindner 2019, S. 112), und der Einsatz von LED-Scheinwerfern kann den Verbrauch im Bereich der Beleuchtung um etwa 60 % senken. Technische Innovationen können so einen wesentlichen Beitrag zur Reduktion von Emissionen leisten.\n\nDie Sicherheit der Teilnehmenden hat höchste Priorität. Ein ganzheitliches Crowd-Management-Konzept umfasst die Analyse von Besucherströmen, die Planung von Fluchtwegen und die Schulung des Personals. Gemäß der Versammlungsstättenverordnung ist bei Stehplätzen eine maximale Dichte von 2 Personen pro Quadratmeter zulässig und die Loveparade in Duisburg am 24.07.2010 zeigte deutlich, welche schwerwiegenden Konsequenzen eine mangelhafte Planung haben kann (vgl. Schmidt 2015, S. 78).\n\nIm Hinblick auf den Schallschutz ist festzustellen, dass gesetzliche Grenzwerte eingehalten werden müssen. In Österreich gilt für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen als Mittelwert über 30 Minuten. Es gilt zu beachten, dass dieser Balanceakt zwischen Publikumserlebnis und Schutzpflichten nicht immer einfach ist. Gleichzeitig müssen Anrainerinnen und Anrainer vor übermäßiger Lärmbelastung geschützt werden.\n\nDigitale Ticketing-Systeme, Echtzeit-Monitoring und KI-gestützte Prognosemodelle ermöglichen eine präzisere Steuerung von Besucherströmen, wobei 38 % der europäischen Festivalveranstalter laut einer Studie aus dem Jahr 2023 bereits derartige Systeme einsetzen (vgl. Event Industry Report 2023, S. 9). Diese Technologien verbinden Sicherheit, Effizienz und Nachhaltigkeit, was eine optimierte Festivalorganisation ermöglicht.\n\nModernes Eventmanagement vereint technische, rechtliche und ökologische Aspekte in einem vielschichtigen Feld, und bei der Planung von Großveranstaltungen müssen Planer diese Dimensionen intensiv berücksichtigen. Nachhaltigkeit und Sicherheit stehen dabei nicht im Widerspruch zueinander, sondern bilden das Fundament für zukunftsfähige Veranstaltungen."
+  },
+  "1_nachhaltigkeit#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Emissionen deutlich zu verringern",
+      "Moderne Eventmanagement-Praktiken umfassen ein komplexes Fel"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.56,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 6,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.87,
+     "ok": true
+    }
+   },
+   "sekunden": 1383,
+   "durchgaenge": 26,
+   "text": "Nachhaltigkeitsaspekte bestimmen zunehmend die Planung und Ausführung großer Veranstaltungen. (vgl. Berger 2021, S. 45) Ökonomische, ökologische und soziale Herausforderungen fordern die Veranstalter heraus, und Besucherinnen und Besucher erwarten zunehmend verantwortungsvoll gestaltete Events, wobei diese Anforderungen sich in den letzten Jahren deutlich verschärft haben.\n\nDer Energieverbrauch der Veranstaltungstechnik ist bei mehrtägigen Festivals mit rund 50.000 Besucherinnen und Besuchern relevant, und Licht-, Ton- und Videosysteme verursachen einen Strombedarf von bis zu 1,2 Gigawattstunden (vgl. Hofer/Lindner 2019, S. 112). Durch den Einsatz von LED-Scheinwerfern lässt sich der Verbrauch im Bereich der Beleuchtung um etwa 60 % senken. Technische Innovationen können dazu beitragen, Emissionen deutlich zu verringern.\n\nDie Sicherheit der Teilnehmenden hat höchste Priorität. Ein umfassendes Konzept für das Crowd-Management beinhaltet die Analyse der Besucherbewegungen, die Gestaltung von Fluchtwegen und die Schulung der Mitarbeiter, wobei die Versammlungsstättenverordnung eine maximale Dichte von 2 Personen pro Quadratmeter bei Stehplätzen erlaubt. Welche schwerwiegenden Konsequenzen eine mangelhafte Planung haben kann, zeigen die Ereignisse bei der Loveparade am 24.07.2010 in Duisburg deutlich (vgl. Schmidt 2015, S. 78).\n\nUm den Schallschutz einzuhalten, müssen gesetzliche Grenzwerte beachtet werden. In Österreich gilt für Veranstaltungen im Freien häufig ein Richtwert von 100 dB(A) am Mischpult, gemessen als Mittelwert über 30 Minuten. Gleichzeitig müssen Anrainerinnen und Anrainer vor übermäßiger Lärmbelastung geschützt werden. Es gilt zu beachten, dass dieser Balanceakt zwischen Publikumserlebnis und Schutzpflichten nicht immer einfach ist.\n\nDigitale Ticketing-Systeme, Echtzeit-Monitoring und KI-gestützte Prognosemodelle ermöglichen eine präzisere Steuerung von Besucherströmen. Bereits 38 % der europäischen Festivalveranstalter verwenden nach einer Studie aus dem Jahr 2023 solche Systeme (vgl. Event Industry Report 2023, S. 9), was laut einer Studie aus dem Jahr 2023 eine bessere Verbindung von Sicherheit, Effizienz und Nachhaltigkeit schafft.\n\nModerne Eventmanagement-Praktiken umfassen ein komplexes Feld, in dem technische, rechtliche und ökologische Aspekte zusammenwirken. Wer Großveranstaltungen erfolgreich plant, muss sich intensiv mit diesen Dimensionen auseinandersetzen. Nachhaltigkeit und Sicherheit sind keine Widersprüche, sondern bilden gemeinsam die Basis für zukunftsfähige Veranstaltungen."
+  },
+  "2_technikgeschichte#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Einschränkungen fehlen",
+    "Aussagen fehlen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "aus dem Kulturbetrieb",
+      "für das Verständnis",
+      "für damalige Verhältnisse"
+     ],
+     "ok": false
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [
+      "bis zu"
+     ],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "was für die damalige Zeit eine ungewöhnlich hohe Leistung da"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "In der heutigen Zeit ist professionelle Veranstaltungstechni",
+      "Ihre Entwicklung im 20. Jahrhundert spielt eine entscheidend"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.45,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.73,
+     "ok": true
+    }
+   },
+   "sekunden": 2000,
+   "durchgaenge": 28,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nAußerdem zeigt sich, dass technische Innovationen stets eng mit gesellschaftlichen Veränderungen verknüpft waren (vgl. Müller 2018, S. 23).\n\nDie Elektrifizierung der Bühnenbeleuchtung markierte einen wichtigen Fortschritt. Bereits 1881 wurde im Savoy Theatre in London erstmals eine vollständig elektrische Bühnenbeleuchtung mit rund 1.200 Glühlampen eingesetzt und im Jahr 1888 wurde in Wien das Burgtheater eröffnet. Die neue Technik erhöhte die Sicherheit und eröffnete zugleich völlig neue gestalterische Möglichkeiten (vgl. Huber 2015, S. 67).\n\nDie Beschallungstechnik veränderte grundlegend, wie Großveranstaltungen abliefen. Beim Woodstock-Festival im August 1969 setzte man eine Anlage mit rund 10.000 Watt ein, was für die damalige Zeit eine ungewöhnlich hohe Leistung darstellte. Vergleichbare Systeme waren in Europa erst in den 1970er-Jahren weit verbreitet.\n\nIm Hinblick auf die Steuerungstechnik ist festzustellen, dass die Einführung des DMX512-Protokolls im Jahr 1986 einen entscheidenden Wendepunkt darstellte. Laut einer Erhebung des Verbands für Licht- und Bühnentechnik nutzen heute über 90 % der professionellen Bühnen in Deutschland und Österreich DMX-basierte Systeme (vgl. VLB 2022, S. 14).\n\nDie Geschichte der Veranstaltungstechnik verbindet Technik, Kunst und Wirtschaft miteinander. Diese Entwicklung sollte bekannt sein, wer moderne Events plant. Letztlich zeigt sich: Technischer Fortschritt und künstlerische Gestaltung sind keine Gegensätze, sondern bedingen einander."
+  },
+  "2_technikgeschichte#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "für damalige Verhältnisse"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Seitdem ist es üblich",
+      "DMX512 für die Steuerung von Beleuchtung und anderen Geräten",
+      "nicht etwa widersprechen sie sich"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.68,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.9,
+     "ok": true
+    }
+   },
+   "sekunden": 1909,
+   "durchgaenge": 13,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nProfessionelle Veranstaltungstechnik ist aus dem Kulturbetrieb nicht mehr wegzudenken. Ihre Entwicklung im 20. Jahrhundert ermöglicht das Verständnis moderner Bühnenproduktionen und technische Innovationen waren stets eng mit gesellschaftlichen Veränderungen verknüpft (vgl. Müller 2018, S. 23).\n\nDie Elektrifizierung der Bühnenbeleuchtung stellte einen wichtigen Fortschritt dar. Bereits 1881 installierte das Savoy Theatre in London eine elektrische Bühnenbeleuchtung mit ungefähr 1.200 Glühlampen, und 1888 wurde das Burgtheater in Wien ebenfalls elektrifiziert; die neue Technik erhöhte nicht nur die Sicherheit, sondern eröffnete auch völlig neue gestalterische Möglichkeiten (vgl. Huber 2015, S. 67).\n\nDurch die veränderte Beschallungstechnik wurden Großveranstaltungen grundlegend anders durchgeführt. Beim Woodstock-Festival im August 1969 kam eine Anlage mit rund 10.000 Watt Leistung zum Einsatz, und in Europa wurden vergleichbare Systeme erst in den 1970er-Jahren eingesetzt.\n\nDie Einführung des DMX512-Protokolls im Jahr 1986 markierte einen wichtigen Schritt in der Steuerungstechnik. Es ermöglicht die Steuerung von bis zu 512 Kanälen über eine Leitung und DMX-basierte Systeme werden von mehr als 90 % der professionellen Bühnen in Deutschland und Österreich aktuell eingesetzt, wie eine Erhebung des Verbands für Licht- und Bühnentechnik zeigt (vgl. VLB 2022, S. 14). Bühnen verwenden diese Systeme zur Steuerung verschiedener Elemente. Seitdem ist es üblich, DMX512 für die Steuerung von Beleuchtung und anderen Geräten zu verwenden.\n\nDie Geschichte der Veranstaltungstechnik ist ein komplexes Zusammenspiel aus Technik, Kunst und Wirtschaft. Diese Entwicklung sollte bekannt sein, wenn moderne Events geplant werden. Technischer Fortschritt und künstlerische Gestaltung bedingen einander, nicht etwa widersprechen sie sich."
+  },
+  "2_technikgeschichte#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln",
+    "Streuung",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [
+      "bis zu"
+     ],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 6,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.43,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.84,
+     "ok": true
+    }
+   },
+   "sekunden": 1948,
+   "durchgaenge": 25,
+   "text": "Die Entwicklung der Veranstaltungstechnik im 20. Jahrhundert\n\nVeranstaltungstechnik ist heute ein unverzichtbarer Bestandteil des Kulturbetriebs. Ihre Entwicklung im 20. Jahrhundert beeinflusst unser Verständnis moderner Bühnenproduktionen maßgeblich, und technische Innovationen stehen stets in Verbindung mit gesellschaftlichen Veränderungen (vgl. Müller 2018, S. 23).\n\nEs ist wichtig zu beachten, dass die neue Technik nicht nur die Sicherheit erhöhte, sondern auch völlig neue gestalterische Möglichkeiten eröffnete (vgl. Huber 2015, S. 67). Bereits 1881 wurde im Savoy Theatre in London erstmals eine vollständig elektrische Bühnenbeleuchtung mit rund 1.200 Glühlampen eingesetzt. 1888 entstand in Wien das Burgtheater.\n\nDie Einführung neuer Beschallungstechnik veränderte die Durchführung von Großveranstaltungen entscheidend. Beim Woodstock-Festival nutzte man im August 1969 eine Anlage mit rund 10.000 Watt Gesamtleistung, was für damalige Verhältnisse ungewöhnlich viel war. Zusammenfassend lässt sich festhalten, dass die Leistungsfähigkeit der Tontechnik maßgeblich zur Entstehung des modernen Festivalformats beitrug. Vergleichbare Systeme etablierten sich in Europa erst in den 1970er-Jahren.\n\nIm Hinblick auf die Steuerungstechnik ist festzustellen, dass die Einführung des DMX512-Protokolls im Jahr 1986 einen entscheidenden Wendepunkt darstellte. Laut einer Erhebung des Verbands für Licht- und Bühnentechnik nutzen heute über 90 % der professionellen Bühnen in Deutschland und Österreich DMX-basierte Systeme (vgl. VLB 2022, S. 14).\n\nDie Geschichte der Veranstaltungstechnik verbindet Technik, Kunst und Wirtschaft miteinander. Diese Entwicklung sollte man kennen, wenn man moderne Events plant, und letztlich zeigt sich: Technischer Fortschritt und künstlerische Gestaltung sind keine Gegensätze, sondern bedingen einander."
+  },
+  "3_sponsoring#0": {
+   "bestanden": true,
+   "durchgefallen": [],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.67,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.94,
+     "ok": true
+    }
+   },
+   "sekunden": 1509,
+   "durchgaenge": 16,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nIn der heutigen Zeit spielt Sponsoring eine große Rolle bei der Finanzierung von Kulturveranstaltungen. Auch in größeren Städten sind öffentliche Fördermittel häufig nicht mehr ausreichend, wie es in kleinen Gemeinden der Fall ist (vgl. Steiner 2020, S. 31), und Unternehmen erwarten außerdem zunehmend messbare Gegenleistungen für ihr Engagement (vgl. Steiner 2020, S. 31).\n\nDer Anteil der Sponsorengelder am Gesamtbudget ist relevant. In Österreich bewegen sich die durchschnittlichen Ausgaben bei mittelgroßen Musikfestivals um circa 25 % (vgl. Kulturbericht 2022, S. 58), und in Vorarlberg erzielten einzelne Veranstaltungen im Jahr 2019 sogar Werte von bis zu 40 % sowie birgt eine hohe Abhängigkeit von einzelnen Geldgebern erhebliche Risiken.\n\nDie Vertragsgestaltung ist entscheidend. Laufzeiten von 3 Jahren sind üblich, wobei Leistungen und Gegenleistungen präzise definiert werden. Bei Hauptsponsoren wird häufig eine Branchenexklusivität vereinbart und klare vertragliche Regelungen können so spätere Konflikte reduzieren (vgl. Winkler/Maier 2017, S. 104).\n\nSponsoring verbindet wirtschaftliche und kulturelle Interessen in einem vielschichtigen Instrument und letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Um Veranstaltungen langfristig zu finanzieren, sind sorgfältig ausgewählte Partnerschaften erforderlich."
+  },
+  "3_sponsoring#1": {
+   "bestanden": true,
+   "durchgefallen": [],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 2,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.76,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.9,
+     "ok": true
+    }
+   },
+   "sekunden": 1512,
+   "durchgaenge": 17,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nKulturveranstaltungen finanzieren sich zunehmend durch Sponsoring. Öffentliche Fördermittel decken die Kosten häufig nicht mehr, weder in kleinen Gemeinden noch in größeren Städten, und Unternehmen erwarten außerdem zunehmend messbare Gegenleistungen für ihr Engagement (vgl. Steiner 2020, S. 31).\n\nDer Anteil der Sponsorengelder am Gesamtbudget stellt einen zentralen Aspekt dar, wobei er bei mittelgroßen Musikfestivals in Österreich im Durchschnitt bei etwa 25 % liegt (vgl. Kulturbericht 2022, S. 58), und Werte von bis zu 40 % wurden im Jahr 2019 in Vorarlberg bei einzelnen Veranstaltungen erreicht (vgl. Kulturbericht 2022, S. 58). Eine hohe Abhängigkeit von einzelnen Geldgebern birgt erhebliche Risiken, was Beachtung verdient.\n\nÜblich sind Laufzeiten von 3 Jahren, in denen Leistungen und Gegenleistungen genau festgelegt werden. Häufig wird bei Hauptsponsoren Branchenexklusivität vereinbart. Klare vertragliche Regelungen können nach (vgl. Winkler/Maier 2017, S. 104) spätere Konflikte deutlich verringern.\n\nSponsoring verbindet wirtschaftliche und kulturelle Interessen in einem vielseitigen Instrument. Letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Um Veranstaltungen langfristig finanzieren zu können, sind sorgfältige Auswahl der Partnerschaften erforderlich."
+  },
+  "3_sponsoring#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Aussagen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "am Gesamtbudget"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "Ein zentraler Aspekt ist der Anteil der Sponsorengelder am G"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.5,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.87,
+     "ok": true
+    }
+   },
+   "sekunden": 1661,
+   "durchgaenge": 31,
+   "text": "Sponsoring als Finanzierungsinstrument von Kulturveranstaltungen\n\nSponsoring unterstützt die Finanzierung von Kulturveranstaltungen erheblich. (vgl. Steiner 2020, S. 31) Auch in größeren Städten sind öffentliche Fördermittel häufig nicht ausreichend, ebenso wie in kleinen Gemeinden, und zunehmend fordern Unternehmen für ihr Engagement messbare Gegenleistungen.\n\nBei mittelgroßen Musikfestivals in Österreich liegt dieser im Durchschnitt bei etwa 25 %, und bei einzelnen Veranstaltungen in Vorarlberg erreichten diese 2019 sogar Werte von bis zu 40 % (vgl. Kulturbericht 2022, S. 58). Eine hohe Abhängigkeit von einzelnen Geldgebern birgt erhebliche Risiken.\n\nIn 3 Jahren werden Leistungen und Gegenleistungen genau festgelegt, was übliche Laufzeiten sind, und klare vertragliche Regelungen können dazu beitragen, spätere Konflikte deutlich zu verringern (vgl. Winkler/Maier 2017, S. 104). Bei Hauptsponsoren wird oft Branchenexklusivität vereinbart und klare vertragliche Regelungen können so spätere Konflikte reduzieren.\n\nSponsoring stellt ein vielschichtiges Instrument dar, das sowohl wirtschaftliche als auch kulturelle Interessen zusammenführt. Letztlich zeigt sich: Finanzielle Sicherheit und künstlerische Unabhängigkeit sind keine Gegensätze, sondern lassen sich durch gute Verträge vereinen. Sorgfältige Auswahl von Partnerschaften ist erforderlich, wenn Veranstaltungen langfristig finanziert werden sollen."
+  },
+  "4_zeitplanung#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Aussagen fehlen",
+    "Streuung"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "Es gilt zu beachten, dass Nachtarbeit zusätzliche Kosten ver"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.41,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.85,
+     "ok": true
+    }
+   },
+   "sekunden": 810,
+   "durchgaenge": 17,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nFür die Produktion von Veranstaltungen ist eine genaue Zeitplanung notwendig. Da in der Praxis häufig Verzögerungen auftreten, müssen außerdem Pufferzeiten eingeplant werden (vgl. Bauer 2019, S. 88), und der Aufbau, die Proben, die Durchführung und der Abbau sind Teil eines umfassenden Produktionsplans (vgl. Bauer 2019, S. 88).\n\nDa Hallen in Deutschland an 300 Tagen im Jahr belegt sind (vgl. Hallenverband 2021, S. 12), sind die Zeitfenster bei Hallenveranstaltungen meist deutlich kürzer. Für eine Open-Air-Bühne mit 18 Metern Breite werden in der Regel 2 Tage für den Aufbau und 1 Tag für den Abbau benötigt.\n\nDas Wetter hat bei Veranstaltungen im Freien eine große Bedeutung, und Bühnen müssen bei Windgeschwindigkeiten ab 60 km/h in vielen Fällen geräumt werden. Laut einer Auswertung aus dem Jahr 2020 betrafen wetterbedingte Unterbrechungen 12 % der europäischen Open-Air-Veranstaltungen (vgl. Sommer 2020, S. 45), doch die Digitalisierung ermöglicht durch Wetterdienste in Echtzeit eine kontinuierliche Überwachung.\n\nZeitplanung und Risikomanagement bilden eine untrennbare Verbindung, wer Veranstaltungen sicher durchführen will, muss beide Bereiche gemeinsam betrachten. Eine gute Planung ermöglicht Flexibilität und ersetzt sie nicht."
+  },
+  "4_zeitplanung#1": {
+   "bestanden": true,
+   "durchgefallen": [],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "Bei einer Open-Air-Bühne"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.63,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 0,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.86,
+     "ok": true
+    }
+   },
+   "sekunden": 609,
+   "durchgaenge": 12,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nEine präzise Zeitplanung ist für die Produktion von Veranstaltungen entscheidend, und ein umfassender Produktionsplan beinhaltet dabei den Aufbau, die Proben, die Durchführung und den Abbau. Da in der Praxis häufig Verzögerungen auftreten, müssen zusätzlich Pufferzeiten eingeplant werden (vgl. Bauer 2019, S. 88).\n\nDie Dauer des Aufbaus ist wichtig. Für Open-Air-Bühnen mit 18 Metern Breite sind üblicherweise 2 Tage für den Aufbau und 1 Tag für den Abbau eingeplant. Nachtarbeit führt zu zusätzlichen Kosten. (vgl. Hallenverband 2021, S. 12) Da Hallen in Deutschland an 300 Tagen im Jahr belegt sind, sind die Zeitfenster bei Hallenveranstaltungen meist deutlich kürzer.\n\nDas Wetter hat wesentlichen Einfluss auf Veranstaltungen im Freien. In vielen Fällen müssen Bühnen bei Windgeschwindigkeiten von 60 km/h geräumt werden und laut einer Auswertung aus dem Jahr 2020 waren 12 % der europäischen Open-Air-Veranstaltungen von wetterbedingten Unterbrechungen betroffen (vgl. Sommer 2020, S. 45); Wetterdienste bieten in Echtzeit Informationen, die die Überwachung erleichtern.\n\nZeitplanung und Risikomanagement hängen eng zusammen, und wer Veranstaltungen sicher gestalten möchte, muss beide Bereiche gemeinsam berücksichtigen. Eine gute Planung schafft Flexibilität und ersetzt sie nicht."
+  },
+  "4_zeitplanung#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "im Freien"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.76,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.79,
+     "ok": true
+    }
+   },
+   "sekunden": 776,
+   "durchgaenge": 14,
+   "text": "Zeitplanung und Risikomanagement in der Veranstaltungsproduktion\n\nEine präzise Zeitplanung ist wichtig. Der Produktionsplan beinhaltet Aufbau, Proben, Durchführung und Abbau. Zusätzlich müssen Pufferzeiten eingeplant werden, da Verzögerungen in der Praxis häufig auftreten (vgl. Bauer 2019, S. 88).\n\nBei einer Open-Air-Bühne mit einer Breite von 18 Metern werden in der Regel 2 Tage für den Aufbau und 1 Tag für den Abbau veranschlagt, und da Hallen in Deutschland an 300 Tagen im Jahr belegt sind (vgl. Hallenverband 2021, S. 12), sind die Zeitfenster bei Hallenveranstaltungen meist deutlich kürzer. Nachtarbeit führt außerdem zu zusätzlichen Kosten.\n\nAb einer Windgeschwindigkeit von 60 km/h müssen Bühnen in vielen Fällen geräumt werden. Eine Auswertung aus dem Jahr 2020 ergab, dass 12 % der europäischen Open-Air-Veranstaltungen wetterbedingt unterbrochen wurden (vgl. Sommer 2020, S. 45), wobei die Digitalisierung durch Wetterdienste in Echtzeit eine kontinuierliche Überwachung ermöglicht.\n\nZeitplanung und Risikomanagement hängen eng zusammen, und wer Veranstaltungen sicher durchführen will, muss beide Bereiche gemeinsam betrachten. Gute Planung ersetzt keine Flexibilität, sondern ermöglicht sie erst und Flexibilität ermöglicht Sicherheit."
+  },
+  "5_kaffee#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln",
+    "Streuung",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 4,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.36,
+     "ok": false
+    },
+    "kaum verändert": {
+     "wert": 2,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.85,
+     "ok": true
+    }
+   },
+   "sekunden": 818,
+   "durchgaenge": 10,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee spielt im Alltag vieler Menschen eine große Rolle und ist aus unterschiedlichen Lebensbereichen nicht mehr wegzudenken. Er ist ein beliebtes Heißgetränk, ein wichtiger Bestandteil des sozialen Lebens und rund um den Kaffee hat sich eine vielfältige Kultur entwickelt, die Menschen miteinander verbindet.\n\nDie Mitglieder profitieren nicht nur von wertvollen Einblicken, sondern auch von einem starken Zusammengehörigkeitsgefühl. Die Mitglieder des Coffee Clubs treffen sich regelmäßig, entdecken neue Sorten und machen gemeinsame Erfahrungen und so wird ein einfaches Getränk zu einem verbindenden Element.\n\nSoziale Medien, Online-Shops und spezialisierte Apps ermöglichen es, Wissen schnell zu verbreiten und Communities aufzubauen, und ohne ihr Zuhause verlassen zu müssen, können Interessierte beispielsweise am 28.09.2026 an einem Online-Seminar teilnehmen. Weltweit trinkt man täglich Milliarden Tassen, oft in Cafés, Büros oder zu Hause.\n\nKaffeekultur vereint wirtschaftliche, soziale und ökologische Aspekte in einem facettenreichen Phänomen. Kaffee verbindet Menschen, schafft Werte und prägt unsere Gesellschaft nachhaltig, und das zeigt sich letztlich."
+  },
+  "5_kaffee#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "aus einem einfachen Getränk"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "die von Cafés bis hin zu Röstereien reicht"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Kaffee verbindet Menschen und schafft Werte."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.64,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.77,
+     "ok": true
+    }
+   },
+   "sekunden": 636,
+   "durchgaenge": 8,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee ist im Alltag vieler Menschen weit verbreitet und ein beliebtes Heißgetränk. Er verbindet Menschen aus unterschiedlichen Lebensbereichen und darum hat sich rund um den Kaffee eine Kultur entwickelt, die von Cafés bis hin zu Röstereien reicht, und ist ein wichtiger Bestandteil des sozialen Lebens.\n\nEin Coffee Club ermöglicht regelmäßige Gespräche, das Kennenlernen neuer Sorten und gemeinsames Sammeln von Erfahrungen. Die Mitglieder gewinnen nicht nur Einblicke, sondern auch ein starkes Gefühl der Zusammengehörigkeit. So wird Kaffee zu einem verbindenden Element.\n\nDie Digitalisierung ist wichtig. Soziale Medien, Online-Shops und Apps verbreiten Wissen rasch und bauen Communities auf, und weltweit trinken täglich Milliarden Tassen, beispielsweise in Cafés, Büros oder zu Hause. Interessierte können beispielsweise am 28.09.2026 an einem Online-Seminar teilnehmen, ohne ihr Zuhause zu verlassen.\n\nKaffeekultur vereint wirtschaftliche, soziale und ökologische Aspekte. Kaffee verbindet Menschen und schafft Werte."
+  },
+  "5_kaffee#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Floskeln",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "Kaffeekultur ist ein vielschichtiges Thema"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 4,
+     "ok": false
+    },
+    "Streuung": {
+     "wert": 0.46,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.89,
+     "ok": true
+    }
+   },
+   "sekunden": 846,
+   "durchgaenge": 12,
+   "text": "Die Bedeutung von Kaffeekultur in der modernen Gesellschaft\n\nKaffee begleitet viele Menschen im Alltag und ist aus unterschiedlichsten Lebensbereichen nicht mehr wegzudenken, er ist ein beliebtes Heißgetränk und verbindet Menschen beim gemeinsamen Genuss. Rund um den Kaffee hat sich eine vielfältige Kultur gebildet. Diese Kultur vereint Menschen aus unterschiedlichen Lebensbereichen und schafft gemeinsame Gesprächsthemen.\n\nRegelmäßiger Austausch, das Kennenlernen neuer Sorten und das gemeinsame Sammeln von Erfahrungen werden durch einen Coffee Club ermöglicht. Die Mitglieder profitieren nicht nur von wertvollen Einblicken, sondern auch von einem starken Zusammengehörigkeitsgefühl. Auf diese Weise wird aus einem einfachen Getränk ein verbindendes Element.\n\nDie Digitalisierung spielt eine große Rolle, etwa durch soziale Medien und Online-Shops. So können Interessierte beispielsweise am 28.09.2026 an einem Online-Seminar teilnehmen, ohne ihr Zuhause zu verlassen. Weltweit werden täglich Milliarden von Tassen getrunken. Sie werden beispielsweise in Cafés, Büros oder zu Hause genossen.\n\nKaffeekultur ist ein vielschichtiges Thema, das Wirtschaft, Soziales und Umwelt miteinander verbindet und Kaffee bringt Menschen zusammen, schafft Werte und beeinflusst unsere Gesellschaft nachhaltig. Das ist offensichtlich."
+  },
+  "6_versenkung_muster#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage",
+    "Wiederholungen",
+    "Aussagen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "und dieses Kapitel erläutert ihren Ursprung und ihre Verbrei",
+      "sieht diese aber lediglich als Vorläufer an"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Okafor nennt 1618 und Brandt 1626 als Zeitpunkt der ersten mechanischen Versenkung (vgl Okafor, 2011, S 63); die Autoren scheinen unterschiedliche Bauarten als solche zu zählen „erste Versenkung“ und (vgl Brandt, 1998, S 24)."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "Bei der ersten mechanischen Versenkung gehen die Angaben aus"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.53,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.96,
+     "ok": true
+    }
+   },
+   "sekunden": 1109,
+   "durchgaenge": 13,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nDie Bühnenversenkung wird in der Theatergeschichte als eine vergleichsweise alte Einrichtung betrachtet, wie Arnold und Pech sie als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118) beschreiben. Lindqvist beschreibt den Nutzen der Versenkung nüchtern: Sie ermögliche „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41), und dieses Kapitel erläutert ihren Ursprung und ihre Verbreitung.\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon vor komplexeren Maschinen. Brandt erwähnt Bodenöffnungen im römischen Theater, sieht diese aber lediglich als Vorläufer an (vgl. Brandt, 1998, S. 22). Auch bei mittelalterlichen Mysterienspielen dokumentieren Arnold und Pech bewegliche Bodenteile (vgl. Arnold und Pech, 2015, S. 119). Die Datierung variiert. Okafor nennt 1618 (vgl. Okafor, 2011, S. 63), Brandt gibt 1626 an (vgl. Brandt, 1998, S. 24).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern begann die eigentliche Verbreitung. Nach Okafor besaßen um 1680 die meisten großen Opernhäuser Italiens mindestens zwei Versenkungen (vgl. Okafor, 2011, S. 65 f.), deren Antrieb von vier Personen eine Plattform von etwa 400 kg bewegen konnte. Die Technik habe sich laut Lindqvist „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44). Für Wien wird im Stadtarchiv eine erste Versenkung für das Jahr 1708 (vgl. Stadtarchiv Wien, o. J.) genannt.\n\n3.3 Quellenkritik\nWidersprüche zeigen sich beim Vergleich der Quellen. Okafor nennt 1618 und Brandt 1626 als Zeitpunkt der ersten mechanischen Versenkung (vgl. Okafor, 2011, S. 63); die Autoren scheinen unterschiedliche Bauarten als solche zu zählen „erste Versenkung“ und (vgl. Brandt, 1998, S. 24). Okafor und Brandt geben keine Auskunft über die Bauart und dies bleibt eine Vermutung. Brandt erwähnte in seiner Diplomarbeit von 1998 (vgl. Brandt, 1998, S. 3), dass die Angaben zu Wien und Italien übereinstimmen (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "6_versenkung_muster#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen",
+    "Aussagen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Lindqvist beschreibt den Nutzen nüchtern: Eine Versenkung erlaube „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S 41)."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [
+      "Dieses Kapitel fasst zusammen, wie die Versenkung entstand u"
+     ],
+     "ok": false
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 1,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.65,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.94,
+     "ok": true
+    }
+   },
+   "sekunden": 890,
+   "durchgaenge": 10,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nDie Bühnenversenkung ist in der Theatergeschichte eine vergleichsweise alte Einrichtung, die Arnold und Pech als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118) bezeichnen. Lindqvist beschreibt ihren Nutzen nüchtern. Lindqvist beschreibt den Nutzen nüchtern: Eine Versenkung erlaube „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41).\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon vor jeglicher Bühnentechnik. Bodenöffnungen im römischen Theater weist Brandt hin (vgl. Brandt, 1998, S. 22). Arnold und Pech dokumentieren zudem bewegliche Bodenteile bei mittelalterlichen Mysterienspielen (vgl. Arnold und Pech, 2015, S. 119), während die ersten mechanischen Versenkungen von Okafor auf 1618 und von Brandt auf 1626 datiert werden (vgl. Okafor, 2011, S. 63); (vgl. Brandt, 1998, S. 24).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern begann die eigentliche Verbreitung. Okafor stellt fest, dass um 1680 mindestens zwei Versenkungen in den meisten großen Opernhäusern Italiens vorhanden waren (vgl. Okafor, 2011, S. 65 f.). Vier Arbeiter bedienten den Antrieb manuell und konnten eine Plattform von etwa 400 kg heben, das Stadtarchiv verzeichnet für Wien eine erste Versenkung im Jahr 1708 (vgl. Stadtarchiv Wien, o. J.), woraufhin Lindqvist festhält, die Technik habe sich „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44).\n\n3.3 Quellenkritik\nWidersprüche zeigen sich beim Vergleich der Quellen. Okafor nennt 1618 und Brandt 1626 als Zeitpunkt der ersten mechanischen Versenkung (vgl. Okafor, 2011, S. 63); (vgl. Brandt, 1998, S. 24), dass die Autoren verschiedene Bauarten als „erste Versenkung“ zählen, stellt eine mögliche Erklärung dar. Okafor und Brandt geben keine Auskunft über die Bauart. Brandt verfasste 1998 eine Diplomarbeit (vgl. Brandt, 1998, S. 3), während sich die Angaben zu Wien und Italien hingegen decken (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "6_versenkung_muster#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Okafor nennt 1618 (vgl Okafor, 2011, S 63) und Brandt 1626 (vgl Brandt, 1998, S 24) als Jahreszahlen für die erste mechanische Versenkung."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.66,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 1,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 1.01,
+     "ok": true
+    }
+   },
+   "sekunden": 1170,
+   "durchgaenge": 16,
+   "text": "3 Die Bühnenversenkung: Herkunft und Verbreitung\nIn der Theatergeschichte wird die Bühnenversenkung als eine vergleichsweise alte Einrichtung betrachtet, wie Arnold und Pech sie als „one of the oldest machines of the stage“ (Arnold und Pech, 2015, S. 118) beschreiben, und Lindqvist erklärt den Nutzen der Versenkung sachlich: Sie ermögliche „ein Erscheinen und Verschwinden ohne sichtbaren Umbau“ (Lindqvist, 2009, S. 41). Zusammengefasst wird in diesem Kapitel der Ursprung und die Ausbreitung der Versenkung.\n3.1 Frühe Formen\nEinfache Falltüren im Bühnenboden existieren schon lange vor komplexen Maschinen. Brandt sieht in Bodenöffnungen im römischen Theater lediglich Vorläufer (vgl. Brandt, 1998, S. 22). Zudem werden bei mittelalterlichen Mysterienspielen bewegliche Bodenteile von Arnold und Pech genutzt (vgl. Arnold und Pech, 2015, S. 119), und die Datierung der ersten mechanischen Versenkung ist umstritten, Okafor nennt 1618, Brandt gibt 1626 an (vgl. Okafor, 2011, S. 63); (vgl. Brandt, 1998, S. 24).\n3.2 Ausbreitung in Europa\nIn den italienischen Hoftheatern begann die eigentliche Verbreitung der Versenkungen. Nach Okafor besaßen um 1680 mindestens zwei große Opernhäuser in Italien solche Bühnentechniken (vgl. Okafor, 2011, S. 65 f.), wobei der Antrieb per Hand zu bedienen war. Vier Arbeiter konnten eine Plattform mit einem Gewicht von etwa 400 kg heben, und Wien verzeichnete laut Stadtarchiv eine erste Versenkung im Jahr 1708 (vgl. Stadtarchiv Wien, o. J.); die Technik habe sich laut Lindqvist „langsam, aber unaufhaltsam“ durchgesetzt (Lindqvist, 2009, S. 44).\n\n3.3 Quellenkritik\nBeim Vergleichen der Quellen fallen Widersprüche auf. Okafor nennt 1618 (vgl. Okafor, 2011, S. 63) und Brandt 1626 (vgl. Brandt, 1998, S. 24) als Jahreszahlen für die erste mechanische Versenkung. Dass die Autoren unterschiedliche Bauarten als solche „erste Versenkung“ bewerten, könnte eine mögliche Erklärung sein. Okafor und Brandt geben keine Auskunft über die Bauart. Brandt verfasste 1998 eine Diplomarbeit (vgl. Brandt, 1998, S. 3), und die Beschreibungen von Wien und Italien stimmen überein (vgl. Okafor, 2011, S. 65; Stadtarchiv Wien, o. J.)."
+  },
+  "7_projektarbeit_muster#0": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "während Okonkwo das Jahr 1846 nennt",
+      "Mitarbeiter bewegten Geräte mit über 30 kg Gewicht auf Stati",
+      "Okonkwo erstellte seine Arbeit 1999"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.61,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 5,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.97,
+     "ok": true
+    }
+   },
+   "sekunden": 3604,
+   "durchgaenge": 26,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit analysiert die Veränderungen von Lichtquellen und der Bedienung von Verfolgerscheinwerfern vom 19. Jahrhundert bis heute. Dabei orientiert sie sich an einem klaren Aufbau und beantwortet abschließend die Forschungsfrage.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nDer Verfolgerscheinwerfer ist eine relativ junge Erfindung in der Beleuchtungstechnik. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) betrachten Halvorsen und Reinke die Verfolgung einer Person unter Verwendung eines einzelnen Lichtkegels und beschreibt Weidner den Nutzen: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58). Das Kapitel rekonstruiert den Ursprung des Verfolgerscheinwerfers und seine Verbreitung.\n2.1 Frühe Lichtquellen\nBewegliche Lichtquellen existieren schon länger als der Verfolgerscheinwerfer, wobei Weidner Kerzenspiegel im Barocktheater erwähnt (vgl. Weidner, 2006, S. 55). Sie verschwanden, als sich die feste Fußrampe durchsetzte (vgl. Halvorsen und Reinke, 2012, S. 212. Lampen mit Reflektor finden sich laut Halvorsen und Reinke ebenso bei Wanderbühnen. Beim ersten Kalklichtscheinwerfer gehen die Angaben auseinander: Tanaka datiert ihn auf 1837 (vgl. Tanaka, 2008, S. 91), Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14); Tanaka datiert ihn erneut auf 1837 (vgl. Tanaka, 2008, S. 91), während Okonkwo das Jahr 1846 nennt (vgl. Okonkwo, 1999, S. 14). Ein sehr einfacher Versuch in Linz wird vom Stadtmuseum erwähnt und beschrieben (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nDie Entwicklung begann mit der elektrischen Bogenlampe. Diese wurde nach Tanaka erstmals bei einer Pariser Oper eingesetzt (vgl. Tanaka, 2008, S. 93) und von Jakob Brandl als Lichtkanone bezeichnet, nach 1881. Brandl führte diese Handgeräte in den Jahren 1881 bis 1885 ein, und ein Bediener musste die Kohlestäbe manuell nachstellen. In Wien (Hofoper) entstand 1889 ein neuer Typ, konstruiert von Eva Lindner (vgl. Tanaka, 2008, S. 93 f.). Okonkwo datiert die Erfindung des ersten Verfolgers ebenfalls auf 1889 und hält fest, dass ab 1902 die meisten großen Theater ein solches Gerät besaßen (vgl. Okonkwo, 1999, S. 16). Weidner führt das Jahr 1891 an, betont aber, dass dieses Gerät in Bauart und Wirkung nicht dem später in Berlin gebauten entsprach (vgl. Weidner, 2006, S. 56 f.).\nMitarbeiter bewegten Geräte mit über 30 kg Gewicht auf Stativen manuell. Ein Gerät im Hofoper-Theater nutzte einen Mechanismus namens „Kugelkopf-Gelenk“, der den Bedienern beim Schwenken half (vgl. Tanaka, 2008, S. 95), und das Lexikon datiert diese Erfindung in das späte 19. Jahrhundert (vgl. Lexikon der Bühne, o. J.), 19.\n2.3 Quellenkritik\nBeim Vergleichen der Quellen sind Widersprüche aufgefallen: Tanaka nennt das Jahr 1837 (vgl. Tanaka, 2008, S. 91), Okonkwo 1846 (vgl. Okonkwo, 1999, S. 14) und Weidner 1891 (vgl. Weidner, 2006, S. 56) für den ersten Scheinwerfer, und eine mögliche Erklärung für diese Diskrepanz ist, dass die Autoren verschiedene Bauarten als Scheinwerfer „erster Verfolger“ definieren. Weder Tanaka noch Okonkwo haben präzisiert, welche Bauart sie genau meinen. Okonkwo erstellte seine Arbeit 1999, und zwei Lehrende betreuten diese Diplomarbeit (vgl. Okonkwo, 1999, S. 3).\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung die gleiche Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Genauere Angaben dazu findet sich im Eintrag dort indes nicht (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  },
+  "7_projektarbeit_muster#1": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Teilsätze ohne Grundlage",
+    "Wiederholungen",
+    "Zuschreibungen fehlen"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [
+      "bei Wanderbühnen"
+     ],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "und dieses Kapitel untersucht seinen Ursprung und seine Verb",
+      "und er reduzierte die Reibung deutlich"
+     ],
+     "ok": false
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Der Verfolgerscheinwerfer ist jünger als bewegliche Lichtquellen.",
+      "Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit einem einzelnen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel untersucht seinen Ursprung und seine Verbreitung."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [
+      "Okonkwo ist zudem eine Diplomarbeit von 1999, die von zwei L"
+     ],
+     "ok": false
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.69,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 3,
+     "ok": true
+    },
+    "Länge": {
+     "wert": 0.98,
+     "ok": true
+    }
+   },
+   "sekunden": 3258,
+   "durchgaenge": 27,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit untersucht Veränderungen an Lichtquellen und der Bedienung von Verfolgerscheinwerfern seit dem 19. Jahrhundert bis heute. Letztlich wird die Forschungsfrage beantwortet, nachdem sie einem klaren Aufbau folgt.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nDer Verfolgerscheinwerfer ist eine junge Erfindung in der Beleuchtungstechnik. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit einem einzelnen Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und dieses Kapitel untersucht seinen Ursprung und seine Verbreitung.\n2.1 Frühe Lichtquellen\nKerzenspiegel im Barocktheater werden von Weidner erwähnt, jedoch lediglich als Vorstufe betrachtet (vgl. Weidner, 2006, S. 55). Der Verfolgerscheinwerfer ist jünger als bewegliche Lichtquellen. Als sich die feste Fußrampe durchsetzte, waren sie verschwunden (vgl. Halvorsen und Reinke, 2012, S. 212. Die Zuschreibungen zum ersten Kalklichtscheinwerfer weichen auseinander. Tanaka und Okonkwo datieren ihn unterschiedlich auf 1837 (vgl. Tanaka, 2008, S. 91) bzw. 1846 (vgl. Okonkwo, 1999, S. 14), wobei Tanaka ihn weiterhin auf 1837 (vgl. Tanaka, 2008, S. 91) und Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14) verorten. Das Stadtmuseum erwähnt indes einen sehr einfachen Versuch in Linz (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nNachdem die elektrische Bogenlampe, wie erstmals von Tanaka dokumentiert, bei einer Pariser Oper zum Einsatz kam, begann die eigentliche Entwicklung (vgl. Tanaka, 2008, S. 93), und Jakob Brandl entwickelte die ersten Geräte, genannt Lichtkanone, und führte sie in den Jahren 1881 bis 1885 ein. Diese Handgeräte benötigten einen Bediener, der die Kohlestäbe manuell nachstellen musste. Eva Lindner schuf 1889 in Wien einen neuen Typ für das Verfolgerlicht im (Hofoper) (vgl. Tanaka, 2008, S. 93 f.), während Okonkwo die Erfindung des ersten Verfolgers ebenfalls auf dieses Jahr datierte und feststellte, dass ab 1902 die meisten großen Theater ein solches Gerät besaßen (vgl. Okonkwo, 1999, S. 16). Weidner führt das Jahr 1891 an, betont aber, dass dieses Gerät in Bauart und Wirkung nicht dem später in Berlin gebauten entsprach (vgl. Weidner, 2006, S. 56 f.).\nMitarbeiter bedienten die Geräte mit reiner Handarbeit und schwenkten dabei Geräte, die über 30 kg auf einem Stativ wogen; beispielsweise half im Hofoper-Theater ein Mechanismus namens „Kugelkopf-Gelenk“ den Bedienern beim Schwenken (vgl. Tanaka, 2008, S. 95) und er reduzierte die Reibung deutlich. Diese Erfindung wird laut Lexikon auf das späte 19. Jahrhundert datiert (vgl. Lexikon der Bühne, o. J.).\n2.3 Quellenkritik\nBeim Vergleichen der Quellen sind uns Widersprüche aufgefallen. Tanaka, Okonkwo und Weidner nennen unterschiedliche Jahre für den ersten Scheinwerfer: 1837 (vgl. Tanaka, 2008, S. 91), 1846 (vgl. Okonkwo, 1999, S. 14) bzw. 1891 (vgl. Weidner, 2006, S. 56). Eine mögliche Erklärung für diese Diskrepanz ist, dass die Autoren unterschiedliche Bauarten als den ersten Scheinwerfer zählen „erster Verfolger“. Weder Tanaka noch Okonkwo präzisieren ihre Bauart. Okonkwos Arbeit von (1999) wurde von zwei Lehrkräften betreut (vgl. Okonkwo, 1999, S. 3).\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung die identische Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Dort werden keine genaueren Angaben gemacht, so der Eintrag (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  },
+  "7_projektarbeit_muster#2": {
+   "bestanden": false,
+   "durchgefallen": [
+    "Wiederholungen",
+    "kaum verändert"
+   ],
+   "kriterien": {
+    "Zahlen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Zahlen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen verrutscht": {
+     "wert": [],
+     "ok": true
+    },
+    "Einschränkungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "neue Verknüpfungen": {
+     "wert": 0,
+     "ok": true
+    },
+    "Sätze ohne Grundlage": {
+     "wert": [],
+     "ok": true
+    },
+    "Fragmente": {
+     "wert": [],
+     "ok": true
+    },
+    "Abschwächungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Verneinungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Teilsätze ohne Grundlage": {
+     "wert": [
+      "sieht diese aber lediglich als eine frühe Form an"
+     ],
+     "ok": true
+    },
+    "Verneinungen erfunden": {
+     "wert": [],
+     "ok": true
+    },
+    "Wiederholungen": {
+     "wert": [
+      "Bewegliche Lichtquellen existieren schon länger als der Verfolgerscheinwerfer.",
+      "Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit nur einem Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und das Kapitel verfolgt den Ursprung des Verfolgerscheinwerfers sowie dessen Verbreitung."
+     ],
+     "ok": false
+    },
+    "Zitate verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Quellenangaben verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Zuschreibungen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Konjunktiv verloren": {
+     "wert": [],
+     "ok": true
+    },
+    "Verzeichnisse und Platzhalter verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Verschachtelte Quellenklammern": {
+     "wert": [],
+     "ok": true
+    },
+    "Autorenpaar getrennt": {
+     "wert": [],
+     "ok": true
+    },
+    "Überschriften verändert": {
+     "wert": [],
+     "ok": true
+    },
+    "Aussagen fehlen": {
+     "wert": [],
+     "ok": true
+    },
+    "Füllsätze und Satzmuster-Echos": {
+     "wert": [],
+     "ok": true
+    },
+    "Floskeln": {
+     "wert": 0,
+     "ok": true
+    },
+    "Streuung": {
+     "wert": 0.66,
+     "ok": true
+    },
+    "kaum verändert": {
+     "wert": 9,
+     "ok": false
+    },
+    "Länge": {
+     "wert": 0.98,
+     "ok": true
+    }
+   },
+   "sekunden": 3569,
+   "durchgaenge": 42,
+   "text": "Musterhochschule Linz\nBachelorstudiengang Veranstaltungstechnik\nWissenschaftliches Arbeiten 1\nProjektarbeit, Wintersemester 2026/2027\nDer Verfolgerscheinwerfer\nWie sich Lichtquelle und Bedienung vom 19. Jahrhundert bis heute entwickelt haben\nVerfasst von\nAnna Muster\nBen Beispiel\nLehrveranstaltungsleiter: Dr. Max Mustermann Abgabe: 30.11.2026\n\n1 Seite, nicht nummeriert. Dieses Blatt zeigt Titel, Namen und Abgabedatum und wird am Ende ausgefüllt.\n\nInhaltsverzeichnis\n1 Einleitung\t3\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\t4\n2.1 Frühe Lichtquellen\t5\n2.2 Die Bogenlampe\t5\n2.3 Quellenkritik\t6\n3 Bedienung und Steuerung\t7\n3.1 [frei]\t7\n4 Fazit\t8\nA Literaturverzeichnis\t9\nLiteratur\t10\nInternetquellen\t10\nB Anhang\t11\n\n1 Einleitung\nDie Arbeit untersucht Veränderungen über die Zeit. Wie sich Lichtquelle und Bedienung von Verfolgerscheinwerfern vom 19. Jahrhundert bis heute verändert haben, wird dabei betrachtet. Sie folgt einem klaren Aufbau und beantwortet am Ende die Forschungsfrage.\n2 Ursprünge: Vom Kalklicht zur Bogenlampe\nDer Verfolgerscheinwerfer ist eine relativ neue Erfindung in der Beleuchtungstechnik. Als „one of the defining tricks of the nineteenth-century stage“ (Halvorsen und Reinke, 2012, S. 211) wird die Verfolgung einer Person mit nur einem Lichtkegel von Halvorsen und Reinke beschrieben, und Weidner beschreibt den Nutzen sachlich: Ein Scheinwerfer biete „eine bewegliche Lichtquelle für einzelne Darsteller“ (Weidner, 2006, S. 58), und das Kapitel verfolgt den Ursprung des Verfolgerscheinwerfers sowie dessen Verbreitung.\n2.1 Frühe Lichtquellen\nBewegliche Lichtquellen existieren schon länger als der Verfolgerscheinwerfer. Weidner erwähnt Kerzenspiegel im Barocktheater, sieht diese aber lediglich als eine frühe Form an (vgl. Weidner, 2006, S. 55). Als sich die feste Fußrampe durchsetzte, waren sie verschwunden (vgl. Halvorsen und Reinke, 2012, S. 212. Lampen mit Reflektor sind laut Halvorsen und Reinke auch für Wanderbühnen dokumentiert. Beim ersten Kalklichtscheinwerfer gehen die Angaben auseinander. Tanaka datiert ihn auf 1837 (vgl. Tanaka, 2008, S. 91), Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14). Tanaka datiert ihn auf 1837 (vgl. Tanaka, 2008, S. 91), Okonkwo auf 1846 (vgl. Okonkwo, 1999, S. 14). Das Stadtmuseum erwähnt einen Versuch in Linz, beschreibt ihn aber als sehr einfach (vgl. Stadtmuseum Linz, o. J.).\n2.2 Die Bogenlampe\nNach Tanaka setzte man die elektrische Bogenlampe erstmals bei einer Pariser Oper ein (vgl. Tanaka, 2008, S. 93). Jakob Brandl entwickelte in den Jahren 1881 bis 1885 die ersten Lichtkanonen, Handgeräte, bei denen ein Bediener die Kohlestäbe manuell nachstellen musste. Eva Lindner schuf 1889 in Wien, am Hofoper, einen neuen Typ (vgl. Tanaka, 2008, S. 93 f.). Ab 1902 verfügten den Angaben zufolge die meisten großen Theater über einen Verfolger, so datiert Okonkwo dessen Erfindung ebenfalls für dieses Jahr und bemerkt dies (vgl. Okonkwo, 1999, S. 16). Das Jahr 1891 wird von Weidner genannt, wobei er hervorhebt, dass das damalige Gerät weder in Bauart noch in Wirkung dem späteren Berliner Modell entsprach (vgl. Weidner, 2006, S. 56 f.).\nDie Bedienung erfolgte durch Handarbeit, und ein Mitarbeiter konnte Geräte mit einem Gewicht von über 30 kg auf einem Stativ schwenken, beispielsweise nutzte ein Gerät im Hofoper-Theater einen Mechanismus namens „Kugelkopf-Gelenk“, der den Bedienern beim Schwenken half (vgl. Tanaka, 2008, S. 95). Diese Erfindung wird laut Lexikon auf das späte 19. Jahrhundert datiert (vgl. Lexikon der Bühne, o. J.), 19.\n2.3 Quellenkritik\nBeim Vergleichen der Quellen sind Widersprüche aufgefallen. Tanaka nennt 1837 (vgl. Tanaka, 2008, S. 91), Okonkwo 1846 (vgl. Okonkwo, 1999, S. 14) und Weidner 1891 (vgl. Weidner, 2006, S. 56) als das genaue Jahr für den ersten Scheinwerfer; darin, dass die Autoren unterschiedliche Bauarten zählen, könnte eine mögliche Erklärung „erster Verfolger“ liegen. Weder Tanaka noch Okonkwo nennen, welche Bauart sie meinen. Okonkwo verfasste 1999 eine Diplomarbeit (vgl. Okonkwo, 1999, S. 3), die zwei Lehrende betreuten.\nBei der Bogenlampe widersprechen sich die Quellen nicht. Tanaka und Weidner nennen für die Pariser Erstaufführung die identische Jahreszahl (vgl. Tanaka, 2008, S. 93; Weidner, 2006, S. 56). Der Eintrag enthält keine genaueren Angaben (vgl. Lexikon der Bühne, o. J.).\n3 Bedienung und Steuerung\n3.1 [frei]\n[Text]\n4 Fazit [Gemeinsam. Antwort auf die Forschungsfrage.]\nA Literaturverzeichnis\nLiteratur\nHalvorsen, Ingrid; Reinke, Paul (2012): Stage Lighting in Practice, Oslo: Nordlicht Verlag\nOkonkwo, Ada (1999): Lichtführung im Theater, Diplomarbeit, Universität Wien\nTanaka, Hiro (2008): Early Electric Followspots, in: Journal of Theatre Engineering, Jg. 12, S. 88–97\nWeidner, Karl (2006): Beleuchtung der Bühne, 3. Auflage, Berlin: Technikverlag\nInternetquellen\nLexikon der Bühne (o. J.): Verfolger, https://example.org/verfolger, 16.11.2026\nStadtmuseum Linz (o. J.): Lichtgeschichte, https://example.org/linz-licht, 18.11.2026 [Abrufdatum jeweils auf den Tag des Screenshots setzen.]\nB Anhang [Screenshots der Internetquellen mit sichtbarer URL und Abrufdatum.]"
+  }
+ }
+}

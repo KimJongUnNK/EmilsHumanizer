@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impressum und Datenschutz</title>
+<meta name="description" content="Impressum (Offenlegung nach § 25 Mediengesetz) und Datenschutzhinweise der Webseite zum Humanizer.">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/Inter-Regular.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/Inter-SemiBold.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:900;font-display:swap;src:url(fonts/Inter-Black.woff2) format("woff2")}
+
+:root{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f1ea; --panel:#ffffff; --line:#e2ddd2; --text:#141414; --muted:#55524c; --dim:#8a867d;
+    --accent:#e03131; --accent-ink:#ffffff; --ok:#18794e; --code:#ece7dc;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Inter,system-ui,sans-serif;
+     -webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* Kopf */
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.marke{display:flex;align-items:center;gap:12px;text-decoration:none;font:900 22px/1 Inter;letter-spacing:-.5px}
+.marke img{width:34px;height:34px}
+nav{display:flex;gap:22px;font-weight:600;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--text)}
+@media (max-width:720px){nav .neben{display:none}}
+
+
+.recht{padding:56px 0 0;max-width:72ch}
+h1{font:900 clamp(40px,7vw,80px)/.95 Inter;letter-spacing:-.045em;margin:0 0 36px}
+h2{font:900 clamp(24px,3vw,32px)/1.1 Inter;letter-spacing:-.025em;margin:48px 0 12px}
+.recht p,.recht li{color:var(--muted)}
+.recht b{color:var(--text);font-weight:600}
+.recht ul{padding-left:20px}
+code{font:600 .9em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+footer{margin-top:110px;padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;
+       display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{gap:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="marke" href="./"><img src="favicon.svg" alt="" width="34" height="34">HUMANIZER</a>
+  <nav>
+    <a href="./">Startseite</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">GitHub</a>
+  </nav>
+</header>
+
+<main class="recht">
+<h1>Impressum</h1>
+
+<p><b>Offenlegung nach § 25 Mediengesetz</b></p>
+<p>Medieninhaber und Herausgeber:<br>Emil Boenke<br>Vorarlberg, Österreich</p>
+<p>E-Mail: <a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#99;&#111;&#111;&#108;&#101;&#114;&#116;&#121;&#112;&#48;&#48;&#48;&#55;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;">&#99;&#111;&#111;&#108;&#101;&#114;&#116;&#121;&#112;&#48;&#48;&#48;&#55;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;</a></p>
+<p>Grundlegende Richtung: Information über die kostenlose, quelloffene Software Humanizer, ihre Funktionen, ihren Datenschutz und ihre Entwicklung. Die Seite ist privat und nicht kommerziell, ohne Werbung und ohne Einnahmen.</p>
+
+<h2>Inhalte und Links</h2>
+<p>Die Inhalte dieser Seite sind sorgfältig erstellt, für Richtigkeit und Vollständigkeit wird aber keine Gewähr übernommen. Für die Inhalte verlinkter fremder Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
+<p>Die Software steht unter der <a href="https://github.com/KimJongUnNK/EmilsHumanizer/blob/main/LICENSE">MIT-Lizenz</a> und wird ohne Gewährleistung bereitgestellt. Die Schrift Inter steht unter der SIL Open Font License.</p>
+
+<h2 id="datenschutz">Datenschutz</h2>
+<p><b>Diese Webseite</b> setzt keine Cookies, hat kein Tracking und keine Statistik. Sie lädt keine Schriften, Skripte oder Bilder von fremden Servern; alles kommt von derselben Adresse.</p>
+<p><b>Hosting:</b> Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technische Daten, darunter deine IP-Adresse, um die Seite auszuliefern und vor Angriffen zu schützen. Dabei können Daten in die USA übermittelt werden. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren, erreichbaren Seite (Art. 6 Abs. 1 lit. f DSGVO). Einzelheiten: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. Der Herausgeber selbst erhält keine Zugriffsdaten.</p>
+<p><b>E-Mail:</b> Wenn du schreibst, wird deine Nachricht nur zur Beantwortung verwendet und nicht weitergegeben.</p>
+<p><b>Die App</b> schickt keine Daten an den Herausgeber. Sie verbindet sich nur mit Ollama auf deinem eigenen Rechner und, wenn du ein Update anstößt, mit GitHub. Mehr dazu auf der <a href="./#datenschutz">Startseite</a>.</p>
+<p><b>Deine Rechte:</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Wende dich dafür an die E-Mail-Adresse oben. Beschwerden kannst du bei der österreichischen Datenschutzbehörde einbringen (<a href="https://www.dsb.gv.at">dsb.gv.at</a>).</p>
+</main>
+
+<footer>
+  <span>Humanizer · MIT-Lizenz · Schrift: Inter (SIL OFL) · diese Seite lädt nichts von Dritten</span>
+  <nav>
+    <a href="./">Startseite</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">Quellcode</a>
+  </nav>
+</footer>
+
+</div>
+</body>
+</html>

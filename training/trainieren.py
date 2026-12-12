@@ -93,14 +93,16 @@ def unsloth_lauf(args, train: list[dict], pruef: list[dict], lr: float, epochen:
     verlust = trainer.evaluate()["eval_loss"]
     if nur_pruefen:
         return verlust, None
-    # Erst zusammengeführt in 16 Bit speichern, dann GGUF F16. Ollama quantisiert beim Anlegen auf q4_K_M.
-    gguf_ordner = os.path.join(args.ziel, "gguf")
+    # Erst zusammengeführt in 16 Bit speichern, dann GGUF. Bei f16 quantisiert Ollama beim Anlegen auf q4_K_M;
+    # mit --quant q4_k_m passiert das schon hier (Kaggle: 7 statt 24 GB zum Herunterladen).
+    gguf_ordner = os.path.join(args.ablage or args.ziel, "gguf")
     try:
-        model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_type="F16")
+        model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_method=args.quant)
     except TypeError:
-        model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_method="f16")
+        model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_type=args.quant.upper())
     kandidaten = [os.path.join(gguf_ordner, n) for n in os.listdir(gguf_ordner) if n.endswith(".gguf")]
-    return verlust, max(kandidaten, key=os.path.getsize)
+    passend = [k for k in kandidaten if args.quant.lower() in os.path.basename(k).lower()]
+    return verlust, max(passend or kandidaten, key=os.path.getsize)
 
 
 # --- Weg 2: transformers + PEFT auf der CPU (Rauchtest) -------------------------------------------------------------
@@ -191,6 +193,8 @@ def main() -> None:
     ap.add_argument("--rang", type=int, default=16)
     ap.add_argument("--laenge", type=int, default=4096, help="höchstens so viele Token pro Beispiel")
     ap.add_argument("--max-schritte", type=int, default=0)
+    ap.add_argument("--quant", default="f16", help="GGUF-Format: f16 (Ollama quantisiert) oder q4_k_m (fertig)")
+    ap.add_argument("--ablage", default=None, help="Ordner für Zwischendateien (Standard: --ziel)")
     ap.add_argument("--llamacpp", default=None, help="Pfad zu einem llama.cpp-Klon (nur für den CPU-Weg)")
     args = ap.parse_args()
     args.basis = args.basis or (BASIS_RAUCH if args.rauchtest else BASIS_GPU)
@@ -227,7 +231,8 @@ def main() -> None:
         if os.path.abspath(gguf) != os.path.abspath(ziel_gguf):
             shutil.move(gguf, ziel_gguf)
         mf = modelfile(args.ziel, ziel_gguf, gemma="gemma" in args.basis.lower())
-        print(f"\nFertig. Jetzt in {args.ziel}:\n    ollama create emils-stil -q q4_K_M -f {os.path.basename(mf)}")
+        quant = "-q q4_K_M " if args.quant.lower() in ("f16", "bf16", "f32") else ""
+        print(f"\nFertig. Jetzt in {args.ziel}:\n    ollama create emils-stil {quant}-f {os.path.basename(mf)}")
         print("Danach erscheint emils-stil in der Modell-Auswahl des Humanizers.")
 
 

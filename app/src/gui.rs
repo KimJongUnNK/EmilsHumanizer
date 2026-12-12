@@ -69,6 +69,7 @@ struct Done {
     passes: usize,
     qualifiers: Vec<String>,
     sources: Vec<String>,
+    blocks: Vec<(String, String)>,
 }
 
 enum Confirm {
@@ -116,6 +117,10 @@ pub struct App {
     connections_open: bool,
     confirm: Option<Confirm>,
     logo: egui::TextureHandle,
+    /// Geladene Word-Datei: Daraus schreibt "Als Word speichern" eine umgeschriebene Kopie.
+    docx_path: Option<std::path::PathBuf>,
+    /// Blöcke (Original, Ergebnis) des letzten Laufs.
+    last_blocks: Vec<(String, String)>,
 }
 
 impl App {
@@ -170,6 +175,8 @@ impl App {
             output: String::new(),
             input_marks: Marks::default(),
             output_marks: Marks::default(),
+            docx_path: None,
+            last_blocks: Vec::new(),
             status: ("Suche Ollama …".into(), hex(MUTED)),
             copied: None,
             warning,
@@ -352,6 +359,7 @@ impl App {
 
     fn on_result(&mut self, d: Done) {
         self.busy = false;
+        self.last_blocks = d.blocks.clone();
         self.output = d.result.clone();
         let (gone, added) = text::diff_spans(&d.source, &d.result);
         self.output_marks = Marks {
@@ -452,6 +460,7 @@ impl App {
                     note,
                     passes: out.passes,
                     qualifiers: out.qualifiers,
+                    blocks: out.blocks,
                     sources: paths
                         .iter()
                         .filter_map(|p| docs::read_document(std::path::Path::new(p)).ok())
@@ -491,6 +500,36 @@ impl App {
         ctx.request_repaint_after(Duration::from_millis(1600));
     }
 
+    fn save_docx(&mut self) {
+        let Some(src) = self.docx_path.clone() else {
+            return;
+        };
+        let stem = src
+            .file_stem()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| "Text".into());
+        let mut dialog = rfd::FileDialog::new()
+            .set_title("Als Word speichern")
+            .add_filter("Word", &["docx"])
+            .set_file_name(format!("{stem} (umgeschrieben).docx"));
+        if let Some(dir) = src.parent() {
+            dialog = dialog.set_directory(dir);
+        }
+        let Some(mut dst) = dialog.save_file() else {
+            return;
+        };
+        if dst.extension().is_none() {
+            dst.set_extension("docx");
+        }
+        match humanizer_core::docx_out::write_docx(&src, &dst, &self.last_blocks) {
+            Ok(r) => {
+                let line = crate::docx_report_line(&dst.to_string_lossy(), r);
+                self.set_status(line, if r.unmatched > 0 { ACCENT } else { MUTED });
+            }
+            Err(e) => self.set_status(e.to_string(), ACCENT),
+        }
+    }
+
     fn load_text(&mut self) {
         let Some(path) = rfd::FileDialog::new()
             .set_title("Text laden")
@@ -516,6 +555,11 @@ impl App {
                 );
                 self.input = t;
                 self.input_marks = Marks::default();
+                let is_docx = path
+                    .extension()
+                    .is_some_and(|e| e.to_string_lossy().eq_ignore_ascii_case("docx"));
+                self.docx_path = is_docx.then(|| path.clone());
+                self.last_blocks.clear();
             }
             Err(e) => self.set_status(e.to_string(), ACCENT),
         }
@@ -1079,6 +1123,20 @@ impl App {
                 .clicked()
             {
                 self.copy_output(ctx);
+            }
+            if self.docx_path.is_some()
+                && ui
+                    .add_enabled(
+                        !self.busy && !self.last_blocks.is_empty(),
+                        button("Als Word speichern …").min_size(egui::vec2(0.0, 36.0)),
+                    )
+                    .on_hover_text(
+                        "Kopie der geladenen Word-Datei mit dem umgeschriebenen Text. Formatierung, Überschriften, \
+                         Verzeichnisse, Tabellen und Bilder bleiben.",
+                    )
+                    .clicked()
+            {
+                self.save_docx();
             }
             if ui
                 .add_enabled(

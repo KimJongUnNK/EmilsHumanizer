@@ -2,6 +2,7 @@
 
 Aufruf:
     python training/paare_bauen.py [--modell gemma3:4b] [--anzahl 3000] [--ziel training/privat]
+    python training/paare_bauen.py --hf unsloth/gemma-3-4b-it [--stapel 16] ...   (Grafikkarte, ohne Ollama)
 
 Liest korpus_train.jsonl und korpus_pruef.jsonl aus --ziel und schreibt paare_train.jsonl und paare_pruef.jsonl:
 je Zeile {"ki": KI-Fassung, "original": echter Absatz, "stil": "Akademisch", "beispiel": anderer Absatz oder fehlt}.
@@ -13,6 +14,9 @@ wird das Paar später verworfen (die App prüft das beim Umwandeln in Trainingsb
 Der Lauf ist fortsetzbar: Bereits erzeugte Paare werden übersprungen. Abbrechen mit Strg+C ist jederzeit möglich.
 Tempo mit gemma3:4b auf einer Mittelklasse-Grafikkarte: grob 2–4 Sekunden pro Absatz, 3000 Absätze also 2–3 Stunden.
 Die Anfragen gehen nur an Ollama auf diesem Rechner (127.0.0.1).
+
+Mit --hf läuft das Modell direkt in Python (transformers, auf Kaggle/Colab mit Unsloth), in Stapeln auf der
+Grafikkarte. So baut das Kaggle-Notebook die Paare selbst, ohne Ollama. Ohne Grafikkarte nur für Rauchtests.
 """
 import argparse
 import difflib
@@ -50,6 +54,42 @@ def chat(modell: str, text: str) -> str:
         return json.loads(antwort.read())["message"]["content"].strip()
 
 
+def hf_erzeuger(modell: str, stapel: int):
+    """Erzeugt KI-Fassungen stapelweise mit einem Modell in Python. Gibt eine Funktion Liste→Liste zurück."""
+    import torch
+    try:
+        if not torch.cuda.is_available():
+            raise ImportError
+        from unsloth import FastModel
+        model, tok = FastModel.from_pretrained(model_name=modell, max_seq_length=4096, load_in_4bit=True)
+        FastModel.for_inference(model)
+    except ImportError:
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(modell)
+        model = AutoModelForCausalLM.from_pretrained(modell)
+    tok = getattr(tok, "tokenizer", tok)  # Gemma 3 kommt mit einem Prozessor
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    geraet = next(model.parameters()).device
+
+    def erzeugen(texte: list[str]) -> list[str]:
+        aus = []
+        for i in range(0, len(texte), stapel):
+            teil = texte[i:i + stapel]
+            prompts = [tok.apply_chat_template([{"role": "user", "content": AUFTRAG + t}], tokenize=False,
+                                               add_generation_prompt=True) for t in teil]
+            enc = tok(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(geraet)
+            laenge = max(len(t.split()) for t in teil)
+            with torch.no_grad():
+                gen = model.generate(**enc, do_sample=True, temperature=0.7, top_p=0.95,
+                                     max_new_tokens=min(1024, int(laenge * 2.5) + 64), pad_token_id=tok.pad_token_id)
+            for zeile in gen[:, enc["input_ids"].shape[1]:]:
+                aus.append(tok.decode(zeile, skip_special_tokens=True).strip())
+        return aus
+    return erzeugen
+
+
 def brauchbar(ki: str, original: str) -> bool:
     """Deutlich umformuliert, aber nicht neu erfunden, und wirklich KI-typischer als das Original."""
     if not ki or "\n\n" in ki.strip():
@@ -67,8 +107,21 @@ def main() -> None:
     ap.add_argument("--pruefanzahl", type=int, default=150, help="höchstens so viele Prüfpaare")
     ap.add_argument("--ziel", default=os.path.join(HIER, "privat"))
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--hf", default="", help="Modell direkt in Python statt Ollama, z. B. unsloth/gemma-3-4b-it")
+    ap.add_argument("--stapel", type=int, default=16, help="Absätze pro Stapel mit --hf")
     args = ap.parse_args()
-    nur_lokal(OLLAMA)
+    if args.hf:
+        erzeuger = hf_erzeuger(args.hf, args.stapel)
+        schritt = args.stapel * 4
+    else:
+        nur_lokal(OLLAMA)
+
+        def erzeuger(texte: list[str]) -> list[str]:
+            try:
+                return [chat(args.modell, t) for t in texte]
+            except OSError as e:
+                raise SystemExit(f"Ollama antwortet nicht ({e}). Läuft Ollama, und ist {args.modell} geladen?")
+        schritt = 1
 
     for teil, anzahl in (("pruef", args.pruefanzahl), ("train", args.anzahl)):
         quelle = os.path.join(args.ziel, f"korpus_{teil}.jsonl")
@@ -84,30 +137,28 @@ def main() -> None:
             for z in open(ziel, encoding="utf-8"):
                 fertig.add(hashlib.sha1(json.loads(z)["original"].encode()).hexdigest())
         n, verworfen = len(fertig), 0
+        offen = [a for a in absaetze if hashlib.sha1(a["absatz"].encode()).hexdigest() not in fertig]
         with open(ziel, "a", encoding="utf-8") as aus:
-            for a in absaetze:
+            for start in range(0, len(offen), schritt):
                 if n >= anzahl:
                     break
-                schluessel = hashlib.sha1(a["absatz"].encode()).hexdigest()
-                if schluessel in fertig:
-                    continue
-                try:
-                    ki = chat(args.modell, a["absatz"])
-                except OSError as e:
-                    raise SystemExit(f"Ollama antwortet nicht ({e}). Läuft Ollama, und ist {args.modell} geladen?")
-                if not brauchbar(ki, a["absatz"]):
-                    verworfen += 1
-                    continue
-                zeile = {"ki": ki, "original": a["absatz"], "stil": "Akademisch", "datei": a["datei"]}
-                # Wie in der App: meist ein Vorbild-Absatz im Systemtext, manchmal keiner.
-                andere = [x for x in nach_datei[a["datei"]] if x != a["absatz"]]
-                if andere and rng.random() < 0.7:
-                    zeile["beispiel"] = rng.choice(andere)
-                aus.write(json.dumps(zeile, ensure_ascii=False) + "\n")
-                aus.flush()
-                n += 1
-                if n % 25 == 0:
-                    print(f"{teil}: {n}/{anzahl} Paare, {verworfen} verworfen")
+                teil_absaetze = offen[start:start + schritt]
+                for a, ki in zip(teil_absaetze, erzeuger([a["absatz"] for a in teil_absaetze])):
+                    if n >= anzahl:
+                        break
+                    if not brauchbar(ki, a["absatz"]):
+                        verworfen += 1
+                        continue
+                    zeile = {"ki": ki, "original": a["absatz"], "stil": "Akademisch", "datei": a["datei"]}
+                    # Wie in der App: meist ein Vorbild-Absatz im Systemtext, manchmal keiner.
+                    andere = [x for x in nach_datei[a["datei"]] if x != a["absatz"]]
+                    if andere and rng.random() < 0.7:
+                        zeile["beispiel"] = rng.choice(andere)
+                    aus.write(json.dumps(zeile, ensure_ascii=False) + "\n")
+                    aus.flush()
+                    n += 1
+                    if n % 25 == 0:
+                        print(f"{teil}: {n}/{anzahl} Paare, {verworfen} verworfen", flush=True)
         print(f"{teil}: fertig, {n} Paare in {ziel} ({verworfen} verworfen)")
 
 

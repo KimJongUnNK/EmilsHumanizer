@@ -3,7 +3,8 @@
 //! Ohne Argumente startet die Oberfläche. Für Build-Prüfung, Testreihe, Netzwerk-Nachweis und Training gibt es Befehle:
 //!
 //! - `Humanizer --selftest <datei.json>`: schreibt Version und eingebaute Teile als JSON.
-//! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N]`: schreibt eine Datei um, Ergebnis auf stdout.
+//! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N] [--docx ziel.docx]`: schreibt eine
+//!   Datei um, Ergebnis auf stdout; mit `--docx` (Eingabe .docx) zusätzlich als Word-Datei mit Originalformatierung.
 //! - `Humanizer korpus [--roh] <dateien oder ordner>`: bereinigte Absätze aus PDF, Word und Text als JSON-Zeilen
 //!   (`--roh`: .txt-Dateien sind rohe PDF-Auszüge und werden auch bereinigt).
 //! - `Humanizer trainingspaare <paare.jsonl>`: Paare aus KI-Fassung und Original als Chat-Beispiele fürs Training.
@@ -97,6 +98,7 @@ fn attach_console() {
 fn rewrite_cli(args: &[String]) -> Result<(), String> {
     use humanizer_core::{ollama, pipeline, store, text};
     let mut path = None;
+    let mut docx_out: Option<String> = None;
     let mut seed: Option<u64> = None;
     let (mut style, mut model, mut source) = (
         humanizer_core::consts::STYLES[0].0.to_string(),
@@ -116,6 +118,13 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
                 )
             }
             "--vorlage" => source = it.next().cloned().ok_or("--vorlage braucht einen Wert")?,
+            "--docx" => {
+                docx_out = Some(
+                    it.next()
+                        .cloned()
+                        .ok_or("--docx braucht einen Dateinamen")?,
+                )
+            }
             other => path = Some(other.to_string()),
         }
     }
@@ -126,10 +135,13 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         return Err(format!("Unbekannter Stil: {style}"));
     }
     let path = path.ok_or(
-        "Welche Datei? Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N]",
+        "Welche Datei? Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N] [--docx ziel.docx]",
     )?;
     let input = humanizer_core::docs::read_document(std::path::Path::new(&path))
         .map_err(|e| e.to_string())?;
+    if docx_out.is_some() && !path.to_lowercase().ends_with(".docx") {
+        return Err("--docx geht nur, wenn die Eingabe eine .docx ist.".into());
+    }
     let url = ollama::default_url();
     let client = ollama::Ollama::new(&url);
     client.ensure(15).map_err(|e| e.to_string())?;
@@ -161,6 +173,15 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         pipeline::ModelError::Cancelled => "Abgebrochen.".into(),
     })?;
     println!("{}", out.text);
+    if let Some(ziel) = docx_out {
+        let r = humanizer_core::docx_out::write_docx(
+            std::path::Path::new(&path),
+            std::path::Path::new(&ziel),
+            &out.blocks,
+        )
+        .map_err(|e| e.to_string())?;
+        eprintln!("{}", docx_report_line(&ziel, r));
+    }
     let warn = text::warnings(
         &input,
         &out.text,
@@ -173,6 +194,22 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Eine Zeile über das Ergebnis der Word-Ausgabe.
+pub fn docx_report_line(ziel: &str, r: humanizer_core::docx_out::DocxReport) -> String {
+    let mut line = format!(
+        "Word-Datei gespeichert: {ziel} ({} Absätze ersetzt",
+        r.replaced
+    );
+    if r.unmatched > 0 {
+        line.push_str(&format!(
+            ", {} nicht gefunden und unverändert gelassen, weil der Text vorher von Hand geändert wurde",
+            r.unmatched
+        ));
+    }
+    line.push(')');
+    line
 }
 
 /// Bereinigte Absätze aus Dateien oder Ordnern als JSON-Zeilen {"datei", "absatz"}: Grundlage für das Training.

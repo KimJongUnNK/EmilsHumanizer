@@ -17,13 +17,18 @@ Die Anfragen gehen nur an Ollama auf diesem Rechner (127.0.0.1).
 
 Mit --hf läuft das Modell direkt in Python (transformers, auf Kaggle/Colab mit Unsloth), in Stapeln auf der
 Grafikkarte. So baut das Kaggle-Notebook die Paare selbst, ohne Ollama. Ohne Grafikkarte nur für Rauchtests.
+
+Mehrere Grafikkarten: je Karte ein Prozess mit --teil 0/2, --teil 1/2 (und CUDA_VISIBLE_DEVICES=0 bzw. 1). Jeder
+Prozess schreibt eine eigene Datei, danach führt `--zusammenfuehren` sie zur Hauptdatei zusammen.
 """
 import argparse
 import difflib
+import glob
 import hashlib
 import json
 import os
 import random
+import time
 import urllib.request
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -100,6 +105,40 @@ def brauchbar(ki: str, original: str) -> bool:
     return 0.25 <= nah <= 0.92 and floskeln >= 1 and 0.7 <= laenge <= 1.5
 
 
+def teildateien(ziel_ordner: str, teil: str) -> list[str]:
+    """Hauptdatei plus die Dateien paralleler Prozesse (paare_train.0.jsonl, paare_train.1.jsonl, ...)."""
+    haupt = os.path.join(ziel_ordner, f"paare_{teil}.jsonl")
+    return [haupt] + sorted(glob.glob(os.path.join(ziel_ordner, f"paare_{teil}.[0-9]*.jsonl")))
+
+
+def zaehlen(dateien: list[str]) -> int:
+    n = 0
+    for d in dateien:
+        if os.path.exists(d):
+            with open(d, encoding="utf-8") as f:
+                n += sum(1 for z in f if z.strip())
+    return n
+
+
+def zusammenfuehren(ziel_ordner: str) -> None:
+    """Hängt die Dateien paralleler Prozesse an die Hauptdatei an und löscht sie."""
+    for teil in ("pruef", "train"):
+        haupt, *teile = teildateien(ziel_ordner, teil)
+        with open(haupt, "a", encoding="utf-8") as aus:
+            for d in teile:
+                with open(d, encoding="utf-8") as f:
+                    for z in f:
+                        if z.strip():
+                            aus.write(z if z.endswith("\n") else z + "\n")
+                os.remove(d)
+        print(f"{teil}: {zaehlen([haupt])} Paare in {haupt}")
+
+
+def dauer(sekunden: float) -> str:
+    m = int(sekunden // 60)
+    return f"{m // 60} h {m % 60:02d} min" if m >= 60 else f"{m} min"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--modell", default="gemma3:4b")
@@ -109,7 +148,16 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--hf", default="", help="Modell direkt in Python statt Ollama, z. B. unsloth/gemma-3-4b-it")
     ap.add_argument("--stapel", type=int, default=16, help="Absätze pro Stapel mit --hf")
+    ap.add_argument("--teil", default="0/1", help="i/k: dieser Prozess nimmt jeden k-ten Absatz ab i (eine GPU je Prozess)")
+    ap.add_argument("--zusammenfuehren", action="store_true", help="Dateien paralleler Prozesse zusammenführen, dann Ende")
     args = ap.parse_args()
+    if args.zusammenfuehren:
+        zusammenfuehren(args.ziel)
+        return
+    nr, von = (int(x) for x in args.teil.split("/"))
+    if not 0 <= nr < von:
+        raise SystemExit(f"--teil {args.teil}: erwartet i/k mit 0 <= i < k")
+    name = f"[{nr + 1}/{von}] " if von > 1 else ""
     if args.hf:
         erzeuger = hf_erzeuger(args.hf, args.stapel)
         schritt = args.stapel * 4
@@ -125,7 +173,11 @@ def main() -> None:
 
     for teil, anzahl in (("pruef", args.pruefanzahl), ("train", args.anzahl)):
         quelle = os.path.join(args.ziel, f"korpus_{teil}.jsonl")
-        ziel = os.path.join(args.ziel, f"paare_{teil}.jsonl")
+        dateien = teildateien(args.ziel, teil)
+        # Ohne --teil die Hauptdatei wie bisher, sonst eine eigene Datei je Prozess (kein gleichzeitiges Schreiben).
+        ziel = dateien[0] if von == 1 else os.path.join(args.ziel, f"paare_{teil}.{nr}.jsonl")
+        if ziel not in dateien:
+            dateien.append(ziel)
         absaetze = [json.loads(z) for z in open(quelle, encoding="utf-8")]
         rng = random.Random(args.seed)
         rng.shuffle(absaetze)
@@ -133,19 +185,25 @@ def main() -> None:
         for a in absaetze:
             nach_datei.setdefault(a["datei"], []).append(a["absatz"])
         fertig = set()
-        if os.path.exists(ziel):
-            for z in open(ziel, encoding="utf-8"):
-                fertig.add(hashlib.sha1(json.loads(z)["original"].encode()).hexdigest())
+        for d in dateien:
+            if os.path.exists(d):
+                for z in open(d, encoding="utf-8"):
+                    if z.strip():
+                        fertig.add(hashlib.sha1(json.loads(z)["original"].encode()).hexdigest())
         n, verworfen = len(fertig), 0
-        offen = [a for a in absaetze if hashlib.sha1(a["absatz"].encode()).hexdigest() not in fertig]
+        mein_anteil = absaetze[nr::von]
+        offen = [a for a in mein_anteil if hashlib.sha1(a["absatz"].encode()).hexdigest() not in fertig]
+        beginn, n_beginn, n_alle_beginn = time.time(), n, zaehlen(teildateien(args.ziel, teil))
+        if n >= anzahl:
+            print(f"{name}{teil}: schon fertig, {n} Paare")
+            continue
         with open(ziel, "a", encoding="utf-8") as aus:
             for start in range(0, len(offen), schritt):
-                if n >= anzahl:
+                n_alle = zaehlen(teildateien(args.ziel, teil)) if von > 1 else n  # alle Prozesse
+                if n_alle >= anzahl:
                     break
                 teil_absaetze = offen[start:start + schritt]
                 for a, ki in zip(teil_absaetze, erzeuger([a["absatz"] for a in teil_absaetze])):
-                    if n >= anzahl:
-                        break
                     if not brauchbar(ki, a["absatz"]):
                         verworfen += 1
                         continue
@@ -157,9 +215,15 @@ def main() -> None:
                     aus.write(json.dumps(zeile, ensure_ascii=False) + "\n")
                     aus.flush()
                     n += 1
-                    if n % 25 == 0:
-                        print(f"{teil}: {n}/{anzahl} Paare, {verworfen} verworfen", flush=True)
-        print(f"{teil}: fertig, {n} Paare in {ziel} ({verworfen} verworfen)")
+                    if von == 1 and n >= anzahl:
+                        break
+                n_alle = zaehlen(teildateien(args.ziel, teil)) if von > 1 else n
+                vergangen = time.time() - beginn
+                tempo = (n_alle - n_alle_beginn) / max(vergangen, 1) * 60  # Paare/min aller Prozesse
+                rest = f", noch etwa {dauer((anzahl - n_alle) / tempo * 60)}" if tempo > 0 and n_alle < anzahl else ""
+                print(f"{name}{teil}: {min(n_alle, anzahl)}/{anzahl} Paare, {verworfen} verworfen, "
+                      f"{tempo:.1f} Paare/min{rest}", flush=True)
+        print(f"{name}{teil}: fertig, {n - n_beginn} neue Paare in {ziel} ({verworfen} verworfen)")
 
 
 if __name__ == "__main__":

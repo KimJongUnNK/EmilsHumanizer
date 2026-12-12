@@ -1,6 +1,10 @@
 """Testreihe: schreibt feste Testtexte mit einem echten Modell um und prüft jede Ausgabe gegen feste Kriterien.
 
-Aufruf:  python werkzeuge/testreihe.py [--url http://localhost:11434] [--model gemma3:12b] [--runs 1] [--out datei.json]
+Aufruf:  python werkzeuge/testreihe.py --exe target/release/Humanizer [--url http://localhost:11434]
+                                       [--model gemma3:12b] [--runs 1] [--out datei.json]
+Mit --exe schreibt die Rust-App um (Befehl `umschreiben`, Zufall mit --seed des Laufs festgelegt). Ohne --exe
+die eingefrorene Python-Referenz in referenz/humanizer.py. Die Prüfkriterien kommen in beiden Fällen aus der
+Referenz; die Rust-App rechnet sie nachweislich gleich (core/tests/orakel.rs).
 Die Quellenangaben in den Testtexten sind erfunden.
 """
 import argparse
@@ -9,10 +13,12 @@ import json
 import os
 import random
 import re
+import subprocess
 import sys
+import tempfile
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "referenz"))
 import humanizer as h  # noqa: E402
 
 
@@ -69,6 +75,20 @@ def check(source: str, out: str, style: str) -> dict:
     return {name: {"wert": value, "ok": bool(ok(value))} for name, (value, ok) in values.items()}
 
 
+def rust(args, source: str, style: str, seed: int) -> str:
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+        f.write(source)
+    try:
+        lauf = subprocess.run([args.exe, "umschreiben", f.name, "--stil", style, "--modell", args.model,
+                               "--vorlage", "Mitgeliefert", "--seed", str(seed)], capture_output=True, text=True,
+                              encoding="utf-8", env={**os.environ, "OLLAMA_URL": args.url})
+    finally:
+        os.unlink(f.name)
+    if lauf.returncode != 0:
+        raise SystemExit(lauf.stderr)
+    return lauf.stdout.strip()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default=h.OLLAMA_URL)
@@ -76,6 +96,7 @@ def main() -> None:
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--out", default="")
     parser.add_argument("--only", default="")
+    parser.add_argument("--exe", default="", help="Pfad zur Rust-App; ohne: Python-Referenz")
     args = parser.parse_args()
     folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testtexte")
     results = {}
@@ -88,7 +109,10 @@ def main() -> None:
         pool, _ = h.plan_pool("Mitgeliefert", style, [])
         for run in range(args.runs):
             start = time.time()
-            out, passes, _ = h.humanize_checked(source, style, args.model, args.url, pool, rng=random.Random(run))
+            if args.exe:
+                out, passes = rust(args, source, style, run), 0
+            else:
+                out, passes, _ = h.humanize_checked(source, style, args.model, args.url, pool, rng=random.Random(run))
             checks = check(source, out, style)
             failed = [k for k, v in checks.items() if not v["ok"]]
             results[f"{name}#{run}"] = {"bestanden": not failed, "durchgefallen": failed, "kriterien": checks,

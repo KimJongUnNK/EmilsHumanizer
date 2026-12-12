@@ -1,0 +1,31 @@
+[package]
+name = "humanizer-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Text-Pipeline des Humanizers: Schutz, Prüfungen, Umschreiben über ein lokales Ollama"
+
+[dependencies]
+fancy-regex = "0.21"
+miniz_oxide = "0.9.1"
+pdf-extract = "0.12.1"
+quick-xml = "0.42.0"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11.3"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+url = "2.5.9"
+
+[dev-dependencies]
+flate2 = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+# HTTPS: Unter Windows über die eingebaute Windows-Verschlüsselung (SChannel, nutzt die Zertifikate des Systems) statt
+# einer mitgelieferten TLS-Bibliothek. Das spart rund ein Megabyte in der .exe. Anderswo rustls.
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "2", default-features = false, features = ["native-tls", "json"] }
+native-tls = "0.2"
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }

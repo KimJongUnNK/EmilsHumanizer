@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanizer – deutsche Texte, die nicht nach KI klingen</title>
+<meta name="description" content="Kostenlose Windows-App: schreibt deutsche Texte mit einem KI-Modell auf deinem eigenen Rechner um, damit sie nicht nach KI klingen. Quellen bleiben unangetastet, nichts geht in eine Cloud.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Humanizer">
+<meta property="og:description" content="Deutsche Texte, die nicht nach KI klingen. Läuft komplett auf deinem Rechner.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kimjongunnk.github.io/EmilsHumanizer/">
+<meta property="og:image" content="https://kimjongunnk.github.io/EmilsHumanizer/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/Inter-Regular.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/Inter-SemiBold.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:900;font-display:swap;src:url(fonts/Inter-Black.woff2) format("woff2")}
+
+:root{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f1ea; --panel:#ffffff; --line:#e2ddd2; --text:#141414; --muted:#55524c; --dim:#8a867d;
+    --accent:#e03131; --accent-ink:#ffffff; --ok:#18794e; --code:#ece7dc;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Inter,system-ui,sans-serif;
+     -webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* Kopf */
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.marke{display:flex;align-items:center;gap:12px;text-decoration:none;font:900 22px/1 Inter;letter-spacing:-.5px}
+.marke img{width:34px;height:34px}
+nav{display:flex;gap:22px;font-weight:600;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--text)}
+@media (max-width:720px){nav .neben{display:none}}
+
+/* Bühne */
+.buehne{padding:72px 0 40px}
+h1{font:900 clamp(44px,8.4vw,104px)/.95 Inter;letter-spacing:-.045em;margin:0 0 28px;max-width:11ch}
+h1 em{font-style:normal;color:var(--accent)}
+.unter{font-size:clamp(18px,2.2vw,22px);color:var(--muted);max-width:40ch;margin:0 0 36px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.knopf{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:10px;font-weight:600;
+       text-decoration:none;border:1px solid var(--line);background:var(--panel)}
+.knopf.haupt{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.knopf.haupt:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.knopf svg{width:18px;height:18px}
+.fakten{margin-top:18px;color:var(--dim);font-size:14px}
+
+/* Bild */
+.bild{margin:56px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#141414}
+.bild img{display:block;width:100%;height:auto}
+.bildzeile{color:var(--dim);font-size:14px;margin-top:12px}
+
+/* Abschnitte */
+section{padding:88px 0 0}
+.kicker{font:600 13px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font:900 clamp(32px,4.6vw,56px)/1.02 Inter;letter-spacing:-.035em;margin:0 0 20px;max-width:18ch}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 36px}
+
+.raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);
+        border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media (max-width:760px){.raster{grid-template-columns:1fr}}
+.zelle{background:var(--bg);padding:28px}
+.zelle h3{font:900 21px/1.2 Inter;letter-spacing:-.02em;margin:0 0 8px}
+.zelle p{margin:0;color:var(--muted)}
+
+/* Datenschutz */
+.ziele{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:z}
+.ziele li{display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:start;padding:22px 24px;
+          border:1px solid var(--line);border-radius:12px;background:var(--panel);counter-increment:z}
+.ziele li::before{content:counter(z);font:900 40px/1 Inter;color:var(--accent)}
+.ziele b{display:block;font-weight:600}
+.ziele span{color:var(--muted)}
+code{font:600 .9em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px}
+.nie{margin-top:22px;padding:20px 24px;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0}
+.nie p{margin:0}
+
+/* Ehrlich */
+.zahl{font:900 clamp(64px,12vw,148px)/.9 Inter;letter-spacing:-.05em;margin:0 0 8px}
+.zahl small{font-size:.32em;letter-spacing:-.02em;color:var(--muted);font-weight:600}
+.zweispalt{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media (max-width:860px){.zweispalt{grid-template-columns:1fr;gap:24px}}
+.liste{margin:0;padding:0;list-style:none}
+.liste li{padding:14px 0;border-top:1px solid var(--line);color:var(--muted)}
+.liste li b{color:var(--text);font-weight:600}
+
+/* Schritte */
+.schritte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:s}
+@media (max-width:900px){.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.schritte{grid-template-columns:1fr}}
+.schritte li{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);counter-increment:s}
+.schritte li::before{content:counter(s,decimal-leading-zero);display:block;font:900 15px/1 Inter;color:var(--accent);margin-bottom:14px}
+.schritte b{display:block;font:900 19px/1.25 Inter;letter-spacing:-.01em;margin-bottom:6px}
+.schritte span{color:var(--muted);font-size:15px}
+
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;align-items:start}
+@media (max-width:760px){.galerie{grid-template-columns:1fr}}
+.galerie figure{margin:0}
+.galerie img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.galerie figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+
+/* FAQ */
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 19px/1.35 Inter;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-weight:900;font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin:12px 0 0;max-width:70ch}
+
+footer{margin-top:110px;padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;
+       display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{gap:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="marke" href="./"><img src="favicon.svg" alt="" width="34" height="34">HUMANIZER</a>
+  <nav>
+    <a class="neben" href="#funktionen">Funktionen</a>
+    <a class="neben" href="#datenschutz">Datenschutz</a>
+    <a class="neben" href="#loslegen">Loslegen</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="buehne">
+  <h1>Klingt nach dir. <em>Nicht nach KI.</em></h1>
+  <p class="unter">Der Humanizer schreibt deutsche Texte so um, dass sie nicht mehr nach ChatGPT klingen. Das Modell läuft auf deinem eigenen Rechner. Dein Text verlässt ihn nie.</p>
+  <div class="knoepfe">
+    <a class="knopf haupt" href="https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+      Für Windows laden
+    </a>
+    <a class="knopf" href="https://github.com/KimJongUnNK/EmilsHumanizer">Quellcode ansehen</a>
+  </div>
+  <p class="fakten">Windows 10 und 11 · eine Datei, ca. 11 MB · kostenlos und quelloffen (MIT) · braucht <a href="https://ollama.com/download">Ollama</a></p>
+
+  <figure class="bild">
+    <img src="bilder/hauptfenster.png" width="1200" height="760" alt="Das Hauptfenster: links der Ausgangstext mit rot markierten Stellen, rechts die umgeschriebene Fassung mit grün markierten Änderungen.">
+  </figure>
+  <p class="bildzeile">Echter Lauf mit gemma3:12b, ohne Grafikkarte: KI-Floskeln 12 → 0, Streuung der Satzlängen 0,29 → 0,58, Quellenangaben Zeichen für Zeichen gleich. Was die App danach noch für prüfenswert hält, steht rot darunter. Nichts davon ist geschönt.</p>
+</div>
+
+<section id="funktionen">
+  <p class="kicker">Funktionen</p>
+  <h2>Nicht nur Wörter tauschen.</h2>
+  <p class="lead">KI-Text erkennt man nicht an einzelnen Wörtern, sondern am Muster: gleich lange Sätze, Floskeln wie "spielt eine entscheidende Rolle", ein Fazit, das niemand bestellt hat. Genau da setzt der Humanizer an.</p>
+  <div class="raster">
+    <div class="zelle"><h3>Satzrhythmus wie ein Mensch</h3><p>Kurze Sätze, lange Sätze, mal ein Einschub. Die App plant die Satzlängen nach echten deutschen Texten und prüft danach, ob das Modell sich daran gehalten hat.</p></div>
+    <div class="zelle"><h3>Quellen bleiben, wie sie sind</h3><p>Zitate, Quellenangaben, Zahlen und Daten werden vor dem Umschreiben versiegelt und danach geprüft. Fehlt etwas oder hat sich etwas verändert, wird nachgebessert.</p></div>
+    <div class="zelle"><h3>Prüft sich selbst</h3><p>Floskeln, verdoppelte Sätze, erfundene Aussagen, verlorene Verneinungen: Die App erkennt typische Fehler von Sprachmodellen und lässt die betroffenen Absätze neu schreiben.</p></div>
+    <div class="zelle"><h3>Dein Stil als Vorlage</h3><p>Unter "Meine Texte" gibst du eigene Arbeiten als PDF, Word oder Text an. Die App sucht zu jedem Absatz passende Vorbilder aus deinen Texten, damit das Ergebnis nach dir klingt.</p></div>
+    <div class="zelle"><h3>Drei Stile</h3><p>Akademisch für Seminar- und Abschlussarbeiten, Natürlich für Berichte und Blogtexte, Locker für alles Persönliche.</p></div>
+    <div class="zelle"><h3>Word und PDF rein</h3><p>Texte direkt aus .docx, .pdf, .txt oder .md laden. Kopf- und Fußzeilen, Seitenzahlen und Silbentrennung räumt die App selbst weg.</p></div>
+  </div>
+</section>
+
+<section id="datenschutz">
+  <p class="kicker">Datenschutz</p>
+  <h2>Was die App ins Netz schickt.</h2>
+  <p class="lead">Genau drei Ziele, fest im Code verankert. Jede andere Adresse lehnt die App ab, bevor überhaupt eine Verbindung aufgeht. Was sie in einer Sitzung kontaktiert hat, siehst du jederzeit im Fenster "Verbindungen".</p>
+  <ol class="ziele">
+    <li><div><b>Ollama auf deinem Rechner (<code>127.0.0.1</code>)</b><span>Hierhin geht dein Text, und von hier kommt die neue Fassung. Zeigt die Einstellung auf einen anderen Rechner, verweigert die App den Dienst.</span></div></li>
+    <li><div><b>GitHub-Schnittstelle (<code>api.github.com</code>)</b><span>Nur wenn du auf "Update" klickst: Die App fragt, ob es eine neuere Version gibt. Sie schickt dabei keinen Text und keine Daten über dich.</span></div></li>
+    <li><div><b>GitHub-Download (<code>github.com</code> und GitHubs Download-Server)</b><span>Nur wenn du ein Update bestätigst. Die neue Datei wird erst eingespielt, wenn ihre Prüfsumme (SHA-256) stimmt.</span></div></li>
+  </ol>
+  <div class="nie"><p><b>Nie:</b> keine Telemetrie, kein Konto, keine Werbung, keine KI-Cloud. Modelle lädt Ollama selbst aus seiner offiziellen Bibliothek. Bei jedem Build läuft ein Nachweis mit, der jede Netzwerkverbindung der App mitschneidet und fehlschlägt, sobald eine davon nicht auf den eigenen Rechner geht.</p></div>
+</section>
+
+<section id="ehrlich">
+  <p class="kicker">Ehrlich gesagt</p>
+  <h2>Was es kann und was nicht.</h2>
+  <div class="zweispalt">
+    <div>
+      <p class="zahl" id="quote">2 <small>von 21</small></p>
+      <p class="lead" id="quote-text">So viele Läufe der Testreihe bestehen alle 28 Prüfungen: sieben Texte, je drei Läufe, gemma3:12b ohne Grafikkarte. Die alte Python-Version schafft unter denselben Bedingungen 3 von 21; beide stellen nachweislich dieselben Anfragen, der Rest ist Zufall beim Sampling. Zitate, Quellenangaben, Überschriften und Verzeichnisse blieben in allen 42 Läufen unverändert. Die Grenze ist das 12B-Modell.</p>
+    </div>
+    <ul class="liste">
+      <li><b>Kein Freifahrtschein.</b> Kein Programm kann garantieren, dass ein KI-Detektor nichts findet. Lies das Ergebnis immer gegen.</li>
+      <li><b>So gut wie das Modell.</b> gemma3:12b ist die Empfehlung. Kleinere Modelle sind schneller, schreiben aber schlechteres Deutsch.</li>
+      <li><b>Braucht einen ordentlichen Rechner.</b> Für gemma3:12b: 16 GB Arbeitsspeicher, besser eine Grafikkarte mit 10 GB. Ohne Grafikkarte dauert ein Absatz eher Minuten als Sekunden.</li>
+      <li><b>Nur Deutsch.</b> Regeln, Prüfungen und Vorbilder sind auf deutsche Texte ausgelegt.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="loslegen">
+  <p class="kicker">Loslegen</p>
+  <h2>In fünf Minuten startklar.</h2>
+  <ol class="schritte">
+    <li><b>Ollama installieren</b><span>Von <a href="https://ollama.com/download">ollama.com/download</a> laden und installieren. Es läuft danach im Hintergrund.</span></li>
+    <li><b>Humanizer starten</b><span><a href="https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe">Humanizer.exe</a> laden und doppelklicken. Keine Installation nötig.</span></li>
+    <li><b>Modell holen</b><span>"Modelle …" öffnen, bei gemma3:12b auf "Herunterladen" klicken (ca. 8 GB, einmalig). Die App zeigt, was dein Rechner schafft.</span></li>
+    <li><b>Umschreiben</b><span>Text einfügen oder laden, Stil wählen, "Umschreiben" klicken. Danach gegenlesen, fertig.</span></li>
+  </ol>
+  <div class="galerie">
+    <figure><img src="bilder/modelle.png" width="1000" height="520" alt="Fenster Modelle: Liste empfohlener Modelle mit Größe und Einschätzung, ob sie auf diesem Rechner laufen." loading="lazy"><figcaption>Modelle laden, löschen und sehen, was dein Rechner schafft.</figcaption></figure>
+    <figure><img src="bilder/verbindungen.png" width="660" height="440" alt="Fenster Verbindungen: jede Anfrage der Sitzung mit Ziel, Zweck und Zeitpunkt." loading="lazy"><figcaption>Jede Verbindung der Sitzung, mit Ziel und Zweck.</figcaption></figure>
+  </div>
+</section>
+
+<section id="fragen">
+  <p class="kicker">Fragen</p>
+  <h2>Häufige Fragen.</h2>
+  <details><summary>Windows warnt beim ersten Start. Ist das gefährlich?</summary><p>Die exe ist nicht kostenpflichtig signiert, deshalb zeigt Windows SmartScreen "Unbekannter Herausgeber". Über "Weitere Informationen" → "Trotzdem ausführen" startet sie. Wer sichergehen will, vergleicht die SHA-256-Prüfsumme auf der Release-Seite mit <code>(Get-FileHash Humanizer.exe).Hash</code> in PowerShell. Der ganze Quellcode liegt offen auf GitHub, und die exe wird dort automatisch gebaut.</p></details>
+  <details><summary>Werden meine Texte irgendwo gespeichert?</summary><p>Die App speichert deine umgeschriebenen Texte nicht. Sie merkt sich nur ihre Einstellungen und, unter "Meine Texte", die Vorlagen, die du selbst hinzufügst, samt einer bereinigten Kopie. Alles liegt im Ordner <code>%APPDATA%\EmilsHumanizer</code> auf deinem Rechner. "Cache leeren" wirft das Modell aus dem Arbeitsspeicher, damit der Rechner wieder Luft hat.</p></details>
+  <details><summary>Geht das ohne Grafikkarte?</summary><p>Ja, nur langsamer. Mit 16 GB Arbeitsspeicher läuft gemma3:12b auch auf dem Prozessor. Rechne dann mit einigen Minuten pro Absatz. Für schwächere Rechner gibt es gemma3:4b, das ist schneller, schreibt aber holprigeres Deutsch.</p></details>
+  <details><summary>Gibt es eine Version für Mac oder Linux?</summary><p>Fertig gebaut nur für Windows. Die App ist in Rust geschrieben und läuft auch auf macOS und Linux: Mit <code>cargo build --release</code> baust du sie selbst, die Anleitung steht im README.</p></details>
+  <details><summary>Kann ich ein eigenes Modell auf meinen Stil trainieren?</summary><p>Ja. Im Ordner <code>training/</code> liegt die ganze Kette: aus deinen Texten Trainingspaare bauen, gemma3 mit QLoRA nachtrainieren (eigene NVIDIA-Grafikkarte oder kostenlos auf Kaggle) und als <code>emils-stil</code> in Ollama einbinden. Deine Texte bleiben dabei bei dir.</p></details>
+  <details><summary>Warum nicht einfach ChatGPT oder ein Online-Humanizer?</summary><p>Weil dein Text dabei auf fremden Servern landet und du nicht weißt, was damit passiert. Bei unveröffentlichten Arbeiten ist das ein echtes Risiko. Der Humanizer funktioniert auch ganz ohne Internet.</p></details>
+</section>
+</main>
+
+<footer>
+  <span>Humanizer · MIT-Lizenz · Schrift: Inter (SIL OFL) · diese Seite lädt nichts von Dritten</span>
+  <nav>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">Quellcode</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest">Releases</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer/blob/main/SECURITY.md">Sicherheit</a>
+  </nav>
+</footer>
+
+</div>
+</body>
+</html>

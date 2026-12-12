@@ -1,0 +1,129 @@
+name: Testreihe (gemma3 12B)
+
+# Schreibt die 7 Testtexte je dreimal mit einem echten gemma3:12b um und prüft jede Ausgabe, einmal mit der
+# Rust-App und einmal mit der eingefrorenen Python-Referenz, unter genau denselben Bedingungen. So zeigt sich, ob der
+# Port etwas verschlechtert hat, unabhängig vom Zufall des Modells.
+# Läuft nur auf Knopfdruck oder per Push auf den Branch "testreihe". Dauer: ca. 3 h, alles parallel.
+# Das Modell läuft lokal im Runner (llama.cpp); nichts geht an eine KI-Cloud.
+on:
+  workflow_dispatch:
+  push:
+    branches: [testreihe]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # unsloth/gemma-3-12b-it-GGUF, Stand fest eingefroren, Datei per SHA256 geprüft.
+  MODELL_URL: https://huggingface.co/unsloth/gemma-3-12b-it-GGUF/resolve/d15e4c7dc21dc55d56bf8549db57a71ad8a2a35d/gemma-3-12b-it-Q4_K_M.gguf
+  MODELL_SHA256: 15b8fd9d8672cd4240c178c217ca781409291f34e353d2e913b29c7602ceb3ff
+
+jobs:
+  bauen:
+    name: Humanizer (Linux) bauen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo build --release -p humanizer-app --locked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: humanizer-linux
+          path: target/release/Humanizer
+
+  lauf:
+    name: ${{ matrix.variante }} ${{ matrix.text }}
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [rust, python]
+        text: [1_nachhaltigkeit, 2_technikgeschichte, 3_sponsoring, 4_zeitplanung, 5_kaffee, 6_versenkung_muster,
+               7_projektarbeit_muster]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: humanizer-linux
+          path: bin
+      - name: Modell laden und prüfen
+        run: |
+          curl -sSfL --retry 4 -o "$RUNNER_TEMP/modell.gguf" "$MODELL_URL"
+          echo "$MODELL_SHA256  $RUNNER_TEMP/modell.gguf" | sha256sum -c -
+      - name: llama.cpp für Python
+        run: |
+          sudo apt-get install -y -q python3-tk python3-pypdf
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q llama-cpp-python==0.3.37 \
+            --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Ollama-Ersatz starten
+        run: |
+          nohup "$RUNNER_TEMP/venv/bin/python" werkzeuge/ollama_shim.py "$RUNNER_TEMP/modell.gguf" 11500 shim.log \
+            > shim.out 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:11500/api/tags && exit 0; sleep 4; done
+          cat shim.out; exit 1
+      - name: Umschreiben und prüfen
+        run: |
+          chmod +x bin/Humanizer
+          exe=""; [ "${{ matrix.variante }}" = rust ] && exe="--exe bin/Humanizer"
+          python3 werkzeuge/testreihe.py $exe --url http://127.0.0.1:11500 --runs 3 \
+            --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json"
+          cat shim.log
+          # Gleiche Anfragen ergeben nur auf gleicher CPU gleiche Antworten (Gleitkomma-Rundung je Befehlssatz).
+          echo "CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ergebnis_${{ matrix.variante }}_${{ matrix.text }}
+          path: ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json
+
+  auswertung:
+    name: Quote
+    needs: lauf
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ergebnis_*
+          merge-multiple: true
+          path: ergebnisse
+      - name: Zusammenfassen
+        run: |
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          alle = {"rust": {}, "python": {}}
+          for p in sorted(glob.glob("ergebnisse/*.json")):
+              variante = os.path.basename(p).split("_")[1]
+              alle[variante].update(json.load(open(p, encoding="utf-8")))
+          json.dump(alle, open("testreihe.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          quote = {v: (sum(r["bestanden"] for r in d.values()), len(d)) for v, d in alle.items()}
+          for v, (ok, n) in quote.items():
+              print(f"## {v}: {ok} von {n} Läufen bestanden (gemma3:12b)\n")
+          print("| Lauf | Rust | Python |\n|---|---|---|")
+          zeigen = lambda r: "–" if r is None else ("bestanden" if r["bestanden"] else ", ".join(r["durchgefallen"]))
+          for k in sorted(set(alle["rust"]) | set(alle["python"])):
+              print(f"| {k} | {zeigen(alle['rust'].get(k))} | {zeigen(alle['python'].get(k))} |")
+          open("quote.txt", "w").write(f"{quote['rust'][0]} {quote['rust'][1]} {quote['python'][0]} {quote['python'][1]}\n")
+          EOF
+      # Ergebnis auf einen eigenen Branch legen, damit es ohne Actions-API lesbar ist.
+      - name: Ergebnis sichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan testreihe-ergebnis
+          git rm -rfq .
+          git add testreihe.json
+          git commit -qm "Testreihe ${GITHUB_SHA::7}"
+          git push -f origin testreihe-ergebnis
+      # Der Port darf nicht schlechter sein als das Original. Bei je 21 Läufen gelten 2 Läufe Unterschied als Zufall.
+      - name: Rust nicht schlechter als Python
+        run: |
+          read rok rn pok pn < quote.txt
+          echo "Rust $rok/$rn, Python $pok/$pn"
+          [ "$rn" -gt 0 ] && [ "$pn" -gt 0 ] && [ "$rok" -ge $((pok - 2)) ]

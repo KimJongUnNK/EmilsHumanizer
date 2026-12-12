@@ -366,7 +366,9 @@ def verdict(need_vram: float, need_ram: float, ram: float | None, vram: float | 
 
 def bundled_dir() -> str:
     """Die mitgelieferten Beispieltexte, im Quelltext neben dieser Datei, in der .exe im Entpack-Ordner."""
-    return os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "beispieltexte")
+    # Seit dem Umzug nach referenz/ liegen die Texte eine Ebene höher.
+    return os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "beispieltexte")
 
 
 def user_dir() -> str:

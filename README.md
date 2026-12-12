@@ -1,16 +1,39 @@
+<p align="center"><img src="assets/wortmarke-dunkel.png" alt="Humanizer" width="560"></p>
+
 # Emils Humanizer
 
 Desktop-App, die KI-Texte so umschreibt, dass sie klingen wie von einem Menschen geschrieben. Gebaut für deutsche Texte. Läuft komplett lokal über [Ollama](https://ollama.com): kein Konto, keine Kosten, die Texte verlassen den Rechner nicht.
 
+**Webseite:** https://kimjongunnk.github.io/EmilsHumanizer/
+
+![Hauptfenster nach einem echten Lauf mit gemma3:12b](site/bilder/hauptfenster.png)
+
 ## Download (Windows)
 
-**[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)**
+**[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)** (eine Datei, ca. 11 MB, keine Installation)
 
 1. [Ollama installieren](https://ollama.com/download) und einmal starten.
-2. `Humanizer.exe` herunterladen und per Doppelklick starten. Python ist nicht nötig.
+2. `Humanizer.exe` herunterladen und per Doppelklick starten.
 3. In der App auf **Modelle …** klicken und ein Modell herunterladen. Empfehlung: `gemma3:12b`.
 
-Windows zeigt beim ersten Start die Warnung "Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist. Auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken. Manche Virenscanner schlagen bei so gebauten Programmen fälschlich an. Wer der Datei nicht traut, startet die App direkt aus dem Quelltext (siehe unten).
+Windows zeigt beim ersten Start die Warnung "Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist. Auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken. Wer prüfen will, ob die Datei unverändert ist, vergleicht ihre Prüfsumme mit der auf der [Release-Seite](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest): in PowerShell `(Get-FileHash Humanizer.exe).Hash`. Die exe wird bei jedem Stand auf `main` von GitHub Actions aus genau diesem Quellcode gebaut.
+
+## Datenschutz: was die App ins Netz schickt
+
+Die App kennt genau drei Ziele. Sie stehen fest im Code (`core/src/net.rs`), jede andere Adresse wird abgelehnt, bevor eine Verbindung aufgeht, auch bei Weiterleitungen.
+
+| Ziel | Wann | Was |
+|---|---|---|
+| Ollama auf diesem Rechner (`127.0.0.1`, `localhost`, `::1`) | beim Umschreiben, Modelle verwalten | dein Text und die Anweisungen ans Modell |
+| `api.github.com` | nur auf Klick auf **Update** | Frage nach der neuesten Version, ohne Text und ohne Daten über dich |
+| `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | nur wenn du ein Update bestätigst | Download der neuen exe; eingespielt wird sie nur, wenn ihre SHA-256 zur veröffentlichten Prüfsumme passt |
+
+- Keine Telemetrie, kein Konto, keine KI-Cloud. Das Fenster **Verbindungen** listet jede Anfrage der laufenden Sitzung mit Ziel und Zweck; abgelehnte Versuche stehen rot darin.
+- `OLLAMA_URL` darf nur auf diesen Rechner zeigen. Ein Ollama auf einem fremden Rechner würde deinen Text dorthin schicken, deshalb lehnt die App das ab.
+- Steht bei dir `OLLAMA_HOST=0.0.0.0`, ist dein Ollama aus dem Netz erreichbar. Solche Server werden massenhaft gescannt. Die App warnt dann.
+- Modelle lädt Ollama selbst aus seiner Bibliothek. Modelle mit Namensraum (`nutzer/modell`) stammen nicht von Ollama; die App warnt vor dem Download.
+- **Beweis statt Versprechen:** Bei jedem Build läuft `werkzeuge/netzwerk_nachweis.py`. Es lässt die App unter `strace` einen kompletten Text umschreiben, schneidet jeden `connect`-Aufruf mit und schlägt fehl, sobald einer nicht auf den eigenen Rechner geht. Dazu prüft es, dass ein fremdes `OLLAMA_URL` abgelehnt wird, ohne dass überhaupt eine Verbindung entsteht.
+- **Lieferkette:** Alle Abhängigkeiten kommen von crates.io, mit festem `Cargo.lock`. `cargo-deny` prüft bei jedem Build Sicherheitsmeldungen (RustSec), Lizenzen und Herkunft. Die GitHub Actions sind auf Commit-Hashes festgenagelt.
 
 ## Was die App macht
 
@@ -40,7 +63,7 @@ Die Baupläne und Hörproben stammen aus Texten, die nachweislich Menschen gesch
 Oben in der App unter **Stilvorlage**:
 
 - **Mitgeliefert:** Texte, die mit der App kommen, passend zum Stil ausgewählt. "Akademisch" nimmt sachliche Texte (Technik, Physik, Architektur, Geschichte, Musik, Essays, Fachaufsätze), "Locker" nimmt Feuilletons und Glossen, "Natürlich" vor allem Reiseberichte und Reportagen.
-- **Meine Texte:** Eigene Texte. **Meine Texte …** öffnet den Ordner (`%APPDATA%\EmilsHumanizer\texte`), dort `.txt`-Dateien ablegen. Am besten wirken eigene frühere Arbeiten. Der Ordner liegt nur auf deinem Rechner und kommt nie ins Repo.
+- **Meine Texte:** Eigene Texte. **Meine Texte …** öffnet den Ordner (`%APPDATA%\EmilsHumanizer\texte`), dort `.txt`-, `.docx`- oder `.pdf`-Dateien ablegen. Am besten wirken eigene frühere Arbeiten oder Fachliteratur aus deinem Gebiet. Die App räumt die Dateien auf (Kopf- und Fußzeilen, Seitenzahlen, Silbentrennung, Fußnoten, Inhalts- und Literaturverzeichnisse fliegen raus) und sucht zu jedem Absatz die thematisch ähnlichsten Absätze als Vorbilder (BM25). Der Ordner liegt nur auf deinem Rechner und kommt nie ins Repo.
 - **Aus:** ohne Vorlage.
 
 ## Absatz für Absatz nach Bauplan
@@ -103,7 +126,7 @@ Die Quellen dienen nur zum Prüfen. Ihr Inhalt geht nicht ans Modell, und nichts
 
 ## Update
 
-Der Knopf **Update** oben rechts prüft, ob es eine neuere Version gibt. Wenn ja, lädt die App sie nach einer Rückfrage herunter, ersetzt sich selbst und startet neu. Die App prüft nur auf Klick, nie von allein. Wer aus dem Quelltext startet, lädt die neue Version selbst von dieser Seite.
+Der Knopf **Update** unten rechts prüft, ob es eine neuere Version gibt. Wenn ja, lädt die App sie nach einer Rückfrage herunter, vergleicht die SHA-256 mit der veröffentlichten Prüfsumme, ersetzt sich selbst und startet neu. Passt die Prüfsumme nicht, bleibt die alte Version. Die App prüft nur auf Klick, nie von allein. Wer selbst baut, holt sich neue Versionen per `git pull`.
 
 ## Modelle
 
@@ -122,15 +145,54 @@ Ein laufender Download lässt sich mit **Abbrechen** stoppen. Was schon geladen 
 
 Die Werte sind Richtwerte. Reicht der Grafikspeicher nicht, läuft ein Modell über den RAM, nur deutlich langsamer. Die App erkennt den Grafikspeicher nur bei NVIDIA-Karten.
 
-## Aus dem Quelltext starten (Windows, macOS, Linux)
+## Selbst bauen (Windows, macOS, Linux)
 
-Braucht Python 3.10 oder neuer. Für PDFs zusätzlich `pip install pypdf` (Word-Dateien gehen ohne). [ZIP herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/archive/refs/heads/main.zip), entpacken und im Ordner:
+Braucht ein aktuelles stabiles [Rust](https://rustup.rs) (`rustup update`). Im Ordner des Repos:
 
 ```
-python humanizer.py
+cargo build --release
 ```
 
-Läuft Ollama auf einem anderen Rechner oder Port, die Adresse über die Umgebungsvariable `OLLAMA_URL` setzen (Standard: `http://localhost:11434`).
+Die App liegt dann in `target/release/` (`Humanizer.exe` bzw. `Humanizer`). Unter Linux braucht die Oberfläche X11 oder XWayland. Läuft Ollama auf einem anderen Port, die Adresse über die Umgebungsvariable `OLLAMA_URL` setzen (Standard: `http://localhost:11434`, nur dieser Rechner).
+
+Ohne Oberfläche, etwa für Skripte:
+
+```
+Humanizer umschreiben text.txt --stil Akademisch [--modell gemma3:12b] [--vorlage Mitgeliefert|Meine Texte|Aus] [--seed 1]
+Humanizer korpus [--roh] ordner_oder_dateien …      # bereinigte Absätze als JSONL
+Humanizer --selftest ergebnis.json                  # prüft die fertige exe
+```
+
+## Aufbau
+
+Bis Version 1 war die App ein Python-Programm (Tkinter, PyInstaller, 20,5 MB). Seit Version 2 ist sie in Rust geschrieben: eine Datei, ca. 11 MB, startet sofort, und Virenscanner schlagen seltener fälschlich an.
+
+- `core/`: alles ohne Oberfläche. Text in Absätze zerlegen, Zitate und Quellen versiegeln, Baupläne, Prüfungen und Reparaturen, Word- und PDF-Leser, Ollama-Client, Netz-Allowlist, Update mit Prüfsumme, Bereinigung eigener Texte, BM25-Suche, Trainingspaare.
+- `app/`: die Oberfläche (egui) und die Befehle ohne Oberfläche. Die mitgelieferten Beispieltexte stecken komprimiert (Brotli) in der exe.
+- `referenz/`: die letzte Python-Version, eingefroren. Sie ist der Maßstab für die Rust-Fassung.
+- `training/`: eigenes Stilmodell trainieren (siehe unten).
+- `werkzeuge/`: Testreihe, Netzwerk-Nachweis, Ollama-Attrappen, Erzeugung der Beispieltexte.
+
+**Gleich wie das Original, nachgewiesen:** `werkzeuge/orakel.py` ruft jede Funktion der Python-Referenz mit 22.899 Eingaben auf; die Rust-Fassung muss jede Ausgabe Byte für Byte treffen (`core/tests/orakel.rs`). Dazu spielt `core/tests/wiedergabe.rs` 48 komplette Umschreib-Läufe ab: Die Rust-App muss dieselben Anfragen in derselben Reihenfolge an das Modell schicken und dasselbe Ergebnis liefern. Damit das bis auf die letzte Stelle klappt, sind Pythons `difflib.SequenceMatcher` und sein Zufallsgenerator (Mersenne Twister) exakt nachgebaut.
+
+**Abhängigkeiten,** bewusst wenige:
+
+| Paket | wofür |
+|---|---|
+| `eframe`/`egui` | Oberfläche, ohne Webbrowser-Unterbau |
+| `rfd` | Dateiauswahl-Dialog des Systems |
+| `ureq` | HTTP; unter Windows mit der eingebauten Windows-Verschlüsselung (SChannel), sonst `rustls` |
+| `url` | Adressen sauber zerlegen, für die Allowlist |
+| `regex`, `fancy-regex` | Textregeln; `fancy-regex` für Rückblicke und Rückverweise, die das Python-Original nutzt |
+| `serde`, `serde_json` | Einstellungen und Ollama-Schnittstelle |
+| `zip`, `quick-xml` | Word-Dateien lesen |
+| `pdf-extract` | PDFs lesen |
+| `sha2` | Prüfsumme der Updates |
+| `miniz_oxide`, `brotli-decompressor` | Beispieltexte entpacken |
+
+## Eigenes Stilmodell trainieren
+
+Stilvorlagen wirken mit jedem Modell sofort. Wer weiter gehen will, trainiert gemma3 auf echte Fachtexte nach: Der Ordner `training/` baut aus PDFs und Word-Dateien Trainingspaare "KI-Fassung → Original" im exakt gleichen Format, in dem die App das Modell anspricht, trainiert mit QLoRA und bindet das Ergebnis als `emils-stil` in Ollama ein. Für gemma3:12b braucht das eine NVIDIA-Grafikkarte mit mindestens 12 GB oder eine kostenlose GPU auf Kaggle. Anleitung: [`training/LIESMICH.md`](training/LIESMICH.md). Trainingsdaten und Modell bleiben bei dir und gehören nicht ins Repo (`training/privat/` ist ausgeschlossen).
 
 ## Testreihe: so gut ist der Stand gemessen
 
@@ -165,39 +227,52 @@ In `werkzeuge/testtexte/` liegen sieben Texte zu Event-Engineering-Themen (Nachh
 
 Die Prüfungen auf Füllsätze, Echos, Kommasätze und doppelte Satzhälften sind an rund 5.500 echten Menschentexten aus `beispieltexte/` geeicht: Dort schlagen sie in höchstens 1 bis 2 % der Texte an.
 
-**Gemessen mit `gemma3:12b`: 5 von 14 Läufen bestanden** (sieben Texte, je zwei Läufe). Das Ziel von 8 von 10 ist damit klar verfehlt.
+**Aktuelle Messung (Version 2.0, Dezember 2026): Rust-App 2 von 21, Python-Referenz 3 von 21.** `gemma3:12b` (Q4_K_M, llama.cpp ohne Grafikkarte, temperature 1.0 wie bei Ollama), sieben Texte, je drei Läufe, beide Fassungen unter denselben Bedingungen auf GitHub Actions ([`testreihe.yml`](.github/workflows/testreihe.yml), Ergebnis im Branch `testreihe-ergebnis`). Das Ziel von 8 von 10 ist klar verfehlt. Das liegt am 12B-Modell, nicht an der App.
 
-| Text | bestanden | woran es scheiterte |
+| Text | Rust | Python |
 |---|---|---|
-| Nachhaltigkeit | 1 von 2 | eine Aussage fehlt, 3 Floskeln, 6 Sätze kaum verändert |
-| Technikgeschichte | 1 von 2 | Streuung 0,36 |
-| Sponsoring | 2 von 2 | – |
-| Zeitplanung | 1 von 2 | zwei Einschränkungen fehlen, 4 Sätze kaum verändert |
-| Kaffeekultur | 0 von 2 | hinzugedichtete Halbsätze, Floskeln, Streuung 0,3, kaum veränderte Sätze |
-| Bühnenversenkung | 0 von 2 | 4 Sätze kaum verändert; eine Wiederholung |
-| Projektarbeit mit Verzeichnissen | 0 von 2 | hinzugedichtete Halbsätze, Wiederholung, fehlende Zuschreibung, erfundene Verneinung |
+| Nachhaltigkeit | 0 von 3 | 0 von 3 |
+| Technikgeschichte | 0 von 3 | 0 von 3 |
+| Sponsoring | 1 von 3 | 2 von 3 |
+| Zeitplanung | 0 von 3 | 1 von 3 |
+| Kaffeekultur | 0 von 3 | 0 von 3 |
+| Bühnenversenkung | 1 von 3 | 0 von 3 |
+| Projektarbeit mit Verzeichnissen | 0 von 3 | 0 von 3 |
 
-Was in allen 14 Läufen hält: Deckblatt, Verzeichnisse und Platzhalter bleiben wortgleich, keine verschachtelte Quellenklammer, kein getrenntes Autorenpaar, kein direktes Zitat und keine Quellenangabe verändert, keine Überschrift verändert. Die Fehlschläge sind Qualitätsfehler des 12B-Modells: hinzugedichtete Halbsätze, Wiederholungen, Floskeln und Sätze, die kaum umformuliert wurden.
+Häufigste Gründe, in beiden Fassungen gleich verteilt: Sätze kaum verändert (je 9 Läufe), Wiederholungen, fehlende Aussagen, hinzugedichtete Teilsätze, Floskeln.
 
-Achtung beim Vergleich mit früheren Zahlen: Streuung, Fragmente, Wiederholungen, Füllsätze, Floskeln und "kaum verändert" werden jetzt nur am umgeschriebenen Text gemessen, nicht mehr an Überschriften und Verzeichnissen. Die Quote ist mit der alten (5 von 12) nur grob vergleichbar. Bei zwei Läufen pro Text schwankt sie stark.
+Warum Rust und Python nicht wortgleich abschneiden, obwohl die Rust-App nachweislich dieselben Anfragen stellt (über alle sieben Texte 362 von 362 Anfragen identisch, siehe `werkzeuge/fehlermodell.py`): Die Jobs laufen auf verschiedenen GitHub-Rechnern. Auf einer anderen CPU rundet llama.cpp anders, und bei temperature 1.0 zieht das Modell dann andere Wörter. Beim Kaffeetext bekommen beide Fassungen schon in Anfrage 1 denselben Prompt (1408 Tokens) und erhalten verschieden lange Antworten. Wo beide Jobs auf gleich schnellen Rechnern liefen (Technikgeschichte), sind alle 126 Anfragen und Antworten identisch. Der Unterschied von einem Lauf ist also Zufall, kein Fehler im Port.
+
+Was in allen 42 Läufen hält: Deckblatt, Verzeichnisse und Platzhalter bleiben wortgleich. Es gibt keine verschachtelte Quellenklammer und kein getrenntes Autorenpaar. Kein direktes Zitat und keine Quellenangabe wird verändert oder erfunden, keine Überschrift verändert.
+
+Frühere Messung (ältere Python-Version vom 20.11.2026, je zwei Läufe): 5 von 14. Sie lief in einer anderen Umgebung mit anderer llama.cpp-Version und ist deshalb nur grob vergleichbar. Bei wenigen Läufen pro Text schwankt die Quote stark.
+
+Der Hebel für bessere Zahlen ist das eigene Stilmodell (siehe "Eigenes Stilmodell trainieren"), nicht weitere Regeln.
 
 Ein echter Lauf eines Nutzers liegt als fester Prüffall in `werkzeuge/pruefaelle/`.
 
 Selbst laufen lassen, zum Beispiel mit dem 24b-Modell (dauert je nach Rechner eine bis mehrere Stunden):
 
 ```
-python werkzeuge/testreihe.py --model mistral-small3.2:24b
+python werkzeuge/testreihe.py --exe target/release/Humanizer --model mistral-small3.2:24b
 ```
+
+Ohne `--exe` läuft die eingefrorene Python-Referenz. Auf GitHub startet der Workflow **Testreihe** dieselbe Prüfung mit gemma3:12b auf GitHubs Rechnern, alle sieben Texte parallel.
 
 Was die Testreihe nicht sieht: inhaltlich verdrehte Aussagen ohne Signalwort (aus "1888 folgte das Burgtheater" wird "1888 entstand das Burgtheater", aus "die meisten Opernhäuser hatten mindestens zwei Versenkungen" wird "mindestens zwei Opernhäuser hatten Versenkungen") und Umschreibungen, die mit anderen Wörtern etwas dazudichten. Je dichter ein Absatz mit Quellen und Jahreszahlen ist, etwa in einer Quellenkritik, desto häufiger passiert das. Bei Uni-Texten die Ausgabe immer gegen das Original lesen.
 
 ## Tests
 
 ```
-pip install pytest
-pytest test_humanizer.py
+cargo test --release
 ```
 
-Die Tests laufen gegen einen nachgebauten Ollama-Server und brauchen kein installiertes Modell. Die Fenster-Tests brauchen einen Bildschirm, unter Linux ohne Bildschirm: `xvfb-run -a pytest test_humanizer.py`.
+Die Tests brauchen kein installiertes Modell: Unit-Tests, Orakel (22.899 Vergleiche mit der Python-Referenz) und Wiedergabe (48 komplette Läufe gegen aufgezeichnete Modellantworten). Die Python-Referenz hat ihre eigenen Tests: `pytest -k "not app_" referenz/test_humanizer.py`.
 
-Bei jedem Stand auf `main` testet GitHub die App unter Windows und baut daraus die `Humanizer.exe` zum Download.
+Bei jedem Pull Request und jedem Stand auf `main` prüft GitHub:
+- Formatierung, Clippy, alle Tests,
+- `cargo-deny`,
+- den Netzwerk-Nachweis,
+- unter Windows den Build mit Selbsttest der exe (Version, PDF- und Word-Leser, eingebettete Beispieltexte, Größe).
+
+Auf `main` wird daraus die `Humanizer.exe` samt `Humanizer.exe.sha256` zum Download und die Webseite aus `site/`.

@@ -227,25 +227,29 @@ In `werkzeuge/testtexte/` liegen sieben Texte zu Event-Engineering-Themen (Nachh
 
 Die Prüfungen auf Füllsätze, Echos, Kommasätze und doppelte Satzhälften sind an rund 5.500 echten Menschentexten aus `beispieltexte/` geeicht: Dort schlagen sie in höchstens 1 bis 2 % der Texte an.
 
-**Gemessen mit `gemma3:12b`: 5 von 14 Läufen bestanden** (sieben Texte, je zwei Läufe). Das Ziel von 8 von 10 ist damit klar verfehlt.
+**Aktuelle Messung (Version 2.0, Dezember 2026): Rust-App 2 von 21, Python-Referenz 3 von 21.** `gemma3:12b` (Q4_K_M, llama.cpp ohne Grafikkarte, temperature 1.0 wie bei Ollama), sieben Texte, je drei Läufe, beide Fassungen unter denselben Bedingungen auf GitHub Actions ([`testreihe.yml`](.github/workflows/testreihe.yml), Ergebnis im Branch `testreihe-ergebnis`). Das Ziel von 8 von 10 ist klar verfehlt. Das liegt am 12B-Modell, nicht an der App.
 
-| Text | bestanden | woran es scheiterte |
+| Text | Rust | Python |
 |---|---|---|
-| Nachhaltigkeit | 1 von 2 | eine Aussage fehlt, 3 Floskeln, 6 Sätze kaum verändert |
-| Technikgeschichte | 1 von 2 | Streuung 0,36 |
-| Sponsoring | 2 von 2 | – |
-| Zeitplanung | 1 von 2 | zwei Einschränkungen fehlen, 4 Sätze kaum verändert |
-| Kaffeekultur | 0 von 2 | hinzugedichtete Halbsätze, Floskeln, Streuung 0,3, kaum veränderte Sätze |
-| Bühnenversenkung | 0 von 2 | 4 Sätze kaum verändert; eine Wiederholung |
-| Projektarbeit mit Verzeichnissen | 0 von 2 | hinzugedichtete Halbsätze, Wiederholung, fehlende Zuschreibung, erfundene Verneinung |
+| Nachhaltigkeit | 0 von 3 | 0 von 3 |
+| Technikgeschichte | 0 von 3 | 0 von 3 |
+| Sponsoring | 1 von 3 | 2 von 3 |
+| Zeitplanung | 0 von 3 | 1 von 3 |
+| Kaffeekultur | 0 von 3 | 0 von 3 |
+| Bühnenversenkung | 1 von 3 | 0 von 3 |
+| Projektarbeit mit Verzeichnissen | 0 von 3 | 0 von 3 |
 
-Was in allen 14 Läufen hält: Deckblatt, Verzeichnisse und Platzhalter bleiben wortgleich, keine verschachtelte Quellenklammer, kein getrenntes Autorenpaar, kein direktes Zitat und keine Quellenangabe verändert, keine Überschrift verändert. Die Fehlschläge sind Qualitätsfehler des 12B-Modells: hinzugedichtete Halbsätze, Wiederholungen, Floskeln und Sätze, die kaum umformuliert wurden.
+Häufigste Gründe, in beiden Fassungen gleich verteilt: Sätze kaum verändert (je 9 Läufe), Wiederholungen, fehlende Aussagen, hinzugedichtete Teilsätze, Floskeln.
 
-Achtung beim Vergleich mit früheren Zahlen: Streuung, Fragmente, Wiederholungen, Füllsätze, Floskeln und "kaum verändert" werden jetzt nur am umgeschriebenen Text gemessen, nicht mehr an Überschriften und Verzeichnissen. Die Quote ist mit der alten (5 von 12) nur grob vergleichbar. Bei zwei Läufen pro Text schwankt sie stark.
+Warum Rust und Python nicht wortgleich abschneiden, obwohl die Rust-App nachweislich dieselben Anfragen stellt (über alle sieben Texte 362 von 362 Anfragen identisch, siehe `werkzeuge/fehlermodell.py`): Die Jobs laufen auf verschiedenen GitHub-Rechnern. Auf einer anderen CPU rundet llama.cpp anders, und bei temperature 1.0 zieht das Modell dann andere Wörter. Beim Kaffeetext bekommen beide Fassungen schon in Anfrage 1 denselben Prompt (1408 Tokens) und erhalten verschieden lange Antworten. Wo beide Jobs auf gleich schnellen Rechnern liefen (Technikgeschichte), sind alle 126 Anfragen und Antworten identisch. Der Unterschied von einem Lauf ist also Zufall, kein Fehler im Port.
+
+Was in allen 42 Läufen hält: Deckblatt, Verzeichnisse und Platzhalter bleiben wortgleich. Es gibt keine verschachtelte Quellenklammer und kein getrenntes Autorenpaar. Kein direktes Zitat und keine Quellenangabe wird verändert oder erfunden, keine Überschrift verändert.
+
+Frühere Messung (ältere Python-Version vom 20.11.2026, je zwei Läufe): 5 von 14. Sie lief in einer anderen Umgebung mit anderer llama.cpp-Version und ist deshalb nur grob vergleichbar. Bei wenigen Läufen pro Text schwankt die Quote stark.
+
+Der Hebel für bessere Zahlen ist das eigene Stilmodell (siehe "Eigenes Stilmodell trainieren"), nicht weitere Regeln.
 
 Ein echter Lauf eines Nutzers liegt als fester Prüffall in `werkzeuge/pruefaelle/`.
-
-<!--RUST_QUOTE-->
 
 Selbst laufen lassen, zum Beispiel mit dem 24b-Modell (dauert je nach Rechner eine bis mehrere Stunden):
 

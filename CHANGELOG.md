@@ -25,7 +25,7 @@ Komplett neu in Rust. Bedienung, Einstellungen und Ordner bleiben gleich, das Up
 - Word: Textfelder, weiche Umbrüche und Tabs werden wie in Word gelesen; jeder Absatz bleibt eine eigene Zeile.
 - PDF: Eine kaputte Seite bricht nicht mehr das ganze Dokument ab.
 
-**Gleich geblieben, nachgewiesen:** 22.899 Funktionsaufrufe und 48 komplette Läufe liefern Byte für Byte dasselbe wie die letzte Python-Version (liegt eingefroren unter `referenz/`).
+**Gleich geblieben, nachgewiesen:** 22.899 Funktionsaufrufe und 48 komplette Läufe liefern Byte für Byte dasselbe wie die letzte Python-Version (liegt eingefroren unter `referenz/`). Testreihe mit gemma3:12b unter gleichen Bedingungen: Rust 2 von 21, Python 3 von 21; beide stellen dieselben Anfragen, der Unterschied ist Sampling auf verschiedenen CPUs.
 
 ## 1.x
 

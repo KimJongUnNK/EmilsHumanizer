@@ -79,7 +79,8 @@ def paragraph_answer(paragraph: str, plan_count: int, key: int) -> str:
 def answer(messages: list[dict]) -> str:
     """Antwort auf eine /api/chat-Anfrage der App."""
     user = messages[-1]["content"]
-    key = _h(repr(messages))
+    # Feste Feldreihenfolge: Rust (serde) schickt "content" vor "role", Python umgekehrt. Der Hash darf davon nicht abhängen.
+    key = _h(repr([{"role": m["role"], "content": m["content"]} for m in messages]))
     if user.startswith("Formuliere diesen Satz neu."):
         sentence = user.rsplit("\n\nSatz: ", 1)[-1]
         kind = key % 6

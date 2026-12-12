@@ -3,6 +3,8 @@
 Aufruf: python ollama_shim.py MODELL.gguf PORT LOGDATEI
 Spricht /api/tags, /api/ps, /api/generate und /api/chat (ohne Streaming). Sampling wie die Ollama-Voreinstellung für
 Gemma 3: temperature 1.0, top_k 64, top_p 0.95.
+Mit SHIM_PROTOKOLL=datei.jsonl schreibt der Shim jede Chat-Anfrage samt Antwort als JSON-Zeile mit (zum Vergleich
+zweier Läufe Anfrage für Anfrage).
 """
 import json
 import os
@@ -13,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from llama_cpp import Llama
 
 path, port, log = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+protokoll = os.environ.get("SHIM_PROTOKOLL")
 llm = Llama(model_path=path, n_ctx=6144, n_threads=os.cpu_count() or 4, n_batch=512, verbose=False)
 
 
@@ -39,7 +42,11 @@ class Handler(BaseHTTPRequestHandler):
         usage = out["usage"]
         with open(log, "a") as f:
             f.write(f"{time.time() - start:.0f}s prompt={usage['prompt_tokens']} out={usage['completion_tokens']}\n")
-        self._send({"message": {"role": "assistant", "content": out["choices"][0]["message"]["content"]}, "done": True})
+        antwort = out["choices"][0]["message"]["content"]
+        if protokoll:
+            with open(protokoll, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"anfrage": body, "antwort": antwort}, ensure_ascii=False) + "\n")
+        self._send({"message": {"role": "assistant", "content": antwort}, "done": True})
 
     def log_message(self, *args) -> None:
         pass

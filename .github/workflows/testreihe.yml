@@ -71,6 +71,8 @@ jobs:
           python3 werkzeuge/testreihe.py $exe --url http://127.0.0.1:11500 --runs 3 \
             --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json"
           cat shim.log
+          # Gleiche Anfragen ergeben nur auf gleicher CPU gleiche Antworten (Gleitkomma-Rundung je Befehlssatz).
+          echo "CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

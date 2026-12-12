@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.1.0
+
+**Neu**
+- Word rein, Word raus: Nach dem Umschreiben einer geladenen .docx speichert **Als Word speichern …** eine Kopie mit dem neuen Text. Nur umgeschriebene Absätze werden ersetzt, Formatvorlagen, Überschriften, Verzeichnisse, Tabellen, Bilder, Kopf- und Fußzeilen und Fußnoten bleiben. Auch ohne Oberfläche: `umschreiben arbeit.docx --docx ziel.docx`.
+- Training: `paare_bauen.py --hf MODELL` erzeugt die KI-Fassungen direkt auf der Grafikkarte (Kaggle, Colab) statt über Ollama.
+
 ## 2.0.0
 
 Komplett neu in Rust. Bedienung, Einstellungen und Ordner bleiben gleich, das Update aus Version 1 holt die neue Fassung automatisch.

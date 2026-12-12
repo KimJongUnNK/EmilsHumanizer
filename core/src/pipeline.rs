@@ -514,6 +514,8 @@ pub struct Humanized {
     pub text: String,
     pub passes: usize,
     pub qualifiers: Vec<String>,
+    /// Jeder Textblock als (Original, Ergebnis), in Textreihenfolge. Damit schreibt die App eine Word-Datei zurück.
+    pub blocks: Vec<(String, String)>,
 }
 
 pub fn humanize_checked(
@@ -557,5 +559,6 @@ pub fn humanize_checked(
         text: py::strip(&joined).to_string(),
         passes: 1 + extra,
         qualifiers,
+        blocks: paras.into_iter().zip(out).collect(),
     })
 }

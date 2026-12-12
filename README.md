@@ -42,6 +42,7 @@ Die App kennt genau drei Ziele. Sie stehen fest im Code (`core/src/net.rs`), jed
 - Zeigt nach dem Umschreiben, was sich geändert hat: links rot = gestrichen, rechts grün = neu formuliert.
 - Zeigt Kennzahlen: Anteil neu formulierter Wörter, Streuung der Satzlängen, Anzahl KI-Floskeln vorher und nachher.
 - Lädt Modelle direkt in der App herunter und zeigt, was jedes braucht.
+- **Word rein, Word raus:** Eine geladene .docx lässt sich nach dem Umschreiben mit **Als Word speichern …** als Kopie sichern. Nur die umgeschriebenen Absätze werden ersetzt; Formatvorlagen, Überschriften, Deckblatt, Verzeichnisse, Tabellen, Bilder, Kopf- und Fußzeilen und Fußnoten bleiben, wie sie sind.
 
 Die App garantiert nicht, dass ein Text an KI-Detektoren vorbeikommt. Lokale Modelle können außerdem Inhalte leicht verändern oder kürzen, also die Ausgabe gegenlesen.
 
@@ -118,6 +119,14 @@ Die Statuszeile nennt, wie viele Absätze unverändert blieben. Die Verzeichnis-
 
 **Text laden …** holt den Text direkt aus einer Word-Datei (.docx), PDF oder .txt.
 
+**Als Word speichern …** erscheint, wenn eine .docx geladen ist. Nach dem Umschreiben schreibt die App eine Kopie der Original-Datei (Vorschlag: "Name (umgeschrieben).docx"), in der jeder umgeschriebene Absatz ersetzt ist. Was dabei bleibt und was nicht:
+
+- Bleibt: Formatvorlagen, Überschriften, Absatzformat (Einzug, Blocksatz, Abstände), Deckblatt, Verzeichnisse, Tabellen, Bilder, Kopf- und Fußzeilen, Fußnoten samt Fußnotenzeichen, Seitenumbrüche.
+- In einem umgeschriebenen Absatz bekommt der neue Text die Schrift, die in diesem Absatz überwiegt. Einzelne fett oder kursiv gesetzte Wörter gehen dort verloren, weil die Sätze neu gebaut sind. Fußnotenzeichen und Bilder rücken an das Ende bzw. den Anfang des Absatzes, Zitierfelder (Zotero, Citavi) werden zu festem Text.
+- Absätze, die du vor dem Umschreiben im Eingabefeld von Hand geändert hast, findet die App in der Word-Datei nicht wieder. Sie bleiben dort unverändert, und die Statuszeile sagt, wie viele es sind.
+
+Ohne Oberfläche: `Humanizer umschreiben arbeit.docx --docx "arbeit (umgeschrieben).docx"`.
+
 **Quellen …** lädt dein Literaturverzeichnis und/oder die Quellen selbst (.docx, .pdf, .txt). Nach dem Umschreiben prüft die App:
 - ob jedes direkte Zitat in den Quellen vorkommt (Groß/Klein, Zeilenumbrüche, Silbentrennung und Anführungszeichen egal),
 - ob Autor und Jahr jeder Quellenangabe in den Quellen vorkommen.
@@ -185,7 +194,7 @@ Bis Version 1 war die App ein Python-Programm (Tkinter, PyInstaller, 20,5 MB). S
 | `url` | Adressen sauber zerlegen, für die Allowlist |
 | `regex`, `fancy-regex` | Textregeln; `fancy-regex` für Rückblicke und Rückverweise, die das Python-Original nutzt |
 | `serde`, `serde_json` | Einstellungen und Ollama-Schnittstelle |
-| `zip`, `quick-xml` | Word-Dateien lesen |
+| `zip`, `quick-xml` | Word-Dateien lesen und schreiben |
 | `pdf-extract` | PDFs lesen |
 | `sha2` | Prüfsumme der Updates |
 | `miniz_oxide`, `brotli-decompressor` | Beispieltexte entpacken |

@@ -74,10 +74,30 @@ jobs:
             Humanizer.exe
             Humanizer.exe.sha256
 
+  # Linux-Programm für das Kaggle-Notebook (Trainingsbeispiele im App-Format). Ubuntu 22.04, damit es auch auf
+  # älteren Systemen wie dem Kaggle-Image läuft (glibc 2.35).
+  linux:
+    name: Humanizer (Linux, für das Training)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo build --release -p humanizer-app --locked
+      - run: |
+          cp target/release/Humanizer Humanizer-linux
+          ./Humanizer-linux trainingspaare /dev/null
+          sha256sum Humanizer-linux > Humanizer-linux.sha256
+          cat Humanizer-linux.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Humanizer-linux
+          path: |
+            Humanizer-linux
+            Humanizer-linux.sha256
+
   release:
     name: Release "latest"
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, windows]
+    needs: [test, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -85,19 +105,24 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Humanizer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Humanizer-linux
       # Jeder Stand auf main ersetzt die Download-Version. Die App vergleicht die Prüfsumme vor jedem Update.
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(cut -d' ' -f1 Humanizer.exe.sha256)
           gh release delete latest --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create latest Humanizer.exe Humanizer.exe.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create latest Humanizer.exe Humanizer.exe.sha256 Humanizer-linux Humanizer-linux.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Humanizer" \
             --notes "Aktuelle Version. Humanizer.exe herunterladen und starten. Voraussetzung: Ollama (https://ollama.com/download).
 
           SHA256: \`$sha\`
 
-          Prüfen in PowerShell: \`(Get-FileHash Humanizer.exe).Hash\`"
+          Prüfen in PowerShell: \`(Get-FileHash Humanizer.exe).Hash\`
+
+          Humanizer-linux brauchst du nicht. Das ist nur für das Trainings-Notebook auf Kaggle."
 
   pages:
     name: Webseite

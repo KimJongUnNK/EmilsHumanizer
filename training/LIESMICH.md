@@ -51,10 +51,20 @@ pip install unsloth
 python training\trainieren.py --suche
 ```
 
-**Ohne passende Grafikkarte: Kaggle (kostenlos, 30 GPU-Stunden pro Woche):**
-`training/trainieren.ipynb` auf kaggle.com importieren, `train.jsonl` und `pruef.jsonl` als privaten Datensatz
-hochladen, GPU T4 ×2 oder P100 einschalten, alle Zellen ausführen. Am Ende `emils-stil-f16.gguf` und `Modelfile`
-herunterladen.
+**Ohne passende Grafikkarte: Kaggle (kostenlos, 30 GPU-Stunden pro Woche).** Das Notebook erledigt Schritt 2 bis 4
+selbst, ganz ohne Ollama und ohne eigene Grafikkarte:
+
+1. Auf kaggle.com *Create → New Notebook → File → Import Notebook* und `training/trainieren.ipynb` wählen.
+2. *Add Input → Upload*: `korpus_train.jsonl` und `korpus_pruef.jsonl` aus Schritt 1 als **privaten** Datensatz
+   `humanizer-korpus` anlegen.
+3. *Session options*: GPU T4 ×2 (oder P100), Internet an.
+4. *Save Version → Save & Run All*. Das Notebook baut die KI-Fassungen mit gemma-3-4b auf der Grafikkarte, macht
+   daraus mit dem Linux-Programm aus dem Release die Trainingsbeispiele und trainiert. Dauer grob 3–6 Stunden.
+5. Unter *Output* die `.gguf`-Datei (schon auf q4_K_M verkleinert, etwa 7 GB) und `Modelfile` herunterladen.
+   Dann `ollama create emils-stil -f Modelfile`, ohne `-q`.
+
+Hast du `train.jsonl` und `pruef.jsonl` schon selbst gebaut, lade die hoch und setz im Notebook
+`FERTIGE_BEISPIELE = True`.
 
 ### 5. In Ollama einbinden und prüfen
 

@@ -17,6 +17,7 @@
 
 mod gui;
 mod instance;
+mod wach;
 
 use std::sync::{Arc, OnceLock};
 
@@ -102,6 +103,7 @@ fn attach_console() {
 
 fn rewrite_cli(args: &[String]) -> Result<(), String> {
     use humanizer_core::{ollama, pipeline, store, text};
+    let _wach = wach::Wach::halten();
     let mut path = None;
     let mut docx_out: Option<String> = None;
     let mut seed: Option<u64> = None;

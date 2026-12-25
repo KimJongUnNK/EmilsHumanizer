@@ -243,6 +243,7 @@ impl App {
     fn spawn(&self, work: impl FnOnce(&Sender<Ev>) + Send + 'static) {
         let (tx, ctx) = (self.tx.clone(), self.ctx.clone());
         std::thread::spawn(move || {
+            let _wach = crate::wach::Wach::halten();
             // Stürzt eine Aufgabe ab, muss die Oberfläche es erfahren, sonst wartet sie ewig.
             let lauf = std::panic::AssertUnwindSafe(|| work(&tx));
             if std::panic::catch_unwind(lauf).is_err() {
@@ -1593,6 +1594,9 @@ pub fn run() -> eframe::Result {
     eframe::run_native(
         "Humanizer",
         options,
-        Box::new(|cc| Ok(Box::new(App::new(cc)))),
+        Box::new(|cc| {
+            crate::wach::frisch_halten(&cc.egui_ctx);
+            Ok(Box::new(App::new(cc)))
+        }),
     )
 }

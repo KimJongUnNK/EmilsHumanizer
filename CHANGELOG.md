@@ -19,6 +19,7 @@
 - Webseite: neue Anleitung für ein eigenes Modell, mit fertigem Prompt für Claude.
 
 **Behoben**
+- Nach dem Zuklappen des Laptops blieb das Fenster manchmal schwarz oder weiß. Es zeichnet sich jetzt von selbst neu. Beim Umschreiben und Laden hält die App den Rechner außerdem wach.
 - Stand ein Zitat im Entwurf doppelt, blieb manchmal eine Lücke ("in dieumbenannt wurde").
 - Nach "J." oder "Mehmed II." mitten im Satz sah die App ein Satzende und warf den Satzanfang weg.
 - Stand ein Zitat in einer Quellenklammer ("(Koch, "Titel", 1993)"), blieb davon nur ein Platzhalter übrig.

@@ -893,6 +893,16 @@ crate::re!(
     r#"\b(?:zunächst|anfangs|anfänglich\w*|erst|erste[nrs]?|erstmal|zuerst|zuvor|vorerst|früher|ursprünglich\w*|(?:am|zum|zu)\s+(?:Anfang|Beginn)|einst|damals)\b"#,
     i
 );
+// Bei diesen Verben sieht "sie wurden betrieben" ohne "wurden" aus wie "sie betrieben (etwas)".
+crate::re!(
+    WIE_VERGANGENHEIT,
+    r#"\b(?:(?:be|ver|um|unter|zu)?(?:trieben|schrieben)|(?:unter|ent)?schieden|vermieden|verliehen|(?:ver|miss)?standen|verstanden|(?:ver)?boten|verloren|(?:be|ver|er|ent|über|voll)(?:zogen|trogen|hoben|schoben|wogen|schlossen|gossen|schossen|wiesen|griffen|glichen|stritten|litten|schritten|schnitten|rissen|bogen|logen|warben))\b"#
+);
+crate::re!(
+    HILFSVERB,
+    r#"\b(?:wird|wurden?|werden|worden|wäre[n]?|waren?|sind|ist|sei(?:en)?|ha(?:t|ben|tten?)|hätten?|geworden|blieb(?:en)?|bleib(?:t|en)|galt(?:en)?|gelten|gilt)\b"#
+);
+crate::re!(MIT_TAETER, r#"\b(?:von|vom|durch|seitens)\b"#, i);
 // "Seine Hauptfunktion" zeigt auf ein Wort im Satz davor. "Ihre Hauptfunktion" zeigt auf ein anderes.
 crate::re!(SEIN_VORN, r#"^Seine?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
 crate::re!(IHR_VORN, r#"^Ihre?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
@@ -1644,6 +1654,32 @@ fn sinn_verschoben(alt: &str, neu: &str) -> Vec<String> {
         out.push(
             "Schreib kein \"so\" vor das Eigenschaftswort, das klingt nach \"so sehr\".".into(),
         );
+    }
+    // "1850 wurden 48 Mühlen betrieben" → "1850 betrieben 48 Mühlen": Jetzt fehlt, wer da etwas betreibt.
+    let teile = |t: &str| -> Vec<String> { t.split([',', ';', ':']).map(str::to_string).collect() };
+    for teil in teile(neu) {
+        let Some(verb) = WIE_VERGANGENHEIT
+            .search(&teil)
+            .map(|m| m.as_str().to_string())
+        else {
+            continue;
+        };
+        // Am Ende des Teilsatzes gehört es zu einem Hilfsverb davor: "nicht als Krise gesehen, sondern als Hilfe verstanden".
+        if !teil.trim_end_matches(['.', '!', '?', ' ']).ends_with(&verb)
+            && !HILFSVERB.is_match(&teil)
+            && !teil.contains(" zu ")
+            && teile(alt).iter().any(|a| {
+                PASSIV_WIRD.is_match(a)
+                    && !MIT_TAETER.is_match(a)
+                    && WIE_VERGANGENHEIT
+                        .search(a)
+                        .is_some_and(|m| m.as_str() == verb)
+            })
+        {
+            out.push(format!(
+                "Vor \"{verb}\" fehlt \"wurden\", sonst weiß man nicht, wer das tut."
+            ));
+        }
     }
     let sein = (SEIN_IRGENDWO.is_match(alt), SEIN_IRGENDWO.is_match(neu));
     let ihr = (IHR_IRGENDWO.is_match(alt), IHR_IRGENDWO.is_match(neu));
@@ -3816,6 +3852,8 @@ mod tests {
         let auch = "Auch der Antrieb hat sich im Laufe der Zeit verändert.";
         let seine =
             "Seine Hauptaufgabe besteht darin, das Korn zu mahlen und den Hof zu versorgen.";
+        let betrieb = "Im Jahr 1850 wurden in der Region noch 48 Mühlen betrieben.";
+        let bauern = "In der Region wurden 48 Mühlen von Bauern betrieben.";
         let ihre = "Ihre Ursprünge liegen in der Antike.";
         let weit = "Ein weit verbreitetes Mahlwerk für Getreide ist der sogenannte Kollergang.";
         let mehrzahl =
@@ -3854,6 +3892,9 @@ mod tests {
             (hand, "Während die Mühlen anfangs mit Wind liefen, kam später Strom zum Einsatz.", true),
             (seine, "Ihre Hauptaufgabe ist es, das Korn zu mahlen und den Hof zu versorgen.", false),
             (seine, "Seine Hauptaufgabe ist es, das Korn zu mahlen und den Hof zu versorgen.", true),
+            (betrieb, "Im Jahr 1850 betrieben noch 48 Mühlen in der Region.", false),
+            (betrieb, "In der Region wurden 1850 noch 48 Mühlen betrieben.", true),
+            (bauern, "Bauern betrieben in der Region 48 Mühlen.", true),
             (ihre, "Seine Ursprünge finden sich in der Antike.", false),
             (ihre, "Ihre Ursprünge finden sich in der Antike.", true),
             (auch, "Der Antrieb veränderte sich im Laufe der Zeit.", false),

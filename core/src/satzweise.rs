@@ -893,6 +893,11 @@ crate::re!(
     r#"\b(?:zunächst|anfangs|anfänglich\w*|erst|erste[nrs]?|erstmal|zuerst|zuvor|vorerst|früher|ursprünglich\w*|(?:am|zum|zu)\s+(?:Anfang|Beginn)|einst|damals)\b"#,
     i
 );
+// "Seine Hauptfunktion" zeigt auf ein Wort im Satz davor. "Ihre Hauptfunktion" zeigt auf ein anderes.
+crate::re!(SEIN_VORN, r#"^Seine?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
+crate::re!(IHR_VORN, r#"^Ihre?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
+crate::re!(SEIN_IRGENDWO, r#"\b[Ss]eine[nmrs]?\b|\bSein\b"#);
+crate::re!(IHR_IRGENDWO, r#"\b[Ii]hre?[nmrs]?\b"#);
 crate::re!(AUCH_VORN, r#"^Auch\s(?!wenn\b|ohne\b)"#);
 crate::re!(
     AUCH_ERSATZ,
@@ -1638,6 +1643,16 @@ fn sinn_verschoben(alt: &str, neu: &str) -> Vec<String> {
     if SO_LANGE.is_match(neu) && !SO_LANGE.is_match(alt) {
         out.push(
             "Schreib kein \"so\" vor das Eigenschaftswort, das klingt nach \"so sehr\".".into(),
+        );
+    }
+    let sein = (SEIN_IRGENDWO.is_match(alt), SEIN_IRGENDWO.is_match(neu));
+    let ihr = (IHR_IRGENDWO.is_match(alt), IHR_IRGENDWO.is_match(neu));
+    if (SEIN_VORN.is_match(alt) && ihr == (false, true) && !sein.1)
+        || (IHR_VORN.is_match(alt) && sein == (false, true) && !ihr.1)
+    {
+        out.push(
+            "\"Seine\" und \"ihre\" darfst du nicht tauschen, sie zeigen auf den Satz davor."
+                .into(),
         );
     }
     if let (Some(a), Some(n)) = (WERDEN_KOENNEN.search(alt), WERDEN_KANN.search(neu)) {
@@ -3799,6 +3814,9 @@ mod tests {
         let wege = "Durch die Mühle am Ort können lange Wege vermieden werden.";
         let hand = "Während die Mühlen zunächst mit Wind liefen, kam später Strom zum Einsatz.";
         let auch = "Auch der Antrieb hat sich im Laufe der Zeit verändert.";
+        let seine =
+            "Seine Hauptaufgabe besteht darin, das Korn zu mahlen und den Hof zu versorgen.";
+        let ihre = "Ihre Ursprünge liegen in der Antike.";
         let weit = "Ein weit verbreitetes Mahlwerk für Getreide ist der sogenannte Kollergang.";
         let mehrzahl =
             "Es muss sichergestellt werden, dass Korn, Mehl und Kleie getrennt gelagert werden können.";
@@ -3834,6 +3852,10 @@ mod tests {
             ),
             (hand, "Während die Mühlen mit Wind liefen, kam später Strom zum Einsatz.", false),
             (hand, "Während die Mühlen anfangs mit Wind liefen, kam später Strom zum Einsatz.", true),
+            (seine, "Ihre Hauptaufgabe ist es, das Korn zu mahlen und den Hof zu versorgen.", false),
+            (seine, "Seine Hauptaufgabe ist es, das Korn zu mahlen und den Hof zu versorgen.", true),
+            (ihre, "Seine Ursprünge finden sich in der Antike.", false),
+            (ihre, "Ihre Ursprünge finden sich in der Antike.", true),
             (auch, "Der Antrieb veränderte sich im Laufe der Zeit.", false),
             (auch, "Im Laufe der Zeit veränderte sich auch der Antrieb.", true),
             (weit, "Ein verbreitetes Mahlwerk für Getreide ist der Kollergang.", false),

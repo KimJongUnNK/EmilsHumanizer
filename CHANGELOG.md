@@ -13,7 +13,7 @@
 - Fällt dem gewählten Modell zu einem Satz nichts Brauchbares ein, schlägt das Prüfmodell vier Fassungen vor. Dadurch bleiben weniger Sätze stehen.
 - Typische KI-Sätze bleiben seltener stehen: Aus "Die Wartung der Maschinen erfolgt" darf "Die Maschinen werden gewartet" werden, aus "erfordert" ein "müssen". Bei solchen Sätzen fragt die App auch öfter nach.
 - Vertauschte Rollen fallen auf: "Der Erfolg hängt vom Wetter ab" darf nicht "Das Wetter hängt vom Erfolg ab" werden.
-- Kleine Wörter gehen nicht mehr verloren: "zunächst", "Auch" am Satzanfang und "weit verbreitet" müssen erhalten bleiben. Nach mehreren Dingen steht "können" statt "kann".
+- Kleine Wörter gehen nicht mehr verloren: "zunächst", "Auch" am Satzanfang und "weit verbreitet" müssen erhalten bleiben. Nach mehreren Dingen steht "können" statt "kann". "Seine" am Satzanfang wird nicht mehr zu "Ihre".
 - Mehr Fehler fallen auf: falscher Artikel, falscher Fall nach einem Doppelpunkt, Einzahl statt Mehrzahl, abgebrochene Sätze, verlorenes "außerdem", erfundenes "dort", "zu … gehören" ohne Einschränkung.
 - Zahlen werden einzeln verglichen, auch "230V", "-20 °C", "fünf" und Quellen wie "[3]". Bisher fielen manche davon durchs Raster.
 - Die neuen Sätze klingen lebendiger: weniger Passiv, keine typischen KI-Wendungen, und bloß umgestellte Sätze versucht die App noch einmal mit anderen Wörtern.

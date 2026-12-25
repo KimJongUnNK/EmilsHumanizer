@@ -903,6 +903,17 @@ crate::re!(
     r#"\b(?:wird|wurden?|werden|worden|wäre[n]?|waren?|sind|ist|sei(?:en)?|ha(?:t|ben|tten?)|hätten?|geworden|blieb(?:en)?|bleib(?:t|en)|galt(?:en)?|gelten|gilt)\b"#
 );
 crate::re!(MIT_TAETER, r#"\b(?:von|vom|durch|seitens)\b"#, i);
+// "wird untersucht, wie sich der Antrieb verändert hat" ist eine Frage der Arbeit, keine Tatsache.
+crate::re!(
+    FRAGT_WIE,
+    r#"\b(?:untersuch|analysier|erforsch|überprüf|geprüft|gefragt|geklärt|erläuter|erörter|ermittel)\w*,\s+(?:wie|ob|warum|wieso|weshalb|was|welche[nmrs]?|inwie\w+|wo\w*)\b"#,
+    i
+);
+crate::re!(
+    FRAGE_BLEIBT,
+    r#"untersuch|analys|forsch|prüf|frag|klär|erläuter|erörter|ermittel|betracht|beleucht|befass|beschäftig|behandel|widme|nachgeh|nachgegangen|herausgearbeitet|\bgeht\b|\bging\b|zeig|darstell|dargestellt|beschreib|beschrieb|blick|mittelpunkt|fokus|thema|\b(?:wie|ob|warum|wieso|weshalb|inwie\w+)\b"#,
+    i
+);
 // "Seine Hauptfunktion" zeigt auf ein Wort im Satz davor. "Ihre Hauptfunktion" zeigt auf ein anderes.
 crate::re!(SEIN_VORN, r#"^Seine?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
 crate::re!(IHR_VORN, r#"^Ihre?[nmrs]?\s+[a-zäöüßA-ZÄÖÜ]"#);
@@ -1680,6 +1691,9 @@ fn sinn_verschoben(alt: &str, neu: &str) -> Vec<String> {
                 "Vor \"{verb}\" fehlt \"wurden\", sonst weiß man nicht, wer das tut."
             ));
         }
+    }
+    if FRAGT_WIE.is_match(alt) && !FRAGE_BLEIBT.is_match(neu) {
+        out.push("Es muss dabei bleiben, dass das untersucht wird. Es ist keine Tatsache.".into());
     }
     let sein = (SEIN_IRGENDWO.is_match(alt), SEIN_IRGENDWO.is_match(neu));
     let ihr = (IHR_IRGENDWO.is_match(alt), IHR_IRGENDWO.is_match(neu));
@@ -3854,6 +3868,7 @@ mod tests {
             "Seine Hauptaufgabe besteht darin, das Korn zu mahlen und den Hof zu versorgen.";
         let betrieb = "Im Jahr 1850 wurden in der Region noch 48 Mühlen betrieben.";
         let bauern = "In der Region wurden 48 Mühlen von Bauern betrieben.";
+        let frage = "Dabei wird insbesondere untersucht, wie sich das Mahlwerk im Laufe der Zeit verändert hat.";
         let ihre = "Ihre Ursprünge liegen in der Antike.";
         let weit = "Ein weit verbreitetes Mahlwerk für Getreide ist der sogenannte Kollergang.";
         let mehrzahl =
@@ -3895,6 +3910,8 @@ mod tests {
             (betrieb, "Im Jahr 1850 betrieben noch 48 Mühlen in der Region.", false),
             (betrieb, "In der Region wurden 1850 noch 48 Mühlen betrieben.", true),
             (bauern, "Bauern betrieben in der Region 48 Mühlen.", true),
+            (frage, "Im Laufe der Zeit hat sich insbesondere das Mahlwerk verändert.", false),
+            (frage, "Vor allem geht es darum, wie sich das Mahlwerk im Laufe der Zeit verändert hat.", true),
             (ihre, "Seine Ursprünge finden sich in der Antike.", false),
             (ihre, "Ihre Ursprünge finden sich in der Antike.", true),
             (auch, "Der Antrieb veränderte sich im Laufe der Zeit.", false),

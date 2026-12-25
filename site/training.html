@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenes Modell trainieren – Humanizer</title>
+<meta name="description" content="Schritt für Schritt zum eigenen Stilmodell für den Humanizer, mit einem fertigen Prompt für Claude. Kostenlos auf Kaggle, ohne Vorwissen.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/Inter-Regular.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/Inter-SemiBold.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:900;font-display:swap;src:url(fonts/Inter-Black.woff2) format("woff2")}
+
+:root{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f1ea; --panel:#ffffff; --line:#e2ddd2; --text:#141414; --muted:#55524c; --dim:#8a867d;
+    --accent:#e03131; --accent-ink:#ffffff; --ok:#18794e; --code:#ece7dc;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --panel:#151515; --line:#262626; --text:#f2f2f2; --muted:#a3a3a3; --dim:#6b6b6b;
+  --accent:#ff4b4b; --accent-ink:#0b0b0b; --ok:#3ecf8e; --code:#1c1c1c;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Inter,system-ui,sans-serif;
+     -webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* Kopf */
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.marke{display:flex;align-items:center;gap:12px;text-decoration:none;font:900 22px/1 Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.marke img{width:34px;height:34px}
+nav{display:flex;gap:22px;font-weight:600;font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--text)}
+@media (max-width:720px){nav .neben{display:none}}
+
+
+
+main{padding:56px 0 0}
+h1{font:900 clamp(40px,7vw,80px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:0 0 24px;max-width:14ch}
+h2{font:900 clamp(28px,4vw,44px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 16px}
+section{padding:72px 0 0}
+.unter{font-size:clamp(18px,2.2vw,21px);color:var(--muted);max-width:56ch;margin:0}
+.lead{color:var(--muted);max-width:64ch;margin:0 0 28px}
+.schritte{list-style:none;margin:0;padding:0;counter-reset:s;max-width:820px}
+.schritte>li{position:relative;padding:0 0 36px 68px;counter-increment:s}
+.schritte>li::before{content:counter(s);position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:900 19px/1 Inter,system-ui,sans-serif}
+.schritte>li:not(:last-child)::after{content:"";position:absolute;left:21px;top:52px;bottom:8px;width:2px;background:var(--line)}
+.schritte h3{font:900 22px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px;padding-top:8px}
+.schritte p,.schritte ul,.schritte ol{margin:0 0 10px;color:var(--muted)}
+.schritte ul,.schritte ol.klein{padding-left:20px}
+b{color:var(--text);font-weight:600}
+code{font:600 .9em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+.prompt{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;max-width:820px}
+.prompt div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 12px 12px 20px;border-bottom:1px solid var(--line)}
+.prompt pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:460px;overflow:auto}
+button{font:600 15px/1 Inter,system-ui,sans-serif;padding:13px 18px;border-radius:9px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.karten{grid-template-columns:1fr}}
+.karten div{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.karten p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.nie{margin:0;padding:20px 24px;border-left:4px solid var(--accent);background:var(--panel);border-radius:0 12px 12px 0;max-width:820px}
+details{border-top:1px solid var(--line);padding:18px 0;max-width:820px}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 19px/1.35 Inter,system-ui,sans-serif}
+details p{color:var(--muted);margin:12px 0 0}
+footer{margin-top:110px;padding:32px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;
+       display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{gap:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="marke" href="./"><img src="favicon.svg" alt="" width="34" height="34">HUMANIZER</a>
+  <nav>
+    <a class="neben" href="#prompt">Prompt</a>
+    <a class="neben" href="#schritte">Schritte</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<h1>Trainier dein eigenes Modell.</h1>
+<p class="unter">Der Humanizer funktioniert auch ohne. Mit einem eigenen Modell lernt er aber den Ton der Texte, die du ihm gibst. Du brauchst kein Vorwissen, und das Training kostet nichts.</p>
+
+<section>
+  <h2>Was dabei passiert</h2>
+  <div class="karten">
+    <div><b>1. Echte Texte</b><p>Du gibst Texte, die Menschen geschrieben haben.</p></div>
+    <div><b>2. Künstlich steif</b><p>Eine KI schreibt sie absichtlich hölzern um. So entstehen Paare: steif und echt.</p></div>
+    <div><b>3. Zurück lernen</b><p>Das Modell übt den Weg von steif zu echt, viele tausend Mal.</p></div>
+  </div>
+</section>
+
+<section id="prompt">
+  <h2>Der einfache Weg: Claude macht es mit dir</h2>
+  <p class="lead">Installier die <a href="https://claude.com/download">Claude-App</a>, öffne darin den Bereich „Code“ und wähl einen leeren Ordner. Dann kopier diesen Text hinein und schick ihn ab. Claude Code braucht ein bezahltes Claude-Abo.</p>
+  <div class="prompt">
+    <div><b>Prompt für Claude</b><button type="button" id="kopieren">Kopieren</button></div>
+    <pre id="text" tabindex="0">Hilf mir, mein eigenes Stilmodell für den Humanizer zu trainieren. Ich habe das noch nie gemacht. Führ mich Schritt für Schritt, erklär alles in einfachen Worten und mach so viel wie möglich selbst.
+
+Das Projekt: https://github.com/KimJongUnNK/EmilsHumanizer
+Die Anleitung: training/LIESMICH.md in diesem Projekt. Lies sie zuerst ganz und halte dich an die Befehle, die dort stehen. Erfinde keine eigenen.
+
+So gehst du vor:
+1. Frag mich, wo meine Texte liegen (Word, PDF oder Text). Es sollen Texte sein, die Menschen geschrieben haben, am besten vor November 2022, und die ich benutzen darf.
+2. Lade das Projekt herunter und prüfe, was auf meinem PC fehlt. Frag mich, bevor du etwas installierst.
+3. Mach aus meinen Texten saubere Beispiele. Leg alles in den Ordner training/privat. Zeig mir danach zehn Beispiele und sag ehrlich, ob Menge und Qualität reichen.
+4. Trainiert wird kostenlos auf Kaggle. Öffne kaggle.com im Browser. Ich melde mich selbst an. Du bekommst mein Passwort nicht.
+5. Sag mir genau, welche Dateien du hochladen willst, und warte auf mein Ja. Der Datensatz und das Notebook müssen PRIVAT sein. Prüf das nach dem Hochladen.
+6. Stell im Notebook die Grafikkarte T4 x2 und das Internet an und starte es mit "Save Version" und "Save &amp; Run All". Dann rechnet Kaggle weiter, auch wenn mein PC aus ist.
+7. Schau nach ein paar Minuten ins Protokoll, ob es wirklich läuft. Bei einem Fehler lies die Meldung, behebe die Ursache und starte neu.
+8. Wenn es fertig ist, hol die .gguf-Datei und die Datei Modelfile und richte daraus das Modell "emils-stil" in Ollama ein. Gibt es den Namen schon, nimm "emils-stil-2" und lass das alte Modell stehen.
+9. Vergleich das neue Modell mit gemma3:12b an denselben Texten, die im Training nicht vorkamen. Zeig mir Beispiele nebeneinander. Ist es nicht besser, sag das klar.
+
+Regeln:
+- Meine Texte dürfen nirgends öffentlich landen, auch nicht auf GitHub.
+- Lösch nichts, ohne mich zu fragen.
+- Nenn eine Dauer erst, wenn du das Tempo gemessen hast.
+- Wenn du etwas nicht weißt, sag es.</pre>
+  </div>
+</section>
+
+<section id="schritte">
+  <h2>Schritt für Schritt</h2>
+  <p class="lead">Das passiert der Reihe nach, egal ob mit Claude oder von Hand. Die genauen Befehle stehen in der <a href="https://github.com/KimJongUnNK/EmilsHumanizer/blob/main/training/LIESMICH.md">Trainings-Anleitung</a>.</p>
+  <ol class="schritte">
+    <li><h3>Texte sammeln</h3>
+      <p>Leg Word-, PDF- oder Textdateien in einen Ordner. Gut sind eigene Arbeiten und Fachtexte aus deinem Gebiet.</p>
+      <ul><li><b>Nur von Menschen geschrieben.</b> Am sichersten sind Texte von vor November 2022, also vor ChatGPT.</li>
+      <li><b>Nur, was du benutzen darfst:</b> eigene Texte oder Texte mit offener Lizenz.</li>
+      <li><b>Viel hilft viel.</b> Eine einzelne Arbeit reicht nicht. Ziel sind mindestens 3.000 Beispiele.</li></ul></li>
+    <li><h3>Kaggle-Konto anlegen</h3>
+      <p>Auf <a href="https://www.kaggle.com">kaggle.com</a> bekommst du jede Woche kostenlos Rechenzeit auf starken Grafikkarten. Bestätige im Konto deine Telefonnummer, sonst bleibt das Internet im Notebook gesperrt.</p></li>
+    <li><h3>Texte säubern</h3>
+      <p>Das Werkzeug aus dem Projekt wirft Seitenzahlen, Verzeichnisse und Fußnoten weg. Übrig bleiben zwei Dateien mit sauberem Text: eine zum Lernen, eine zum Prüfen. Dafür muss einmal Rust installiert sein, die Befehle stehen in der <a href="https://github.com/KimJongUnNK/EmilsHumanizer/blob/main/training/LIESMICH.md">Trainings-Anleitung</a>. Führt dich Claude, übernimmt es das.</p></li>
+    <li><h3>Privat hochladen</h3>
+      <p>Leg auf Kaggle mit den beiden Dateien einen neuen Datensatz an. Schau, dass bei „Visibility“ <b>Private</b> steht.</p></li>
+    <li><h3>Notebook starten</h3>
+      <ol class="klein"><li>„Create“, „New Notebook“, dann „File“ und „Import Notebook“. Wähl <code>trainieren.ipynb</code> aus dem Ordner <code>training</code>.</li>
+      <li>Rechts mit „Add Input“ deinen Datensatz anhängen.</li>
+      <li>Unter „Settings“ als Accelerator <b>GPU T4 x2</b> wählen und das Internet anschalten.</li>
+      <li>„Save Version“, dann „Save &amp; Run All“ und „Save“.</li></ol>
+      <p>Ab jetzt rechnet Kaggle allein. Du kannst den PC ausmachen.</p></li>
+    <li><h3>Warten und nachsehen</h3>
+      <p>Schau nach ein paar Minuten unter „Logs“, ob es läuft. Danach dauert es mehrere Stunden, am besten über Nacht.</p></li>
+    <li><h3>Modell einrichten</h3>
+      <p>Lad unter „Output“ die <code>.gguf</code>-Datei (etwa 7 GB) und <code>Modelfile</code> in denselben Ordner. Öffne dort ein Terminal und gib ein:</p>
+      <p><code>ollama create emils-stil -f Modelfile</code></p></li>
+    <li><h3>Testen</h3>
+      <p>Starte den Humanizer und wähl oben <b>emils-stil</b>. Lass denselben Text auch mit <code>gemma3:12b</code> umschreiben und vergleich. Gefällt dir das neue nicht besser, bleib beim alten.</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Gut zu wissen</h2>
+  <p class="nie"><b>Deine Texte verlassen beim Training deinen PC.</b> Sie liegen auf den Servern von Kaggle, lösch den Datensatz und das Notebook also danach. Hilft dir Claude, liest es Teile davon mit, und die gehen an Anthropic. Nimm keine Texte mit vertraulichen Inhalten. Wer das nicht will, trainiert auf einer eigenen NVIDIA-Grafikkarte mit mindestens 12 GB Speicher.</p>
+</section>
+
+<section>
+  <h2>Wenn etwas hakt</h2>
+  <details><summary>Bei Kaggle steht lange „Queued“.</summary><p>Dann sind gerade alle Grafikkarten belegt. Einfach warten, der Lauf startet von selbst.</p></details>
+  <details><summary>„CUDA out of memory“</summary><p>Der Speicher der Grafikkarte war zu klein. Prüf, ob wirklich GPU T4 x2 eingestellt ist. Hilft das nicht, gib Claude die Meldung.</p></details>
+  <details><summary>Das neue Modell ist nicht besser.</summary><p>Das kommt vor. Meist sind es zu wenige oder unsaubere Texte. Nimm mehr Text aus deinem Gebiet und trainier neu.</p></details>
+</section>
+</main>
+
+<footer>
+  <span>Humanizer · MIT-Lizenz · Schrift: Inter (SIL OFL) · diese Seite lädt nichts von Dritten</span>
+  <nav>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer">Quellcode</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest">Releases</a>
+    <a href="https://github.com/KimJongUnNK/EmilsHumanizer/blob/main/SECURITY.md">Sicherheit</a>
+    <a href="impressum.html">Impressum und Datenschutz</a>
+  </nav>
+</footer>
+
+</div>
+<script>
+const knopf=document.getElementById('kopieren'),text=document.getElementById('text');
+knopf.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(text.textContent);knopf.textContent='Kopiert'}
+  catch{getSelection().selectAllChildren(text);knopf.textContent='Markiert: Strg+C drücken'}
+  setTimeout(()=>knopf.textContent='Kopieren',2500);
+});
+</script>
+</body>
+</html>

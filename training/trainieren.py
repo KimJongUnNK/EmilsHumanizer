@@ -24,7 +24,9 @@ import random
 import shutil
 import subprocess
 import sys
+import time
 
+START = time.time()
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 BASIS_GPU = "unsloth/gemma-3-12b-it-unsloth-bnb-4bit"
@@ -63,10 +65,12 @@ def modelfile(ziel: str, gguf: str, gemma: bool) -> str:
 # --- Weg 1: Unsloth auf der Grafikkarte -----------------------------------------------------------------------------
 
 def unsloth_lauf(args, train: list[dict], pruef: list[dict], lr: float, epochen: float, nur_pruefen: bool):
-    from datasets import Dataset
-    from trl import SFTConfig, SFTTrainer
+    # Unsloth zuerst: Es passt trl und transformers beim Laden an.
     from unsloth import FastModel
     from unsloth.chat_templates import get_chat_template, train_on_responses_only
+    from datasets import Dataset
+    from transformers import TrainerCallback
+    from trl import SFTConfig, SFTTrainer
 
     model, tokenizer = FastModel.from_pretrained(model_name=args.basis, max_seq_length=args.laenge,
                                                  load_in_4bit=True, full_finetuning=False)
@@ -80,19 +84,53 @@ def unsloth_lauf(args, train: list[dict], pruef: list[dict], lr: float, epochen:
         return {"text": [tokenizer.apply_chat_template(m, tokenize=False).removeprefix("<bos>")
                          for m in beispiele["messages"]]}
 
-    ds = Dataset.from_list(train).map(text, batched=True)
-    ev = Dataset.from_list(pruef).map(text, batched=True)
-    trainer = SFTTrainer(model=model, tokenizer=tokenizer, train_dataset=ds, eval_dataset=ev, args=SFTConfig(
-        dataset_text_field="text", per_device_train_batch_size=2, gradient_accumulation_steps=4, warmup_ratio=0.05,
-        num_train_epochs=epochen, learning_rate=lr, logging_steps=10, optim="adamw_8bit", weight_decay=0.01,
-        lr_scheduler_type="cosine", seed=3407, eval_strategy="epoch", per_device_eval_batch_size=2,
-        report_to="none", output_dir=os.path.join(args.ziel, "lauf"), max_seq_length=args.laenge))
+    zaehler = getattr(tokenizer, "tokenizer", tokenizer)
+
+    def passt(beispiel) -> bool:
+        """Zu lange Beispiele ganz weglassen: Abgeschnitten fehlt genau die Antwort, die gelernt werden soll."""
+        return len(zaehler(beispiel["text"], add_special_tokens=False)["input_ids"]) < args.laenge
+
+    ds = Dataset.from_list(train).map(text, batched=True).filter(passt)
+    ev = Dataset.from_list(pruef).map(text, batched=True).filter(passt)
+    print(f"Zu lang und weggelassen: {len(train) - len(ds)} im Training, {len(pruef) - len(ev)} im Prüfteil")
+    # Mit `torchrun --nproc_per_node 2` hat jede Grafikkarte ihre eigene Kopie des Modells und beide rechnen gleichzeitig.
+    # Ein Schritt umfasst immer 8 Beispiele, egal auf wie vielen Karten.
+    karten = int(os.environ.get("WORLD_SIZE", "1"))
+    stapel = args.stapel or (2 if karten == 1 else 1)
+    schritte = math.ceil(len(ds) * epochen / 8)
+
+    class Zeitbremse(TrainerCallback):
+        """Hört nach --max-stunden auf, damit für Prüfung und Export genug Zeit bleibt."""
+
+        def on_step_end(self, _args, state, control, **_kwargs):
+            import torch
+            um = torch.tensor([float(bool(args.max_stunden) and time.time() - START > args.max_stunden * 3600)]).cuda()
+            if karten > 1:
+                torch.distributed.all_reduce(um, op=torch.distributed.ReduceOp.MAX)  # alle Karten hören gemeinsam auf
+            if um.item():
+                print(f"Zeitgrenze erreicht, Training endet nach Schritt {state.global_step} von {state.max_steps}.")
+                control.should_training_stop = True
+            return control
+
+    # Die Länge heißt je nach trl-Version anders. Ohne die Angabe schneidet trl nach 1024 Token ab.
+    laenge = "max_length" if "max_length" in getattr(SFTConfig, "__dataclass_fields__", {}) else "max_seq_length"
+    trainer = SFTTrainer(model=model, processing_class=tokenizer, train_dataset=ds, eval_dataset=ev, args=SFTConfig(
+        dataset_text_field="text", per_device_train_batch_size=stapel,
+        gradient_accumulation_steps=max(1, 8 // (stapel * karten)),
+        warmup_steps=math.ceil(schritte * 0.05),
+        num_train_epochs=epochen, learning_rate=lr, logging_steps=5, optim="adamw_8bit", weight_decay=0.01,
+        lr_scheduler_type="cosine", seed=3407, eval_strategy="no", per_device_eval_batch_size=1,
+        report_to="none", output_dir=os.path.join(args.ablage or args.ziel, "lauf"), save_strategy="no",
+        ddp_find_unused_parameters=False if karten > 1 else None,
+        **{laenge: args.laenge}), callbacks=[Zeitbremse()])
     trainer = train_on_responses_only(trainer, instruction_part="<start_of_turn>user\n",
                                       response_part="<start_of_turn>model\n")
+    laengen = sorted(len(z["input_ids"]) for z in trainer.train_dataset)
+    print(f"Token je Beispiel: Mitte {laengen[len(laengen) // 2]}, höchstens {laengen[-1]}, {len(laengen)} Beispiele")
     trainer.train()
     verlust = trainer.evaluate()["eval_loss"]
-    if nur_pruefen:
-        return verlust, None
+    if nur_pruefen or os.environ.get("RANK", "0") != "0":
+        return verlust, None  # Verpacken macht nur die erste Karte.
     # Erst zusammengeführt in 16 Bit speichern, dann GGUF. Bei f16 quantisiert Ollama beim Anlegen auf q4_K_M;
     # mit --quant q4_k_m passiert das schon hier (Kaggle: 7 statt 24 GB zum Herunterladen).
     gguf_ordner = os.path.join(args.ablage or args.ziel, "gguf")
@@ -100,7 +138,9 @@ def unsloth_lauf(args, train: list[dict], pruef: list[dict], lr: float, epochen:
         model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_method=args.quant)
     except TypeError:
         model.save_pretrained_gguf(gguf_ordner, tokenizer, quantization_type=args.quant.upper())
-    kandidaten = [os.path.join(gguf_ordner, n) for n in os.listdir(gguf_ordner) if n.endswith(".gguf")]
+    # Neuere Unsloth-Versionen legen die Datei in "<Ordner>_gguf" ab. mmproj ist der Bildteil, den braucht hier niemand.
+    kandidaten = [os.path.join(o, n) for o in (gguf_ordner, gguf_ordner + "_gguf") if os.path.isdir(o)
+                  for n in os.listdir(o) if n.endswith(".gguf") and "mmproj" not in n.lower()]
     passend = [k for k in kandidaten if args.quant.lower() in os.path.basename(k).lower()]
     return verlust, max(passend or kandidaten, key=os.path.getsize)
 
@@ -193,6 +233,9 @@ def main() -> None:
     ap.add_argument("--rang", type=int, default=16)
     ap.add_argument("--laenge", type=int, default=4096, help="höchstens so viele Token pro Beispiel")
     ap.add_argument("--max-schritte", type=int, default=0)
+    ap.add_argument("--max-stunden", type=float, default=0, help="Training spätestens nach so vielen Stunden beenden (0 = nie)")
+    ap.add_argument("--stapel", type=int, default=0,
+                    help="Beispiele gleichzeitig je Grafikkarte (0 = von selbst; bei einzelnen Sätzen gehen 4)")
     ap.add_argument("--quant", default="f16", help="GGUF-Format: f16 (Ollama quantisiert) oder q4_k_m (fertig)")
     ap.add_argument("--ablage", default=None, help="Ordner für Zwischendateien (Standard: --ziel)")
     ap.add_argument("--llamacpp", default=None, help="Pfad zu einem llama.cpp-Klon (nur für den CPU-Weg)")
@@ -220,6 +263,8 @@ def main() -> None:
         print(f"Gewählt: Lernrate {lr:g}")
 
     verlust, gguf = lauf(args, train, pruef, lr, args.epochen, False)
+    if os.environ.get("RANK", "0") != "0":
+        return
     bericht = {"basis": args.basis, "lernrate": lr, "epochen": args.epochen, "rang": args.rang,
                "pruef_fehler": verlust, "pruef_perplexitaet": math.exp(verlust), "gguf": gguf,
                "train": len(train), "pruef": len(pruef)}

@@ -11,8 +11,9 @@ Besonders interessiert:
 
 ## Was die App verspricht
 
-- **Netz:** nur Ollama auf diesem Rechner (`127.0.0.1`, `localhost`, `::1`) sowie für das Update, nur auf Klick, `api.github.com`, `github.com`, `objects.githubusercontent.com` und `release-assets.githubusercontent.com`. Die Liste steht in `core/src/net.rs`, wird bei jeder Weiterleitung erneut geprüft und durch `werkzeuge/netzwerk_nachweis.py` bei jedem Build unter `strace` nachgewiesen.
+- **Netz:** nur Ollama auf diesem Rechner (`127.0.0.1`, `localhost`, `::1`) sowie für das Update und die Einrichtung, nur auf Klick, `api.github.com`, `github.com`, `objects.githubusercontent.com` und `release-assets.githubusercontent.com`. Die Liste steht in `core/src/net.rs`, wird bei jeder Weiterleitung erneut geprüft und durch `netzwerk-nachweis` aus `werkzeuge/` bei jedem Build unter `strace` nachgewiesen.
 - **Updates:** Die App spielt eine neue exe nur ein, wenn ihre SHA-256 zur Datei `Humanizer.exe.sha256` im selben Release passt. Beide entstehen im GitHub-Workflow `build.yml` aus dem veröffentlichten Quellcode.
+- **Einrichtung:** Den Ollama-Installer lädt die App nur aus dem offiziellen Release `github.com/ollama/ollama`. Sie startet ihn nur, wenn die von GitHub genannte SHA-256 passt und die Windows-Signatur gültig ist und auf Ollama Inc. lautet.
 - **Daten:** Keine Telemetrie. Einstellungen und eigene Stilvorlagen liegen nur in `%APPDATA%\EmilsHumanizer`.
 
 ## Grenzen

@@ -1,10 +1,11 @@
 name: Testreihe (gemma3 12B)
 
 # Schreibt die 7 Testtexte je dreimal mit einem echten gemma3:12b um und prüft jede Ausgabe, einmal mit der
-# Rust-App und einmal mit der eingefrorenen Python-Referenz, unter genau denselben Bedingungen. So zeigt sich, ob der
-# Port etwas verschlechtert hat, unabhängig vom Zufall des Modells.
+# App, wie Nutzer sie bekommen (Satz für Satz), und einmal mit dem früheren Umschreiben ganzer Absätze. Das stellt
+# nachweislich dieselben Anfragen wie das Python-Original (core/tests/wiedergabe.rs). So zeigt sich, ob die App dagegen
+# schlechter geworden ist, unabhängig vom Zufall des Modells.
 # Läuft nur auf Knopfdruck oder per Push auf den Branch "testreihe". Dauer: ca. 3 h, alles parallel.
-# Das Modell läuft lokal im Runner (llama.cpp); nichts geht an eine KI-Cloud.
+# Das Modell läuft lokal im Runner (Ollama); nichts geht an eine KI-Cloud.
 on:
   workflow_dispatch:
   push:
@@ -18,18 +19,24 @@ env:
   # unsloth/gemma-3-12b-it-GGUF, Stand fest eingefroren, Datei per SHA256 geprüft.
   MODELL_URL: https://huggingface.co/unsloth/gemma-3-12b-it-GGUF/resolve/d15e4c7dc21dc55d56bf8549db57a71ad8a2a35d/gemma-3-12b-it-Q4_K_M.gguf
   MODELL_SHA256: 15b8fd9d8672cd4240c178c217ca781409291f34e353d2e913b29c7602ceb3ff
+  # Ollama, feste Version. Prüfsumme aus sha256sum.txt desselben Releases.
+  OLLAMA_ARCHIV: https://github.com/ollama/ollama/releases/download/v0.40.25/ollama-linux-amd64.tar.zst
+  OLLAMA_SHA256: 48dae470e2cf4a5d42d36dcf8a9364facef4bd277bf2a7a5e7518a9991d4ef99
+  OLLAMA_HOST: 127.0.0.1:11500
 
 jobs:
   bauen:
-    name: Humanizer (Linux) bauen
+    name: Humanizer und Werkzeuge (Linux) bauen
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: cargo build --release -p humanizer-app --locked
+      - run: cargo build --release -p humanizer-app -p humanizer-werkzeuge --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: humanizer-linux
-          path: target/release/Humanizer
+          path: |
+            target/release/Humanizer
+            target/release/werkzeuge
 
   lauf:
     name: ${{ matrix.variante }} ${{ matrix.text }}
@@ -39,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [rust, python]
+        variante: [rust, absatzweise]
         text: [1_nachhaltigkeit, 2_technikgeschichte, 3_sponsoring, 4_zeitplanung, 5_kaffee, 6_versenkung_muster,
                7_projektarbeit_muster]
     steps:
@@ -48,31 +55,43 @@ jobs:
         with:
           name: humanizer-linux
           path: bin
-      - name: Modell laden und prüfen
+      - name: Ollama starten
         run: |
-          curl -sSfL --retry 4 -o "$RUNNER_TEMP/modell.gguf" "$MODELL_URL"
-          echo "$MODELL_SHA256  $RUNNER_TEMP/modell.gguf" | sha256sum -c -
-      - name: llama.cpp für Python
+          mkdir -p "$RUNNER_TEMP/ollama"
+          curl -sSfL --retry 4 -o "$RUNNER_TEMP/ollama.tar.zst" "$OLLAMA_ARCHIV"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tar.zst" | sha256sum -c -
+          # Der Runner hat keine Grafikkarte: Die CUDA-Teile kosten nur Platz.
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama" --exclude='*cuda*'
+          rm "$RUNNER_TEMP/ollama.tar.zst"
+          export OLLAMA_MODELS="$RUNNER_TEMP/modelle" OLLAMA_KEEP_ALIVE=-1 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1
+          nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf "http://$OLLAMA_HOST/api/version" && exit 0; sleep 1; done
+          cat ollama.log; exit 1
+      - name: Modell laden, prüfen und einbinden
         run: |
-          sudo apt-get install -y -q python3-tk python3-pypdf
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q llama-cpp-python==0.3.37 \
-            --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-      - name: Ollama-Ersatz starten
-        run: |
-          nohup "$RUNNER_TEMP/venv/bin/python" werkzeuge/ollama_shim.py "$RUNNER_TEMP/modell.gguf" 11500 shim.log \
-            > shim.out 2>&1 &
-          for i in $(seq 1 90); do curl -sf http://127.0.0.1:11500/api/tags && exit 0; sleep 4; done
-          cat shim.out; exit 1
+          # Gleich an den Platz, an dem Ollama die Datei erwartet: So liegen die 7 GB nur einmal auf der Platte.
+          ziel="$RUNNER_TEMP/modelle/blobs/sha256-$MODELL_SHA256"
+          mkdir -p "$(dirname "$ziel")"
+          curl -sSfL --retry 4 -o "$ziel" "$MODELL_URL"
+          echo "$MODELL_SHA256  $ziel" | sha256sum -c -
+          ln "$ziel" "$RUNNER_TEMP/modell.gguf"
+          cp werkzeuge/testreihe.Modelfile "$RUNNER_TEMP/Modelfile"
+          "$RUNNER_TEMP/ollama/bin/ollama" create gemma3:12b -f "$RUNNER_TEMP/Modelfile"
+          # Einmal mit dem Kontext der App laden. Reicht der Speicher nicht, scheitert es hier und nicht nach Stunden.
+          curl -sSf --max-time 900 "http://$OLLAMA_HOST/api/generate" \
+            -d '{"model": "gemma3:12b", "prompt": "Sag Hallo.", "stream": false, "options": {"num_ctx": 16384, "num_predict": 8}}'
+          free -h; df -h "$RUNNER_TEMP"
       - name: Umschreiben und prüfen
         run: |
-          chmod +x bin/Humanizer
+          chmod +x bin/Humanizer bin/werkzeuge
           exe=""; [ "${{ matrix.variante }}" = rust ] && exe="--exe bin/Humanizer"
-          python3 werkzeuge/testreihe.py $exe --url http://127.0.0.1:11500 --runs 3 \
+          bin/werkzeuge testreihe $exe --url "http://$OLLAMA_HOST" --runs 3 \
             --only "${{ matrix.text }}" --out "ergebnis_${{ matrix.variante }}_${{ matrix.text }}.json"
-          cat shim.log
           # Gleiche Anfragen ergeben nur auf gleicher CPU gleiche Antworten (Gleitkomma-Rundung je Befehlssatz).
           echo "CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Protokoll von Ollama
+        if: always()
+        run: tail -n 200 ollama.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -93,24 +112,14 @@ jobs:
           pattern: ergebnis_*
           merge-multiple: true
           path: ergebnisse
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: humanizer-linux
+          path: bin
       - name: Zusammenfassen
         run: |
-          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
-          import glob, json, os
-          alle = {"rust": {}, "python": {}}
-          for p in sorted(glob.glob("ergebnisse/*.json")):
-              variante = os.path.basename(p).split("_")[1]
-              alle[variante].update(json.load(open(p, encoding="utf-8")))
-          json.dump(alle, open("testreihe.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          quote = {v: (sum(r["bestanden"] for r in d.values()), len(d)) for v, d in alle.items()}
-          for v, (ok, n) in quote.items():
-              print(f"## {v}: {ok} von {n} Läufen bestanden (gemma3:12b)\n")
-          print("| Lauf | Rust | Python |\n|---|---|---|")
-          zeigen = lambda r: "–" if r is None else ("bestanden" if r["bestanden"] else ", ".join(r["durchgefallen"]))
-          for k in sorted(set(alle["rust"]) | set(alle["python"])):
-              print(f"| {k} | {zeigen(alle['rust'].get(k))} | {zeigen(alle['python'].get(k))} |")
-          open("quote.txt", "w").write(f"{quote['rust'][0]} {quote['rust'][1]} {quote['python'][0]} {quote['python'][1]}\n")
-          EOF
+          chmod +x bin/werkzeuge
+          bin/werkzeuge auswertung ergebnisse --gegen absatzweise | tee -a "$GITHUB_STEP_SUMMARY"
       # Ergebnis auf einen eigenen Branch legen, damit es ohne Actions-API lesbar ist.
       - name: Ergebnis sichern
         run: |
@@ -121,9 +130,9 @@ jobs:
           git add testreihe.json
           git commit -qm "Testreihe ${GITHUB_SHA::7}"
           git push -f origin testreihe-ergebnis
-      # Der Port darf nicht schlechter sein als das Original. Bei je 21 Läufen gelten 2 Läufe Unterschied als Zufall.
-      - name: Rust nicht schlechter als Python
+      # Die App darf nicht schlechter sein als das Original. Bei je 21 Läufen gelten 2 Läufe Unterschied als Zufall.
+      - name: App nicht schlechter als das Original
         run: |
-          read rok rn pok pn < quote.txt
-          echo "Rust $rok/$rn, Python $pok/$pn"
-          [ "$rn" -gt 0 ] && [ "$pn" -gt 0 ] && [ "$rok" -ge $((pok - 2)) ]
+          read rok rn ook on < quote.txt
+          echo "App $rok/$rn, ganze Absätze $ook/$on"
+          [ "$rn" -gt 0 ] && [ "$on" -gt 0 ] && [ "$rok" -ge $((ook - 2)) ]

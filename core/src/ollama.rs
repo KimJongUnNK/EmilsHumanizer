@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use crate::consts::OLLAMA_CONTEXT;
+use crate::consts::{OLLAMA_CONTEXT, PREFERRED_MODEL};
 use crate::net::{self, NetError};
 use crate::pipeline::{Model, ModelError, Msg};
 use crate::py;
@@ -15,13 +15,17 @@ use crate::py;
 pub enum OllamaError {
     Failed(String),
     Unreachable(String),
+    NotInstalled(String),
     Cancelled(String),
 }
 
 impl OllamaError {
     pub fn message(&self) -> &str {
         match self {
-            OllamaError::Failed(m) | OllamaError::Unreachable(m) | OllamaError::Cancelled(m) => m,
+            OllamaError::Failed(m)
+            | OllamaError::Unreachable(m)
+            | OllamaError::NotInstalled(m)
+            | OllamaError::Cancelled(m) => m,
         }
     }
 }
@@ -36,6 +40,32 @@ const UNREACHABLE: &str = "Ollama läuft nicht. Starte die Ollama-App und dann d
 
 pub fn default_url() -> String {
     std::env::var("OLLAMA_URL").unwrap_or_else(|_| "http://localhost:11434".to_string())
+}
+
+/// Das Programm `ollama`. Direkt nach der Installation kennt der laufende Humanizer den neuen Suchpfad noch nicht,
+/// deshalb zuerst der Standardordner.
+fn program() -> Option<std::path::PathBuf> {
+    std::env::var_os("LOCALAPPDATA")
+        .map(|d| std::path::PathBuf::from(d).join("Programs/Ollama/ollama.exe"))
+        .filter(|p| p.is_file())
+        .or_else(|| im_suchpfad(std::env::var_os("PATH")?))
+}
+
+/// Sucht `ollama` im Suchpfad, aber nicht neben der App: Dort liegen Downloads, und Windows nähme sonst die erste
+/// `ollama.exe`, die neben dem Humanizer steht.
+fn im_suchpfad(pfade: std::ffi::OsString) -> Option<std::path::PathBuf> {
+    let eigener = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+    let name = if cfg!(windows) {
+        "ollama.exe"
+    } else {
+        "ollama"
+    };
+    std::env::split_paths(&pfade)
+        .filter(|d| d.is_absolute() && Some(d) != eigener.as_ref())
+        .map(|d| d.join(name))
+        .find(|p| p.is_file())
 }
 
 #[derive(Clone, Debug)]
@@ -97,7 +127,14 @@ impl Ollama {
             Err(OllamaError::Unreachable(_)) => {}
             other => return other,
         }
-        let mut cmd = std::process::Command::new("ollama");
+        let fehlt = || {
+            OllamaError::NotInstalled(
+                "Ollama ist nicht installiert. Lade es von ollama.com/download, installiere es und starte den \
+                 Humanizer neu."
+                    .into(),
+            )
+        };
+        let mut cmd = std::process::Command::new(program().ok_or_else(fehlt)?);
         cmd.arg("serve")
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
@@ -107,11 +144,7 @@ impl Ollama {
             cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
         if cmd.spawn().is_err() {
-            return Err(OllamaError::Unreachable(
-                "Ollama ist nicht installiert. Lade es von ollama.com/download, installiere es und starte den \
-                 Humanizer neu."
-                    .into(),
-            ));
+            return Err(fehlt());
         }
         for _ in 0..wait {
             std::thread::sleep(Duration::from_secs(1));
@@ -168,7 +201,7 @@ impl Ollama {
             &format!("{}/api/pull", self.url),
             &[("Content-Type", "application/json")],
             Some(&json!({"model": name, "stream": true})),
-            Duration::from_secs(120),
+            Duration::from_secs(600), // Am Ende prüft Ollama die ganze Datei, ohne sich zu melden.
             "Ollama",
         )
         .map_err(|e| match e {
@@ -219,12 +252,21 @@ impl Ollama {
     }
 
     pub fn chat(&self, model: &str, messages: &[Msg]) -> Result<String, OllamaError> {
+        self.chat_mit(model, messages, json!({"num_ctx": OLLAMA_CONTEXT}))
+    }
+
+    fn chat_mit(
+        &self,
+        model: &str,
+        messages: &[Msg],
+        options: serde_json::Value,
+    ) -> Result<String, OllamaError> {
         let reply = self.request(
             "/api/chat",
             Some(json!({
                 "model": model,
                 "stream": false,
-                "options": {"num_ctx": OLLAMA_CONTEXT},
+                "options": options,
                 "messages": messages,
             })),
             600,
@@ -253,12 +295,55 @@ fn map_err(e: NetError) -> OllamaError {
 pub struct OllamaModel {
     pub ollama: Ollama,
     pub model: String,
+    /// Einzelne Sätze brauchen wenig Kontext. Mit weniger passt mehr vom Modell auf die Grafikkarte.
+    pub satzweise: bool,
+}
+
+/// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
+const SATZ_CONTEXT: u32 = 4096;
+const SATZ_ZEICHEN: usize = 6000;
+
+fn kontext(satzweise: bool, messages: &[Msg]) -> u32 {
+    let zeichen: usize = messages.iter().map(|m| py::clen(&m.content)).sum();
+    if satzweise && zeichen <= SATZ_ZEICHEN {
+        SATZ_CONTEXT
+    } else {
+        OLLAMA_CONTEXT
+    }
+}
+
+impl OllamaModel {
+    /// Das Modell, das beim Umschreiben Satz für Satz korrigiert und vergleicht: das empfohlene, falls es da ist und
+    /// nicht ohnehin schreibt. Ein auf Stil trainiertes Modell schreibt gut, findet aber seine eigenen Fehler nicht.
+    pub fn pruefer(&self) -> Option<OllamaModel> {
+        let da = self.model != PREFERRED_MODEL
+            && self
+                .ollama
+                .list_models()
+                .is_ok_and(|m| m.iter().any(|m| m == PREFERRED_MODEL));
+        da.then(|| OllamaModel {
+            ollama: self.ollama.clone(),
+            model: PREFERRED_MODEL.to_string(),
+            satzweise: true,
+        })
+    }
 }
 
 impl Model for OllamaModel {
+    fn pruefen(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
+        let options = json!({"num_ctx": kontext(self.satzweise, messages), "temperature": 0});
+        self.ollama
+            .chat_mit(&self.model, messages, options)
+            .map_err(|e| ModelError::Failed(e.to_string()))
+    }
+
     fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
         self.ollama
-            .chat(&self.model, messages)
+            .chat_mit(
+                &self.model,
+                messages,
+                json!({"num_ctx": kontext(self.satzweise, messages)}),
+            )
             .map_err(|e| ModelError::Failed(e.to_string()))
     }
 }
@@ -317,7 +402,15 @@ fn ram_gb() -> Option<f64> {
 
 /// Nur NVIDIA-Karten, andere bleiben unbekannt.
 fn vram_gb() -> Option<f64> {
-    let mut cmd = std::process::Command::new("nvidia-smi");
+    // Unter Windows mit vollem Pfad, sonst sucht das System zuerst neben der eigenen exe.
+    #[cfg(windows)]
+    let programm = std::path::Path::new(
+        &std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()),
+    )
+    .join(r"System32\nvidia-smi.exe");
+    #[cfg(not(windows))]
+    let programm = "nvidia-smi";
+    let mut cmd = std::process::Command::new(programm);
     cmd.args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"]);
     #[cfg(windows)]
     {

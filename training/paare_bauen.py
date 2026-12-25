@@ -192,7 +192,12 @@ def main() -> None:
                         fertig.add(hashlib.sha1(json.loads(z)["original"].encode()).hexdigest())
         n, verworfen = len(fertig), 0
         mein_anteil = absaetze[nr::von]
-        offen = [a for a in mein_anteil if hashlib.sha1(a["absatz"].encode()).hexdigest() not in fertig]
+        ist_fertig = [hashlib.sha1(a["absatz"].encode()).hexdigest() in fertig for a in mein_anteil]
+        # Beim Fortsetzen zuerst die noch nie probierten Absätze: Vor dem letzten fertigen Paar liegen sonst nur
+        # Absätze, die schon einmal verworfen wurden. Die kommen erst dran, wenn der Rest nicht reicht.
+        weiter = max((i + 1 for i, f in enumerate(ist_fertig) if f), default=0)
+        reihenfolge = [*range(weiter, len(mein_anteil)), *range(weiter)]
+        offen = [mein_anteil[i] for i in reihenfolge if not ist_fertig[i]]
         beginn, n_beginn, n_alle_beginn = time.time(), n, zaehlen(teildateien(args.ziel, teil))
         if n >= anzahl:
             print(f"{name}{teil}: schon fertig, {n} Paare")

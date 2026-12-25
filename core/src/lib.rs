@@ -19,6 +19,8 @@ pub mod ollama;
 pub mod pipeline;
 pub mod py;
 pub mod rx;
+pub mod satzweise;
+pub mod setup;
 pub mod store;
 pub mod text;
 pub mod training;

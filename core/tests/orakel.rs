@@ -1,4 +1,4 @@
-//! Prüft jeden Aufruf, den `werkzeuge/orakel.py` am Python-Original mitgeschnitten hat: Rust muss für dieselbe
+//! Prüft jeden Aufruf, der am Python-Original mitgeschnitten wurde: Rust muss für dieselbe
 //! Eingabe (und denselben Absatz-Kontext `_ACTIVE`/`_NAMES`) genau dasselbe Ergebnis liefern.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -134,6 +134,7 @@ fn call(f: &str, a: &A) -> Value {
             a.f("share")
         )),
         "crutches" => json!(h::crutches(a.s("result"))),
+        "_drop_token" => json!(h::_drop_token(a.s("sentence"), a.s("token"))),
         "dedupe_tokens" => json!(h::dedupe_tokens(&a.vs("parts"))),
         "diff_spans" => json!(h::diff_spans(a.s("old"), a.s("new"))),
         "doubled_citations" => json!(h::doubled_citations(a.s("source"), a.s("result"))),
@@ -313,7 +314,7 @@ fn norm(v: &Value) -> Value {
 #[test]
 fn jede_funktion_wie_python() {
     let file = std::fs::File::open(fixtures("aufrufe.jsonl.gz"))
-        .expect("Fixtures fehlen: python werkzeuge/orakel.py");
+        .expect("Fixtures fehlen in core/tests/fixtures");
     let reader = BufReader::new(flate2::read::GzDecoder::new(file));
     let only = std::env::var("ORAKEL_NUR").ok();
     let mut total: BTreeMap<String, (usize, usize)> = BTreeMap::new();

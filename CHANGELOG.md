@@ -1,5 +1,37 @@
 # Änderungen
 
+## Unveröffentlicht
+
+**Neu**
+- Einrichtung beim ersten Start: Ein Klick auf **Einrichten** installiert Ollama, falls es fehlt, und lädt das Modell, das zu Grafikkarte und RAM passt. Abgerissene Downloads gehen an derselben Stelle weiter. Auch ohne Oberfläche: `Humanizer einrichten`.
+- Es ist immer nur ein Fenster offen: Ein zweiter Start holt das laufende nach vorne.
+- Nach dem ersten Start fragt Windows nicht mehr bei jedem Öffnen nach: Die App entfernt dann die Internet-Markierung von ihrer eigenen Datei.
+
+**Geändert**
+- Umschreiben Satz für Satz: Die App vergleicht jeden neuen Satz mit dem alten. Fehlt etwas oder kam etwas dazu, versucht sie es neu, und im Zweifel bleibt der alte Satz. Auch umgedrehter Sinn ("steigt" → "sinkt"), vertauschte Zahlen, Einheiten und Quellen fallen auf. Vorher konnten beim Umschreiben ganzer Absätze Aussagen verschwinden.
+- Ein Prüfmodell (gemma3:12b, falls installiert) korrigiert die Grammatik und benotet jeden neuen Satz. Schlechte Noten fallen durch.
+- Fällt dem gewählten Modell zu einem Satz nichts Brauchbares ein, schlägt das Prüfmodell vier Fassungen vor. Dadurch bleiben weniger Sätze stehen.
+- Mehr Fehler fallen auf: falscher Artikel, falscher Fall nach einem Doppelpunkt, Einzahl statt Mehrzahl, abgebrochene Sätze, verlorenes "außerdem", erfundenes "dort", "zu … gehören" ohne Einschränkung.
+- Zahlen werden einzeln verglichen, auch "230V", "-20 °C", "fünf" und Quellen wie "[3]". Bisher fielen manche davon durchs Raster.
+- Die neuen Sätze klingen lebendiger: weniger Passiv, keine typischen KI-Wendungen, und bloß umgestellte Sätze versucht die App noch einmal mit anderen Wörtern.
+- Absätze aus nur einem Satz werden jetzt auch umgeschrieben. Bildunterschriften, Literaturangaben, Fragen und die eidesstattliche Erklärung bleiben.
+- Die Hilfswerkzeuge (Testreihe, Netzwerk-Nachweis, Trainingspaare, Beispieltexte) sind jetzt auch in Rust. Die alte Python-Version ist aus dem Projekt entfernt, ihre Tests laufen in Rust weiter.
+- Webseite: neue Anleitung für ein eigenes Modell, mit fertigem Prompt für Claude.
+
+**Behoben**
+- Stand ein Zitat im Entwurf doppelt, blieb manchmal eine Lücke ("in dieumbenannt wurde").
+- Nach "J." oder "Mehmed II." mitten im Satz sah die App ein Satzende und warf den Satzanfang weg.
+- Stand ein Zitat in einer Quellenklammer ("(Koch, "Titel", 1993)"), blieb davon nur ein Platzhalter übrig.
+- "19. Jh.", "max. 500 kg" oder "2. Weltkrieg" zerteilen keinen Satz mehr.
+- Zitate in anderen Anführungszeichen («…», “…”) oder über mehrere Sätze bleiben jetzt unangetastet.
+- Eine einzelne Zeitüberschreitung des Modells verwirft nicht mehr den ganzen Text.
+- Stürzt eine Aufgabe im Hintergrund ab, meldet die App das, statt ewig zu warten.
+- `trainingspaare --ziel datei.jsonl` schreibt die Datei selbst. In PowerShell blieb sie mit `>` leer.
+
+**Sicherheit**
+- Der Ollama-Installer kommt nur aus dem offiziellen GitHub-Release und startet nur mit passender SHA-256 und gültiger Signatur von Ollama Inc.
+- Eine fremde `ollama.exe` im Download-Ordner wird nie gestartet.
+
 ## 2.1.0
 
 **Neu**
@@ -31,8 +63,8 @@ Komplett neu in Rust. Bedienung, Einstellungen und Ordner bleiben gleich, das Up
 - Word: Textfelder, weiche Umbrüche und Tabs werden wie in Word gelesen; jeder Absatz bleibt eine eigene Zeile.
 - PDF: Eine kaputte Seite bricht nicht mehr das ganze Dokument ab.
 
-**Gleich geblieben, nachgewiesen:** 22.899 Funktionsaufrufe und 48 komplette Läufe liefern Byte für Byte dasselbe wie die letzte Python-Version (liegt eingefroren unter `referenz/`). Testreihe mit gemma3:12b unter gleichen Bedingungen: Rust 2 von 21, Python 3 von 21; beide stellen dieselben Anfragen, der Unterschied ist Sampling auf verschiedenen CPUs.
+**Gleich geblieben, nachgewiesen:** 22.899 Funktionsaufrufe und 48 komplette Läufe liefern Byte für Byte dasselbe wie die letzte Python-Version (eingefroren im Branch `python-final`). Testreihe mit gemma3:12b unter gleichen Bedingungen: Rust 2 von 21, Python 3 von 21; beide stellen dieselben Anfragen, der Unterschied ist Sampling auf verschiedenen CPUs.
 
 ## 1.x
 
-Python-Version mit Tkinter. Stand eingefroren im Branch `python-final` und unter `referenz/`.
+Python-Version mit Tkinter. Stand eingefroren im Branch `python-final` und in der Versionsgeschichte unter `referenz/`.

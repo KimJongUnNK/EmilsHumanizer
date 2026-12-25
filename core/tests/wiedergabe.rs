@@ -1,4 +1,4 @@
-//! Spielt die Aufnahmen der ganzen Pipeline ab (werkzeuge/orakel.py mit dem Fehlermodell): Rust muss dieselben
+//! Spielt die Aufnahmen der ganzen Pipeline ab (vom Python-Original, mit dem Fehlermodell): Rust muss dieselben
 //! Anfragen in derselben Reihenfolge an das Modell schicken und am Ende denselben Text und dieselben Warnungen liefern.
 
 use std::collections::BTreeMap;
@@ -114,6 +114,8 @@ fn pipeline_wie_python() {
             rng: PyRandom::new(r["seed"].as_u64().unwrap()),
             cancel: Arc::new(AtomicBool::new(false)),
             index: None,
+            satzweise: false,
+            pruefer: None,
         };
         let out =
             pipeline::humanize_checked(&mut run, text, style, &pool, 1, &mut |_, _| {}).unwrap();

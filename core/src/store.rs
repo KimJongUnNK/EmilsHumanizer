@@ -17,7 +17,7 @@ pub fn user_dir() -> PathBuf {
     base.join("EmilsHumanizer").join("texte")
 }
 
-fn home() -> PathBuf {
+pub fn home() -> PathBuf {
     std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .map(PathBuf::from)

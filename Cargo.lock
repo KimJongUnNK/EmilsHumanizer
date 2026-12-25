@@ -1276,6 +1276,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "humanizer-werkzeuge"
+version = "2.1.0"
+dependencies = [
+ "flate2",
+ "humanizer-core",
+ "native-tls",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
+ "ureq",
+ "url",
+]
+
+[[package]]
 name = "hybrid-array"
 version = "0.4.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -5,13 +5,18 @@
 //! - `Humanizer --selftest <datei.json>`: schreibt Version und eingebaute Teile als JSON.
 //! - `Humanizer umschreiben <datei> [--stil S] [--modell M] [--vorlage V] [--seed N] [--docx ziel.docx]`: schreibt eine
 //!   Datei um, Ergebnis auf stdout; mit `--docx` (Eingabe .docx) zusätzlich als Word-Datei mit Originalformatierung.
+//! - `Humanizer einrichten [--modell M] [--plan]`: dieselbe Einrichtung wie beim ersten Start; `--plan` zeigt nur, was
+//!   passieren würde.
 //! - `Humanizer korpus [--roh] <dateien oder ordner>`: bereinigte Absätze aus PDF, Word und Text als JSON-Zeilen
 //!   (`--roh`: .txt-Dateien sind rohe PDF-Auszüge und werden auch bereinigt).
-//! - `Humanizer trainingspaare <paare.jsonl>`: Paare aus KI-Fassung und Original als Chat-Beispiele fürs Training.
+//! - `Humanizer trainingspaare <paare.jsonl> [--saetze] [--ziel datei.jsonl]`: Paare aus KI-Fassung und Original als
+//!   Chat-Beispiele fürs Training, mit `--saetze` einzelne Sätze statt ganzer Absätze. Ohne `--ziel` auf stdout; in
+//!   PowerShell kommt bei `>` nichts an, dort immer `--ziel` nehmen.
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod gui;
+mod instance;
 
 use std::sync::{Arc, OnceLock};
 
@@ -100,6 +105,7 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     let mut path = None;
     let mut docx_out: Option<String> = None;
     let mut seed: Option<u64> = None;
+    let mut satzweise = true;
     let (mut style, mut model, mut source) = (
         humanizer_core::consts::STYLES[0].0.to_string(),
         humanizer_core::consts::PREFERRED_MODEL.to_string(),
@@ -117,6 +123,8 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
                         .ok_or("--seed braucht eine Zahl")?,
                 )
             }
+            // Nur zum Vergleichen: das frühere Umschreiben ganzer Absätze.
+            "--absatzweise" => satzweise = false,
             "--vorlage" => source = it.next().cloned().ok_or("--vorlage braucht einen Wert")?,
             "--docx" => {
                 docx_out = Some(
@@ -155,7 +163,9 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     let mut m = ollama::OllamaModel {
         ollama: client,
         model,
+        satzweise,
     };
+    let mut pruefer = if satzweise { m.pruefer() } else { None };
     let mut run = pipeline::Run {
         model: &mut m,
         rng: seed
@@ -163,10 +173,16 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
             .unwrap_or_else(humanizer_core::mt::PyRandom::from_entropy),
         cancel: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         index,
+        satzweise,
+        pruefer: pruefer.as_mut().map(|p| p as &mut dyn pipeline::Model),
     };
     let input = humanizer_core::py::strip(&input).to_string();
     let out = pipeline::humanize_checked(&mut run, &input, &style, &pool, 1, &mut |done, total| {
-        eprintln!("Absatz {done} von {total}")
+        if done > total {
+            eprintln!("Prüfe Absatz {} von {total}", done - total)
+        } else {
+            eprintln!("Absatz {done} von {total}")
+        }
     })
     .map_err(|e| match e {
         pipeline::ModelError::Failed(m) => m,
@@ -193,6 +209,44 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
             eprintln!("{line}");
         }
     }
+    Ok(())
+}
+
+/// Die Einrichtung ohne Oberfläche, auch für den Test auf einem frischen Windows in CI.
+fn setup_cli(args: &[String]) -> Result<(), String> {
+    use humanizer_core::{ollama, setup};
+    let (ram, vram) = ollama::system_memory();
+    let mut model = setup::recommended_model(ram, vram).to_string();
+    let mut plan = false;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--modell" => model = it.next().cloned().ok_or("--modell braucht einen Wert")?,
+            "--plan" => plan = true,
+            other => return Err(format!("Unbekannte Angabe: {other}")),
+        }
+    }
+    println!("RAM {ram:.1?} GB, Grafikspeicher {vram:.1?} GB, Modell {model}");
+    if plan {
+        let i = setup::latest_installer().map_err(|e| e.to_string())?;
+        println!("Ollama-Installer: {} ({} MB)", i.url, i.size / 1_000_000);
+        return Ok(());
+    }
+    let client = ollama::Ollama::new(&ollama::default_url());
+    let mut last = None;
+    let models = setup::run(
+        &client,
+        &model,
+        &std::sync::atomic::AtomicBool::new(false),
+        &mut |step| {
+            if last.as_ref() != Some(&step) {
+                eprintln!("{step:?}");
+                last = Some(step);
+            }
+        },
+    )
+    .map_err(|e| e.to_string())?;
+    println!("Eingerichtet. Modelle: {}", models.join(", "));
     Ok(())
 }
 
@@ -250,11 +304,20 @@ fn korpus_cli(args: &[String]) {
 /// JSON-Zeilen {"ki", "original", ...} → Chat-Beispiele im Anfrageformat der App (siehe training/LIESMICH.md).
 fn pairs_cli(args: &[String]) -> Result<(), String> {
     use std::io::{BufRead, Write};
-    let path = args
-        .first()
-        .ok_or("Welche Datei? Humanizer trainingspaare <paare.jsonl>")?;
+    let path = args.first().ok_or(
+        "Welche Datei? Humanizer trainingspaare <paare.jsonl> [--saetze] [--ziel datei.jsonl]",
+    )?;
+    let saetze = args.iter().any(|a| a == "--saetze");
+    let mut nummer = 0;
     let file = std::fs::File::open(path).map_err(|e| format!("{path}: {e}"))?;
-    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    let ziel: Box<dyn Write> = match args.iter().position(|a| a == "--ziel") {
+        Some(i) => {
+            let z = args.get(i + 1).ok_or("--ziel braucht einen Dateinamen")?;
+            Box::new(std::fs::File::create(z).map_err(|e| format!("{z}: {e}"))?)
+        }
+        None => Box::new(std::io::stdout().lock()),
+    };
+    let mut out = std::io::BufWriter::new(ziel);
     let (mut kept, mut dropped) = (0, 0);
     for line in std::io::BufReader::new(file).lines() {
         let line = line.map_err(|e| e.to_string())?;
@@ -262,13 +325,26 @@ fn pairs_cli(args: &[String]) -> Result<(), String> {
             dropped += 1;
             continue;
         };
+        if saetze {
+            let zeilen = humanizer_core::training::satz_zeilen(&v, &mut nummer);
+            kept += zeilen.len();
+            for z in zeilen {
+                writeln!(out, "{z}").map_err(|e| e.to_string())?;
+            }
+            continue;
+        }
         match humanizer_core::training::pair_line(&v) {
             Some(p) => {
                 kept += 1;
-                let _ = writeln!(out, "{p}");
+                writeln!(out, "{p}").map_err(|e| e.to_string())?;
             }
             None => dropped += 1,
         }
+    }
+    out.flush().map_err(|e| e.to_string())?;
+    if saetze {
+        eprintln!("{kept} Beispiele aus einzelnen Sätzen");
+        return Ok(());
     }
     eprintln!("{kept} Beispiele, {dropped} verworfen (Quellen oder Zitate verändert, zu kurz)");
     Ok(())
@@ -294,6 +370,13 @@ fn main() {
                 std::process::exit(1);
             }
         }
+        Some("einrichten") => {
+            attach_console();
+            if let Err(e) = setup_cli(&args[2..]) {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        }
         Some("umschreiben") => {
             attach_console();
             if let Err(e) = rewrite_cli(&args[2..]) {
@@ -301,9 +384,13 @@ fn main() {
                 std::process::exit(1);
             }
         }
-        _ => {
+        first => {
+            if !instance::claim(first == Some(instance::AFTER_UPDATE)) {
+                return;
+            }
             if let Ok(exe) = std::env::current_exe() {
                 humanizer_core::update::cleanup_old(&exe);
+                instance::forget_download_mark(&exe);
             }
             if let Err(e) = gui::run() {
                 eprintln!("{e}");

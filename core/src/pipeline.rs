@@ -44,6 +44,11 @@ impl std::fmt::Display for ModelError {
 /// Ein Sprachmodell, das auf eine Unterhaltung antwortet (`_chat`). Die Antwort kommt schon getrimmt zurück.
 pub trait Model {
     fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError>;
+
+    /// Wie [`Model::chat`], aber ohne Zufall: für Korrektur und Vergleich.
+    fn pruefen(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
+        self.chat(messages)
+    }
 }
 
 /// Ein Lauf: Modell, Zufall für die Baupläne und ein Schalter zum Abbrechen.
@@ -54,14 +59,29 @@ pub struct Run<'m> {
     /// Suchindex über die Texte des Pools (gleiche Reihenfolge). Ist er da, kommen die Vorbilder aus thematisch
     /// ähnlichen Absätzen ([`crate::korpus::sentence_plan_similar`]), sonst zufällig wie in der Python-Version.
     pub index: Option<Arc<crate::korpus::Bm25>>,
+    /// Satz für Satz umschreiben und jeden Satz einzeln mit der Vorlage vergleichen ([`crate::satzweise`]). Aus: ganze
+    /// Absätze wie in der Python-Version.
+    pub satzweise: bool,
+    /// Modell für Korrektur und Vergleich beim Umschreiben Satz für Satz. Ohne prüft das schreibende Modell selbst.
+    pub pruefer: Option<&'m mut dyn Model>,
 }
 
 impl Run<'_> {
-    fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
+    pub(crate) fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
         if self.cancel.load(Ordering::Relaxed) {
             return Err(ModelError::Cancelled);
         }
         self.model.chat(messages)
+    }
+
+    pub(crate) fn pruefen(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
+        if self.cancel.load(Ordering::Relaxed) {
+            return Err(ModelError::Cancelled);
+        }
+        match self.pruefer.as_mut() {
+            Some(p) => p.pruefen(messages),
+            None => self.model.pruefen(messages),
+        }
     }
 
     /// Fehler bei Reparaturen zählen wie in Python als "nichts geändert"; ein Abbruch läuft trotzdem durch.
@@ -291,7 +311,7 @@ Zeichen genau einmal und unverändert in den Satz mit derselben Aussage. Schreib
 erwähne diese Zeichen oder diese Anweisung nicht im Text. So lauten die Zitate:\n";
 
 /// Setzt den Absatz-Kontext und räumt ihn auch bei einem Fehler wieder ab (`try … finally`).
-struct ContextGuard;
+pub(crate) struct ContextGuard;
 
 impl Drop for ContextGuard {
     fn drop(&mut self) {
@@ -531,14 +551,26 @@ pub fn humanize_checked(
     let todo: Vec<usize> = paras
         .iter()
         .enumerate()
-        .filter(|(i, p)| needs_rewrite(p) && !skip.contains(i))
+        .filter(|(i, p)| {
+            (needs_rewrite(p) || run.satzweise && einzelner_satz(p)) && !skip.contains(i)
+        })
         .map(|(i, _)| i)
         .collect();
     let mut out = paras.clone();
     let mut extra = 0;
     let mut used: Vec<String> = HABIT_NAMES.iter().map(|s| s.to_string()).collect();
     let mut qualifiers = Vec::new();
-    for (step, &i) in todo.iter().enumerate() {
+    if run.satzweise {
+        let texte: Vec<&str> = todo.iter().map(|&i| paras[i].as_str()).collect();
+        let fertig = crate::satzweise::rewrite_all(run, &texte, style, pool, &used, progress)?;
+        for (&i, (t, more, found)) in todo.iter().zip(fertig) {
+            out[i] = t;
+            extra += more;
+            qualifiers.extend(found);
+        }
+    }
+    let absatzweise: &[usize] = if run.satzweise { &[] } else { &todo };
+    for (step, &i) in absatzweise.iter().enumerate() {
         progress(step + 1, todo.len());
         let (t, more, found) = rewrite_block(run, &paras[i], style, pool, retries, &used)?;
         out[i] = t;

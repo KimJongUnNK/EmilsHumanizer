@@ -1,4 +1,4 @@
-//! Erzeugt von werkzeuge/konstanten_rust.py aus humanizer.py. Nicht von Hand ändern.
+//! Einmal aus der letzten Python-Version (`humanizer.py`, Branch `python-final`) erzeugt. Ab jetzt hier pflegen.
 #![allow(dead_code)]
 
 pub const REPO: &str = "KimJongUnNK/EmilsHumanizer";
@@ -59,7 +59,7 @@ crate::re!(SUBJUNCTIVE, "\\b(?:sei|seien|habe|biete|werde|könne|müsse|solle|d�
 crate::re!(TOC_HEAD, "^Inhaltsverzeichnis$", i);
 crate::re!(TOKEN, "⟦[QZ][a-z]+⟧");
 crate::re!(URL, "https?://|www\\.", i);
-crate::re!(ZONE_HEAD, "^(?:(?:[A-Z]|\\d+(?:\\.\\d+)*)\\.?\\s+)?(?:Inhaltsverzeichnis|Literaturverzeichnis|Literatur|Quellenverzeichnis|Quellen|Internetquellen|Abbildungsverzeichnis|Tabellenverzeichnis|Abkürzungsverzeichnis|Symbolverzeichnis|Anhang|Anlagen|Glossar|Eidesstattliche Erklärung|Selbstständigkeitserklärung)(?:\\s*\\[[^\\]]*\\])?$", i);
+crate::re!(ZONE_HEAD, "^(?:(?:[A-Z]|\\d+(?:\\.\\d+)*)\\.?\\s+)?(?:Inhaltsverzeichnis|Literaturverzeichnis|Literaturliste|Bibliogra(?:f|ph)ie|Literatur- und Quellenverzeichnis|Quellen- und Literaturverzeichnis|Literatur|Quellenverzeichnis|Quellen|Internetquellen|Abbildungsverzeichnis|Tabellenverzeichnis|Abkürzungsverzeichnis|Symbolverzeichnis|Anhang|Anlagen|Glossar|Eidesstattliche (?:Erklärung|Versicherung)|Ehrenwörtliche Erklärung|Selbst(?:st)?ändigkeitserklärung)(?:\\s*\\[[^\\]]*\\])?$", i);
 crate::re!(COMMA_AFTER, ", (?!(?:der|die|das|dem|den|des|denen|deren|dessen|welche\\w*|wo|was|wie|wenn|weil|dass|ob|sondern|aber|und|oder|doch|jedoch|also|bzw|z|d|u|etwa|rund|bis|vor|nach|bei|mit|von|in|im|am|an|auf|aus|zu|zur|zum|so|sowie)\\b)(?:[a-zäöüß]+ ){0,2}[A-ZÄÖÜ][\\wäöüß-]+ (?:können|kann|müssen|muss|sollen|soll|sind|ist|haben|hat|werden|wird)\\b");
 crate::re!(COMMA_VERB, "\\b(?:ist|sind|war|waren|hat|haben|wird|werden|kann|können|muss|müssen|soll|sollen|senk\\w*|steig\\w*|zeig\\w*|bild\\w*|lieg\\w*|gilt|gelten|bleib\\w*|verbind\\w*|führ\\w*|mach\\w*|bring\\w*|geh\\w*|komm\\w*|[a-zäöüß]{3,}(?:t|en))\\b");
 pub static HABIT_PATTERNS: std::sync::LazyLock<Vec<crate::rx::Re>> = std::sync::LazyLock::new(|| vec![crate::rx::Re::new("\\bstell(?:t|en|te)\\b[^.!?]{0,80}\\bdar\\b"), crate::rx::Re::new("\\b(?:ist|sind) von (?:\\w+ ){0,2}Bedeutung\\b"), crate::rx::Re::new("\\bspiel(?:t|en)\\b[^.!?]{0,50}\\bRolle\\b"), crate::rx::Re::new("\\bsomit\\b"), crate::rx::Re::new("\\bzentrale[nrs]? (?:Aspekt|Punkt|Faktor)"), crate::rx::Re::new("\\bwesentliche[nrs]? (?:Aspekt|Punkt|Faktor|Anforderung)"), crate::rx::Re::new("\\b[Ee]in(?:en)? weitere[nrs]? (?:\\w+ )?(?:Punkt|Aspekt|Faktor|Bereich|Baustein)\\b"), crate::rx::Re::new("\\b[Vv]on (?:großer|zentraler|besonderer|enormer|hoher|entscheidender) (?:Wichtigkeit|Bedeutung|Relevanz)\\b")]);

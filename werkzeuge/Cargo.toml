@@ -1,0 +1,35 @@
+[package]
+name = "humanizer-werkzeuge"
+description = "Entwicklerwerkzeuge des Humanizers: Training vorbereiten, Testreihe, Netzwerk-Nachweis, Beispieltexte"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "humanizer_werkzeuge"
+path = "src/lib.rs"
+
+[[bin]]
+name = "werkzeuge"
+path = "src/main.rs"
+
+# Alles hier steckt schon in core oder dessen Abhängigkeiten, nichts kommt neu dazu.
+[dependencies]
+humanizer-core = { path = "../core" }
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+unicode-normalization = "0.1"
+url = "2.5.9"
+
+[dev-dependencies]
+flate2 = "1"
+
+# Nur für Wikisource. Verschlüsselung wie in core: unter Windows die des Systems.
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "2", default-features = false, features = ["native-tls"] }
+native-tls = "0.2"
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls"] }

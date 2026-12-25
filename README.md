@@ -8,15 +8,25 @@ Desktop-App, die KI-Texte so umschreibt, dass sie klingen wie von einem Menschen
 
 ![Hauptfenster nach einem echten Lauf mit gemma3:12b](site/bilder/hauptfenster.png)
 
+*Bild aus Version 2.1. Sie schrieb noch ganze Absätze um.*
+
 ## Download (Windows)
 
-**[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)** (eine Datei, ca. 11 MB, keine Installation)
+**[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)** (eine Datei, ca. 13 MB, keine Installation)
 
-1. [Ollama installieren](https://ollama.com/download) und einmal starten.
-2. `Humanizer.exe` herunterladen und per Doppelklick starten.
-3. In der App auf **Modelle …** klicken und ein Modell herunterladen. Empfehlung: `gemma3:12b`.
+1. `Humanizer.exe` herunterladen und per Doppelklick starten.
+2. Beim ersten Start auf **Einrichten** klicken. Die App installiert Ollama, falls es fehlt, und lädt das Modell, das zu deinem Rechner passt. Je nach Rechner sind das 1 bis 10 GB, einmalig.
+3. Text einfügen und **Umschreiben** klicken.
 
-Windows zeigt beim ersten Start die Warnung "Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist. Auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken. Wer prüfen will, ob die Datei unverändert ist, vergleicht ihre Prüfsumme mit der auf der [Release-Seite](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest): in PowerShell `(Get-FileHash Humanizer.exe).Hash`. Die exe wird bei jedem Stand auf `main` von GitHub Actions aus genau diesem Quellcode gebaut.
+| Rechner | Modell |
+| --- | --- |
+| NVIDIA-Grafikkarte ab 10 GB, oder 8 GB und mindestens 16 GB RAM | gemma3:12b |
+| NVIDIA-Grafikkarte ab 4 GB, oder mindestens 8 GB RAM | gemma3:4b |
+| darunter | gemma3:1b (nur zum Ausprobieren) |
+
+Andere Grafikkarten erkennt die App nicht und wählt dann nach dem RAM. Unter **Modelle …** kannst du jederzeit ein anderes Modell nehmen.
+
+Windows zeigt beim ersten Start die Warnung "Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist. Auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken. Das ist nur einmal nötig: Danach entfernt die App die Internet-Markierung von ihrer eigenen Datei, und du kannst sie an die Taskleiste anheften und direkt öffnen. Wer prüfen will, ob die Datei unverändert ist, vergleicht ihre Prüfsumme mit der auf der [Release-Seite](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest): in PowerShell `(Get-FileHash Humanizer.exe).Hash`. Die exe wird bei jedem Stand auf `main` von GitHub Actions aus genau diesem Quellcode gebaut.
 
 ## Datenschutz: was die App ins Netz schickt
 
@@ -25,14 +35,15 @@ Die App kennt genau drei Ziele. Sie stehen fest im Code (`core/src/net.rs`), jed
 | Ziel | Wann | Was |
 |---|---|---|
 | Ollama auf diesem Rechner (`127.0.0.1`, `localhost`, `::1`) | beim Umschreiben, Modelle verwalten | dein Text und die Anweisungen ans Modell |
-| `api.github.com` | nur auf Klick auf **Update** | Frage nach der neuesten Version, ohne Text und ohne Daten über dich |
-| `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | nur wenn du ein Update bestätigst | Download der neuen exe; eingespielt wird sie nur, wenn ihre SHA-256 zur veröffentlichten Prüfsumme passt |
+| `api.github.com` | nur auf Klick auf **Update** oder **Einrichten** | Frage nach der neuesten Version der App oder von Ollama, ohne Text und ohne Daten über dich |
+| `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | nur wenn du ein Update bestätigst oder die Einrichtung Ollama holt | Download der neuen exe oder des Ollama-Installers; benutzt werden sie nur, wenn die SHA-256 zur veröffentlichten Prüfsumme passt |
 
 - Keine Telemetrie, kein Konto, keine KI-Cloud. Das Fenster **Verbindungen** listet jede Anfrage der laufenden Sitzung mit Ziel und Zweck; abgelehnte Versuche stehen rot darin.
 - `OLLAMA_URL` darf nur auf diesen Rechner zeigen. Ein Ollama auf einem fremden Rechner würde deinen Text dorthin schicken, deshalb lehnt die App das ab.
 - Steht bei dir `OLLAMA_HOST=0.0.0.0`, ist dein Ollama aus dem Netz erreichbar. Solche Server werden massenhaft gescannt. Die App warnt dann.
+- Den Ollama-Installer nimmt die Einrichtung nur aus dem offiziellen Release `github.com/ollama/ollama`. Zusätzlich zur Prüfsumme muss er eine gültige Windows-Signatur von Ollama Inc. tragen, sonst startet die App ihn nicht.
 - Modelle lädt Ollama selbst aus seiner Bibliothek. Modelle mit Namensraum (`nutzer/modell`) stammen nicht von Ollama; die App warnt vor dem Download.
-- **Beweis statt Versprechen:** Bei jedem Build läuft `werkzeuge/netzwerk_nachweis.py`. Es lässt die App unter `strace` einen kompletten Text umschreiben, schneidet jeden `connect`-Aufruf mit und schlägt fehl, sobald einer nicht auf den eigenen Rechner geht. Dazu prüft es, dass ein fremdes `OLLAMA_URL` abgelehnt wird, ohne dass überhaupt eine Verbindung entsteht.
+- **Beweis statt Versprechen:** Bei jedem Build läuft der Befehl `netzwerk-nachweis` aus `werkzeuge/`. Er lässt die App unter `strace` einen kompletten Text umschreiben, schneidet jeden `connect`-Aufruf mit und schlägt fehl, sobald einer nicht auf den eigenen Rechner geht. Dazu prüft es, dass ein fremdes `OLLAMA_URL` abgelehnt wird, ohne dass überhaupt eine Verbindung entsteht.
 - **Lieferkette:** Alle Abhängigkeiten kommen von crates.io, mit festem `Cargo.lock`. `cargo-deny` prüft bei jedem Build Sicherheitsmeldungen (RustSec), Lizenzen und Herkunft. Die GitHub Actions sind auf Commit-Hashes festgenagelt.
 
 ## Was die App macht
@@ -41,7 +52,8 @@ Die App kennt genau drei Ziele. Sie stehen fest im Code (`core/src/net.rs`), jed
 - Drei Stile: Natürlich, Akademisch, Locker.
 - Zeigt nach dem Umschreiben, was sich geändert hat: links rot = gestrichen, rechts grün = neu formuliert.
 - Zeigt Kennzahlen: Anteil neu formulierter Wörter, Streuung der Satzlängen, Anzahl KI-Floskeln vorher und nachher.
-- Lädt Modelle direkt in der App herunter und zeigt, was jedes braucht.
+- Richtet sich beim ersten Start selbst ein: installiert Ollama und lädt das passende Modell.
+- Lädt weitere Modelle direkt in der App herunter und zeigt, was jedes braucht.
 - **Word rein, Word raus:** Eine geladene .docx lässt sich nach dem Umschreiben mit **Als Word speichern …** als Kopie sichern. Nur die umgeschriebenen Absätze werden ersetzt; Formatvorlagen, Überschriften, Deckblatt, Verzeichnisse, Tabellen, Bilder, Kopf- und Fußzeilen und Fußnoten bleiben, wie sie sind.
 
 Die App garantiert nicht, dass ein Text an KI-Detektoren vorbeikommt. Lokale Modelle können außerdem Inhalte leicht verändern oder kürzen, also die Ausgabe gegenlesen.
@@ -55,11 +67,11 @@ Die App garantiert nicht, dass ein Text an KI-Detektoren vorbeikommt. Lokale Mod
 
 **Cache leeren** wirft das Modell aus dem Arbeits- und Grafikspeicher. Ollama hält es sonst noch einige Minuten nach dem letzten Text geladen. Sinnvoll, wenn du den Speicher gleich für etwas anderes brauchst, etwa ein Spiel oder einen Videoschnitt. Das nächste Umschreiben dauert danach etwas länger, weil das Modell neu geladen wird.
 
-Sehr lange Texte (grob über 2.000 Wörter) in Teilen umschreiben, sonst schneidet Ollama den Anfang stillschweigend ab.
+Lange Texte gehen in einem Stück. Sie dauern nur länger, weil die App jeden Satz einzeln umschreibt und prüft.
 
 ## Stilvorlage: echte Menschentexte
 
-Die Baupläne und Hörproben stammen aus Texten, die nachweislich Menschen geschrieben haben. Daran sieht das Modell, wie menschliches Deutsch klingt: wechselnde Satzlängen, Sprünge, Ton. Inhalte übernimmt es daraus nicht. Das Modell wird dabei nicht trainiert, die Vorbilder wechseln bei jedem Absatz.
+Die Hörproben stammen aus Texten, die nachweislich Menschen geschrieben haben. Daran sieht das Modell, wie menschliches Deutsch klingt: wechselnde Satzlängen, Sprünge, Ton. Inhalte übernimmt es daraus nicht. Das Modell wird dabei nicht trainiert, die Vorbilder wechseln bei jedem Absatz.
 
 Oben in der App unter **Stilvorlage**:
 
@@ -67,35 +79,18 @@ Oben in der App unter **Stilvorlage**:
 - **Meine Texte:** Eigene Texte. **Meine Texte …** öffnet den Ordner (`%APPDATA%\EmilsHumanizer\texte`), dort `.txt`-, `.docx`- oder `.pdf`-Dateien ablegen. Am besten wirken eigene frühere Arbeiten oder Fachliteratur aus deinem Gebiet. Die App räumt die Dateien auf (Kopf- und Fußzeilen, Seitenzahlen, Silbentrennung, Fußnoten, Inhalts- und Literaturverzeichnisse fliegen raus) und sucht zu jedem Absatz die thematisch ähnlichsten Absätze als Vorbilder (BM25). Der Ordner liegt nur auf deinem Rechner und kommt nie ins Repo.
 - **Aus:** ohne Vorlage.
 
-## Absatz für Absatz nach Bauplan
+## Satz für Satz, damit nichts verloren geht
 
-Die App schreibt nicht den ganzen Text auf einmal um, sondern jeden Absatz einzeln. Überschriften und Einzeiler bleiben stehen.
+Die App schreibt jeden Satz einzeln um und vergleicht jede Antwort mit genau diesem Satz. Überschriften, Bildunterschriften, Stichpunkte und Verzeichnisse bleiben stehen. Nur Listenpunkte aus Word, die ganze Sätze sind, schreibt sie mit um.
 
-Für jeden Absatz sucht sie unter den Stilvorlagen einen echten, von einem Menschen geschriebenen Absatz ähnlicher Länge und übernimmt davon nur die Abfolge der Satzlängen, zum Beispiel 32, 20 und 12 Wörter. Das Modell bekommt diesen Bauplan als genaue Vorgabe, dazu den echten Absatz als Hörprobe und die Liste der Angaben, die wörtlich bleiben müssen: Zahlen, Daten, Quellenangaben wie "(vgl. Berger 2021, S. 45)". Bei Stilvorlage "Aus" nimmt die App einen festen abwechslungsreichen Bauplan.
+1. **Umschreiben:** Das Modell bekommt einen Satz, die Angaben, die wörtlich bleiben müssen (Zahlen, Daten, Quellenangaben wie "(vgl. Berger 2021, S. 45)"), und je nach Stilvorlage einen echten, von einem Menschen geschriebenen Absatz als Hörprobe.
+2. **Vergleichen:** Feste Regeln prüfen die Antwort. Fehlt ein Fachwort, eine Zahl, eine Quelle, ein "kann", ein "nicht" oder ein "oder"? Fällt ein Eigenschaftswort ersatzlos weg? Ist ein Nomen dazugekommen, das im Absatz nicht vorkommt? Synonyme wie "häufig" und "oft" sind erlaubt. Jeder Satz hat bis zu sechs Versuche. Geht etwas schief, sagt die App dem Modell beim nächsten Mal, was gefehlt hat. Sie sammelt bis zu drei brauchbare Fassungen.
+3. **Korrigieren:** Ein Prüfmodell verbessert die Grammatik und gibt jeder Fassung eine Note von 1 bis 5. Nur 1 und 2 bestehen, die beste gewinnt. Schreibt ein anderes Modell und ist gemma3:12b installiert, prüft gemma3:12b, sonst prüft das Modell sich selbst. Bleibt ein Satz dabei stehen, schlägt das prüfende Modell noch einmal vier Fassungen auf einmal vor, für die dieselben Regeln gelten.
+4. **Im Zweifel das Original:** Besteht keine Fassung, bleibt der Satz so, wie er war.
 
-Danach prüft sie jeden Absatz:
+Die Statuszeile zeigt den Fortschritt ("Absatz 3 von 6", danach "Prüfe jeden Satz …") und am Ende, wie oft eingegriffen wurde. Zum Schluss vergleicht die App noch einmal den ganzen Text. Was fehlt, erfunden oder kaum verändert ist, steht rot unter den Textfeldern.
 
-- fehlen Zahlen, Daten oder Quellenangaben, oder haben Zahlen ihre Einheit verloren ("60 %" wird zu "60")? Sind welche dazugekommen, steht eine Quellenangabe doppelt?
-- fehlen Einschränkungen wie Orte, Zeiträume oder Gruppen ("In Österreich", "europäischen Festivalveranstalter", "am Mischpult", "bei einem mehrtägigen Festival")? Die sucht die App vor dem Umschreiben nach festen Regeln aus dem Absatz heraus, gibt sie dem Modell als Pflichtangaben mit und prüft danach, ob ihre Kernwörter noch dastehen.
-- steht jede Quellenangabe noch bei der Aussage, die sie im Original belegt, oder ist sie zu einer anderen gerutscht?
-- wiederholt ein Satz, was schon dasteht?
-- behauptet der Absatz mit "obwohl", "jedoch", "sodass", "daher" & Co. einen Gegensatz oder eine Folge, die das Original nicht nennt?
-- gibt es Sätze ohne Grundlage im Original, etwa "Das gilt für alle Bereiche." oder einen dazugedichteten Grund? Eine Jahreszahl, die nur in einer Quellenangabe stand und plötzlich im Fließtext auftaucht, gilt als erfunden.
-- wiederholen sich Wendungen wie "… stellt … dar" oder "ist von … Bedeutung" über mehrere Absätze?
-- ist der Absatz mehr als 20 % kürzer oder länger?
-- passen Satzanzahl und Satzlängen zum Bauplan?
-- sind Sätze fast wörtlich aus dem Original übernommen?
-- stehen noch KI-Floskeln drin, hängt er ständig ", weil …" an?
-
-Was sie findet, repariert sie gezielt, Schritt für Schritt:
-
-1. Ist der Entwurf grob daneben, schreibt das Modell den Absatz einmal neu, mit konkreter Rückmeldung.
-2. Sätze ohne Grundlage und Satzfragmente fliegen raus.
-3. Jeder Satz mit Floskel, wörtlicher Übernahme oder neuer Verknüpfung wird einzeln repariert. Einfache Floskelwörter tauscht die App ohne Modell aus ("Des Weiteren" → "Außerdem", "essenzielle Rolle" → "große Rolle"). Eine Reparatur zählt nur, wenn der Satz danach besser ist, nichts verliert und keinen neuen Zusammenhang behauptet.
-4. Fehlt eine Zahl, Quelle oder ganze Aussage, oder ist etwas erfunden oder verrutscht, kommt der Originalsatz zurück und wird noch einmal einzeln umformuliert.
-5. Sind die Sätze zu gleich lang, legt die App zwei Nachbarn zusammen oder teilt den längsten.
-
-Die Statuszeile zeigt den Fortschritt ("Absatz 3 von 6") und am Ende, wie oft eingegriffen wurde. Was danach noch fehlt, erfunden oder kaum verändert ist, steht rot unter den Textfeldern.
+Bis Version 2.1 schrieb die App ganze Absätze um. Das klang freier, ließ aber manchmal Aussagen weg. Zum Vergleichen geht das ohne Oberfläche weiter mit `--absatzweise`.
 
 Nicht erkannt werden verdrehte Zusammenhänge ohne Signalwort ("das Konzept begrenzt die Dichte" statt "die Verordnung schreibt sie vor"), erfundene Teilsätze in sonst passenden Sätzen und Wiederholungen mit ganz anderen Worten. Ein Satz, der fast nur aus Synonymen besteht, kann umgekehrt fälschlich als "ohne Grundlage" gemeldet werden. Vor allem bei Uni-Texten die Ausgabe gegen das Original lesen.
 
@@ -104,8 +99,8 @@ Nicht erkannt werden verdrehte Zusammenhänge ohne Signalwort ("das Konzept begr
 Für Uni-Texte gilt: Direkte Zitate und Quellenangaben bleiben Zeichen für Zeichen, wie sie sind.
 
 - **Zitate** in „…“, »…« oder "…" und **Quellenangaben** in Klammern ersetzt die App vor dem Umschreiben durch Platzhalter (⟦Za⟧, ⟦Qa⟧). Das Modell sieht sie gar nicht und kann sie weder umformulieren noch übersetzen; danach setzt die App sie wieder ein. Fehlt ein Platzhalter, kommt der Originalsatz zurück.
-- Erkannt werden Angaben mit und ohne "vgl.", mit Jahr oder "o. J.", auch mehrere in einer Klammer: "(Grösel, 2007, S. 94)", "(vgl. Britannica Editors, o. J.)", "(vgl. Koch, 1993, S. 31; Semper, 1904, S. 323 f.)".
-- **Zuschreibungen** bleiben: Nennt ein Satz den Autor im Fließtext ("Nach Koch …", "Tsuboi verweist …"), muss der Name auch in der Umformulierung stehen, sonst wird aus der Wiedergabe eine eigene Behauptung. Indirekte Rede bleibt im Konjunktiv ("Eine Drehscheibe biete …").
+- Erkannt werden Angaben mit und ohne "vgl.", mit Jahr oder "o. J.", auch mehrere in einer Klammer: "(Hofer, 2007, S. 94)", "(vgl. Lexikon der Mühlen, o. J.)", "(vgl. Weidner, 1993, S. 31; Tanaka, 2008, S. 91 f.)".
+- **Zuschreibungen** bleiben: Nennt ein Satz den Autor im Fließtext ("Nach Weidner …", "Tanaka verweist …"), muss der Name auch in der Umformulierung stehen, sonst wird aus der Wiedergabe eine eigene Behauptung. Indirekte Rede bleibt im Konjunktiv ("Ein Wasserrad biete …").
 - **Überschriften** wie "2.1 Vorformen in der Antike" bleiben stehen, auch wenn Absätze nur mit einfachem Zeilenumbruch getrennt sind (wie beim Kopieren aus Word). Die Zeilenstruktur der Ausgabe entspricht dem Original.
 - **Hinweise zum Original:** Eine nicht geschlossene Klammer oder ein doppelter Satz im Original wird gemeldet, aber nicht verändert.
 
@@ -167,22 +162,23 @@ Die App liegt dann in `target/release/` (`Humanizer.exe` bzw. `Humanizer`). Unte
 Ohne Oberfläche, etwa für Skripte:
 
 ```
-Humanizer umschreiben text.txt --stil Akademisch [--modell gemma3:12b] [--vorlage Mitgeliefert|Meine Texte|Aus] [--seed 1]
+Humanizer umschreiben text.txt --stil Akademisch [--modell gemma3:12b] [--vorlage Mitgeliefert|"Meine Texte"|Aus] [--seed 1] [--docx ziel.docx] [--absatzweise]
+Humanizer einrichten [--modell gemma3:12b] [--plan]  # wie beim ersten Start; --plan zeigt nur, was passieren würde
+Humanizer trainingspaare paare.jsonl [--saetze] [--ziel train.jsonl]
 Humanizer korpus [--roh] ordner_oder_dateien …      # bereinigte Absätze als JSONL
 Humanizer --selftest ergebnis.json                  # prüft die fertige exe
 ```
 
 ## Aufbau
 
-Bis Version 1 war die App ein Python-Programm (Tkinter, PyInstaller, 20,5 MB). Seit Version 2 ist sie in Rust geschrieben: eine Datei, ca. 11 MB, startet sofort, und Virenscanner schlagen seltener fälschlich an.
+Bis Version 1 war die App ein Python-Programm (Tkinter, PyInstaller, 20,5 MB). Seit Version 2 ist sie in Rust geschrieben: eine Datei, ca. 13 MB, startet sofort, und Virenscanner schlagen seltener fälschlich an.
 
 - `core/`: alles ohne Oberfläche. Text in Absätze zerlegen, Zitate und Quellen versiegeln, Baupläne, Prüfungen und Reparaturen, Word- und PDF-Leser, Ollama-Client, Netz-Allowlist, Update mit Prüfsumme, Bereinigung eigener Texte, BM25-Suche, Trainingspaare.
 - `app/`: die Oberfläche (egui) und die Befehle ohne Oberfläche. Die mitgelieferten Beispieltexte stecken komprimiert (Brotli) in der exe.
-- `referenz/`: die letzte Python-Version, eingefroren. Sie ist der Maßstab für die Rust-Fassung.
 - `training/`: eigenes Stilmodell trainieren (siehe unten).
-- `werkzeuge/`: Testreihe, Netzwerk-Nachweis, Ollama-Attrappen, Erzeugung der Beispieltexte.
+- `werkzeuge/`: Testreihe, Netzwerk-Nachweis, Ollama-Attrappe, Trainingspaare, Erzeugung der Beispieltexte. Auch das ist Rust. Python sind nur noch `training/trainieren.py`, das Notebook und `training/paare_bauen.py` für die KI-Fassungen auf Kaggle: Die laufen mit PyTorch.
 
-**Gleich wie das Original, nachgewiesen:** `werkzeuge/orakel.py` ruft jede Funktion der Python-Referenz mit 22.899 Eingaben auf; die Rust-Fassung muss jede Ausgabe Byte für Byte treffen (`core/tests/orakel.rs`). Dazu spielt `core/tests/wiedergabe.rs` 48 komplette Umschreib-Läufe ab: Die Rust-App muss dieselben Anfragen in derselben Reihenfolge an das Modell schicken und dasselbe Ergebnis liefern. Damit das bis auf die letzte Stelle klappt, sind Pythons `difflib.SequenceMatcher` und sein Zufallsgenerator (Mersenne Twister) exakt nachgebaut.
+**Gleich wie das Original, nachgewiesen:** Jede Funktion der letzten Python-Version wurde mit 22.815 Eingaben aufgerufen und das Ergebnis aufgezeichnet; die Rust-Fassung muss jede Ausgabe Byte für Byte treffen (`core/tests/orakel.rs`). Dazu spielt `core/tests/wiedergabe.rs` 48 komplette Umschreib-Läufe ab: Die Rust-App muss dieselben Anfragen in derselben Reihenfolge an das Modell schicken und dasselbe Ergebnis liefern. Damit das bis auf die letzte Stelle klappt, sind Pythons `difflib.SequenceMatcher` und sein Zufallsgenerator (Mersenne Twister) exakt nachgebaut.
 
 **Abhängigkeiten,** bewusst wenige:
 
@@ -201,11 +197,11 @@ Bis Version 1 war die App ein Python-Programm (Tkinter, PyInstaller, 20,5 MB). S
 
 ## Eigenes Stilmodell trainieren
 
-Stilvorlagen wirken mit jedem Modell sofort. Wer weiter gehen will, trainiert gemma3 auf echte Fachtexte nach: Der Ordner `training/` baut aus PDFs und Word-Dateien Trainingspaare "KI-Fassung → Original" im exakt gleichen Format, in dem die App das Modell anspricht, trainiert mit QLoRA und bindet das Ergebnis als `emils-stil` in Ollama ein. Für gemma3:12b braucht das eine NVIDIA-Grafikkarte mit mindestens 12 GB oder eine kostenlose GPU auf Kaggle. Anleitung: [`training/LIESMICH.md`](training/LIESMICH.md). Trainingsdaten und Modell bleiben bei dir und gehören nicht ins Repo (`training/privat/` ist ausgeschlossen).
+Stilvorlagen wirken mit jedem Modell sofort. Wer weiter gehen will, trainiert gemma3 auf echte Fachtexte nach: Der Ordner `training/` baut aus PDFs und Word-Dateien Trainingspaare "KI-Fassung → Original" in dem Format, in dem die App das Modell Satz für Satz anspricht, trainiert mit QLoRA und bindet das Ergebnis als `emils-stil` in Ollama ein. Für gemma3:12b braucht das eine NVIDIA-Grafikkarte mit mindestens 12 GB oder eine kostenlose GPU auf Kaggle. Anleitung: [`training/LIESMICH.md`](training/LIESMICH.md). Trainingsdaten und Modell bleiben bei dir und gehören nicht ins Repo (`training/privat/` ist ausgeschlossen).
 
 ## Testreihe: so gut ist der Stand gemessen
 
-In `werkzeuge/testtexte/` liegen sieben Texte zu Event-Engineering-Themen (Nachhaltigkeit, Technikgeschichte, Sponsoring, Zeitplanung, Kaffeekultur, Bühnenversenkung, Verfolgerscheinwerfer), sechs akademisch, einer locker. Der sechste ist wie ein Uni-Kapitel gebaut: nummerierte Überschriften, einfache Zeilenumbrüche, direkte Zitate auf Deutsch und Englisch, Quellenangaben mit und ohne "vgl.", "o. J.", Autoren im Fließtext und indirekte Rede. Der siebte ist eine ganze Projektarbeit mit Deckblatt, Inhaltsverzeichnis, Platzhaltern, Literaturverzeichnis, Internetquellen und Anhang. Alle Quellenangaben und Inhalte darin sind erfunden. `werkzeuge/testreihe.py` schreibt jeden Text um und prüft das Ergebnis gegen feste Kriterien:
+In `werkzeuge/testtexte/` liegen sieben Texte zu Event-Engineering-Themen (Nachhaltigkeit, Technikgeschichte, Sponsoring, Zeitplanung, Kaffeekultur, Bühnenversenkung, Verfolgerscheinwerfer), sechs akademisch, einer locker. Der sechste ist wie ein Uni-Kapitel gebaut: nummerierte Überschriften, einfache Zeilenumbrüche, direkte Zitate auf Deutsch und Englisch, Quellenangaben mit und ohne "vgl.", "o. J.", Autoren im Fließtext und indirekte Rede. Der siebte ist eine ganze Projektarbeit mit Deckblatt, Inhaltsverzeichnis, Platzhaltern, Literaturverzeichnis, Internetquellen und Anhang. Alle Quellenangaben und Inhalte darin sind erfunden. Der Befehl `testreihe` schreibt jeden Text um und prüft das Ergebnis gegen feste Kriterien:
 
 | Kriterium | Grenze |
 |---|---|
@@ -236,7 +232,7 @@ In `werkzeuge/testtexte/` liegen sieben Texte zu Event-Engineering-Themen (Nachh
 
 Die Prüfungen auf Füllsätze, Echos, Kommasätze und doppelte Satzhälften sind an rund 5.500 echten Menschentexten aus `beispieltexte/` geeicht: Dort schlagen sie in höchstens 1 bis 2 % der Texte an.
 
-**Aktuelle Messung (Version 2.0, Dezember 2026): Rust-App 2 von 21, Python-Referenz 3 von 21.** `gemma3:12b` (Q4_K_M, llama.cpp ohne Grafikkarte, temperature 1.0 wie bei Ollama), sieben Texte, je drei Läufe, beide Fassungen unter denselben Bedingungen auf GitHub Actions ([`testreihe.yml`](.github/workflows/testreihe.yml), Ergebnis im Branch `testreihe-ergebnis`). Das Ziel von 8 von 10 ist klar verfehlt. Das liegt am 12B-Modell, nicht an der App.
+**Letzte Messung (Version 2.0, Dezember 2026, noch mit ganzen Absätzen statt Satz für Satz): Rust-App 2 von 21, Python-Referenz 3 von 21.** `gemma3:12b` (Q4_K_M, llama.cpp ohne Grafikkarte, temperature 1.0 wie bei Ollama), sieben Texte, je drei Läufe, beide Fassungen unter denselben Bedingungen auf GitHub Actions ([`testreihe.yml`](.github/workflows/testreihe.yml), Ergebnis im Branch `testreihe-ergebnis`). Das Ziel von 8 von 10 ist klar verfehlt. Das liegt am 12B-Modell, nicht an der App.
 
 | Text | Rust | Python |
 |---|---|---|
@@ -250,7 +246,7 @@ Die Prüfungen auf Füllsätze, Echos, Kommasätze und doppelte Satzhälften sin
 
 Häufigste Gründe, in beiden Fassungen gleich verteilt: Sätze kaum verändert (je 9 Läufe), Wiederholungen, fehlende Aussagen, hinzugedichtete Teilsätze, Floskeln.
 
-Warum Rust und Python nicht wortgleich abschneiden, obwohl die Rust-App nachweislich dieselben Anfragen stellt (über alle sieben Texte 362 von 362 Anfragen identisch, siehe `werkzeuge/fehlermodell.py`): Die Jobs laufen auf verschiedenen GitHub-Rechnern. Auf einer anderen CPU rundet llama.cpp anders, und bei temperature 1.0 zieht das Modell dann andere Wörter. Beim Kaffeetext bekommen beide Fassungen schon in Anfrage 1 denselben Prompt (1408 Tokens) und erhalten verschieden lange Antworten. Wo beide Jobs auf gleich schnellen Rechnern liefen (Technikgeschichte), sind alle 126 Anfragen und Antworten identisch. Der Unterschied von einem Lauf ist also Zufall, kein Fehler im Port.
+Warum Rust und Python nicht wortgleich abschneiden, obwohl die Rust-App nachweislich dieselben Anfragen stellt (über alle sieben Texte 362 von 362 Anfragen identisch): Die Jobs laufen auf verschiedenen GitHub-Rechnern. Auf einer anderen CPU rundet llama.cpp anders, und bei temperature 1.0 zieht das Modell dann andere Wörter. Beim Kaffeetext bekommen beide Fassungen schon in Anfrage 1 denselben Prompt (1408 Tokens) und erhalten verschieden lange Antworten. Wo beide Jobs auf gleich schnellen Rechnern liefen (Technikgeschichte), sind alle 126 Anfragen und Antworten identisch. Der Unterschied von einem Lauf ist also Zufall, kein Fehler im Port.
 
 Was in allen 42 Läufen hält: Deckblatt, Verzeichnisse und Platzhalter bleiben wortgleich. Es gibt keine verschachtelte Quellenklammer und kein getrenntes Autorenpaar. Kein direktes Zitat und keine Quellenangabe wird verändert oder erfunden, keine Überschrift verändert.
 
@@ -263,10 +259,10 @@ Ein echter Lauf eines Nutzers liegt als fester Prüffall in `werkzeuge/pruefaell
 Selbst laufen lassen, zum Beispiel mit dem 24b-Modell (dauert je nach Rechner eine bis mehrere Stunden):
 
 ```
-python werkzeuge/testreihe.py --exe target/release/Humanizer --model mistral-small3.2:24b
+cargo run --release -p humanizer-werkzeuge -- testreihe --exe target/release/Humanizer --model mistral-small3.2:24b
 ```
 
-Ohne `--exe` läuft die eingefrorene Python-Referenz. Auf GitHub startet der Workflow **Testreihe** dieselbe Prüfung mit gemma3:12b auf GitHubs Rechnern, alle sieben Texte parallel.
+Ohne `--exe` läuft das frühere Umschreiben ganzer Absätze. Auf GitHub startet der Workflow **Testreihe** dieselbe Prüfung mit gemma3:12b auf GitHubs Rechnern, alle sieben Texte parallel.
 
 Was die Testreihe nicht sieht: inhaltlich verdrehte Aussagen ohne Signalwort (aus "1888 folgte das Burgtheater" wird "1888 entstand das Burgtheater", aus "die meisten Opernhäuser hatten mindestens zwei Versenkungen" wird "mindestens zwei Opernhäuser hatten Versenkungen") und Umschreibungen, die mit anderen Wörtern etwas dazudichten. Je dichter ein Absatz mit Quellen und Jahreszahlen ist, etwa in einer Quellenkritik, desto häufiger passiert das. Bei Uni-Texten die Ausgabe immer gegen das Original lesen.
 
@@ -276,7 +272,7 @@ Was die Testreihe nicht sieht: inhaltlich verdrehte Aussagen ohne Signalwort (au
 cargo test --release
 ```
 
-Die Tests brauchen kein installiertes Modell: Unit-Tests, Orakel (22.899 Vergleiche mit der Python-Referenz) und Wiedergabe (48 komplette Läufe gegen aufgezeichnete Modellantworten). Die Python-Referenz hat ihre eigenen Tests: `pytest -k "not app_" referenz/test_humanizer.py`.
+Die Tests brauchen kein installiertes Modell: Unit-Tests, Orakel (22.815 Vergleiche mit der letzten Python-Version), Wiedergabe (48 komplette Läufe gegen aufgezeichnete Modellantworten) und die Tests der Python-Version, übertragen nach Rust (`core/tests/referenztests.rs`).
 
 Bei jedem Pull Request und jedem Stand auf `main` prüft GitHub:
 - Formatierung, Clippy, alle Tests,

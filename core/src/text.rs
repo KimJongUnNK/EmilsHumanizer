@@ -46,6 +46,8 @@ fn div(a: usize, b: usize) -> f64 {
 }
 
 crate::re!(SENT_SPLIT, r#"(?<=[.!?…])\s+"#);
+// "Als J. den Titel wählte", "Mehmed II. am 29. Mai": Einzelbuchstaben und römische Zahlen beenden keinen Satz.
+crate::re!(INITIAL, r#"\b([A-ZÄÖÜ]|[IVX]{2,})\.(?=\s+[A-Za-zÄÖÜäöüß])"#);
 crate::re!(WS, r#"\s+"#);
 crate::re!(NONSPACE, r#"\S+"#);
 
@@ -53,13 +55,14 @@ crate::re!(NONSPACE, r#"\S+"#);
 
 pub fn _mask(text: &str) -> String {
     let t = ABBREVIATIONS.sub_fn(text, |m| m.g(1).replace('.', ""));
-    NUMBER_DOT.sub(&t, r"\1")
+    INITIAL.sub(&NUMBER_DOT.sub(&t, r"\1"), r"\1")
 }
 
 pub fn raw_sentences(text: &str) -> Vec<String> {
     let keep = "\u{2024}";
     let masked = ABBREVIATIONS.sub_fn(text, |m| m.as_str().replace('.', keep));
     let masked = NUMBER_DOT.sub_fn(&masked, |m| format!("{}{}", m.g(1), keep));
+    let masked = INITIAL.sub_fn(&masked, |m| format!("{}{}", m.g(1), keep));
     SENT_SPLIT
         .split(py::strip(&masked))
         .into_iter()
@@ -1460,6 +1463,33 @@ pub fn drop_repeats(parts: &[String]) -> Vec<String> {
 crate::re!(SPACE_PUNCT6, r#"\s+([.,;:!?])"#);
 crate::re!(WORDCHAR, r#"\w"#);
 
+// Nach diesen Wörtern (oder einem Doppelpunkt) fehlt etwas, wenn das Zitat dahinter gestrichen wird.
+crate::re!(
+    NEEDS_QUOTE,
+    r#"(?::|\b(?:der|die|das|dem|den|des|ein|eine|einem|einen|einer|eines|als|wie|in|im|von|vom|mit|für|zu|zum|zur|durch|unter|titel|begriff|name|namen|wort|satz|ist|sind|war|heißt|hieß|heißen|lautet|lautete|nennt|nannte|nennen|sagt|sagte|sagen|schreibt|schrieb|schreiben|betont|betonte|betonen|erklärt|erklärte|meint|meinte|spricht|sprach|bezeichnet|bezeichnete))\s*$"#,
+    i
+);
+crate::re!(STARTS_WORD, r#"^\w"#);
+
+/// Streicht einen schon gesetzten Platzhalter. Ein Zitat bleibt stehen, wenn der Satz ohne es eine Lücke hätte.
+pub fn _drop_token(sentence: &str, token: &str) -> String {
+    let pat = format!(
+        r"(?:\s*,)?(?:\s+(?:und|sowie|bzw\.|oder))?\s*\[?\s*{}\s*\]?\s*",
+        rx::escape(token)
+    );
+    rx::dynamic(&pat, false).sub_fn(sentence, |m| {
+        let after = &sentence[m.end()..];
+        let inside = STARTS_WORD.is_match(after);
+        if token.starts_with("⟦Z") && (inside || NEEDS_QUOTE.is_match(&sentence[..m.start()])) {
+            m.as_str().to_string()
+        } else if inside || after.starts_with('⟦') {
+            " ".to_string()
+        } else {
+            String::new()
+        }
+    })
+}
+
 pub fn dedupe_tokens(parts: &[String]) -> Vec<String> {
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut out = Vec::new();
@@ -1467,11 +1497,7 @@ pub fn dedupe_tokens(parts: &[String]) -> Vec<String> {
         let mut sentence = sentence.clone();
         for token in py::unique(TOKEN.findall(&sentence)) {
             if seen.contains(&token) {
-                let pat = format!(
-                    r"(?:\s*,)?(?:\s+(?:und|sowie|bzw\.|oder))?\s*\[?\s*{}\s*\]?",
-                    rx::escape(&token)
-                );
-                sentence = rx::dynamic(&pat, false).sub_fn(&sentence, |_| String::new());
+                sentence = _drop_token(&sentence, &token);
             }
             seen.insert(token);
         }
@@ -1749,6 +1775,75 @@ pub fn chunks(paragraph: &str) -> Vec<String> {
 
 pub fn needs_rewrite(paragraph: &str) -> bool {
     wc(paragraph) >= 12 && sentences(paragraph).len() >= 2
+}
+
+crate::re!(
+    BESCHRIFTUNG,
+    r#"^(?:Abb(?:ildung)?|Tab(?:elle)?|Quelle|Bild|Formel|Anm(?:erkung)?|Hinweis|Fig(?:ure)?)\b[^A-Za-zÄÖÜäöü]*[\d.:]|^[A-ZÄÖÜ][a-zäöüß]+\s+\d+(?:\.\d+)*\s*:|^(?:Eigene|Quelle der|Darstellung nach)\s+(?:Darstellung|Abbildung|Aufnahme|Foto)|^(?:\(?[A-Za-z]\)|\(?\d+[.)]|[IVXLC]+\.)\s"#
+);
+
+// "Müller, A. (2001). Bühnentechnik. Berlin." oder "Vgl. Müller 2001, S. 12."
+crate::re!(
+    NACHWEIS,
+    r#"^(?:[A-ZÄÖÜ][\w'’-]+,\s+[A-ZÄÖÜ]|(?:Vgl|Ebd|Siehe|Zit|So auch|Dazu auch|Näher dazu|Ausführlich dazu|DIN|EN|ISO|VDI|DGUV|ÖNORM)\b|[A-ZÄÖÜ][\w'’-]+(?:\s?/\s?[A-ZÄÖÜ][\w'’-]+)*\s*\(?(?:1[4-9]|20)\d\d[a-z]?\)?\s*[,:.])"#
+);
+// "Friedrich Muster: Handbuch der Riemen, Band 1, Beispiel Verlag, Berlin 1929."
+crate::re!(
+    BUCHTITEL,
+    r#"\b(?:Verlag|Hrsg|Aufl(?:age)?|Bd|Band|ISBN|DOI)\b[^()]*\b(?:1[4-9]|20)\d\d\b|^[^.!?()]{3,60}:\s[^()]*,\s[^(),]*\b(?:1[4-9]|20)\d\d\.$"#
+);
+// "Ich erkläre hiermit, dass ich die Arbeit selbstständig verfasst habe."
+crate::re!(
+    ERKLAERUNG,
+    r#"\b(?:erkläre|versichere|bestätige)\b[^.]*\b(?:ich|hiermit|eidesstattlich)\b|\b(?:[Ii]ch|[Hh]iermit)\b[^.]*\b(?:erkläre|versichere|bestätige)\b"#
+);
+
+/// Ein Absatz aus einem einzigen richtigen Satz. Satz für Satz geht auch der, ein ganzer Absatz braucht mindestens zwei.
+/// Bildunterschriften, Literaturangaben, Stichpunkte und Überschriften bleiben.
+pub fn einzelner_satz(paragraph: &str) -> bool {
+    let text = py::strip(paragraph);
+    wc(text) >= 8
+        && text.ends_with(['.', '!'])
+        && py::first_char(text).is_some_and(|c| c.is_uppercase())
+        && sentences(text).len() == 1
+        && !BUCHTITEL.is_match(text)
+        && !ERKLAERUNG.is_match(text)
+        && !BESCHRIFTUNG.is_match(text)
+        && !NACHWEIS.is_match(text)
+}
+
+#[cfg(test)]
+mod einzelsatz_tests {
+    use super::einzelner_satz;
+
+    #[test]
+    fn nur_richtige_saetze() {
+        assert!(einzelner_satz(
+            "Der Motor treibt über einen langen Riemen die schwere Scheibe an."
+        ));
+        for bleibt in [
+            "Der Motor treibt die Scheibe an.",
+            "Abbildung 3: Der Motor treibt über einen langen Riemen die schwere Scheibe an.",
+            "Tabelle 1 zeigt den Aufbau der Anlage mit allen Motoren und Riemen.",
+            "Aufbau und Funktion der Anlage mit allen Motoren und Riemen",
+            "- der Motor treibt über einen langen Riemen die schwere Scheibe an.",
+            "Müller, Anton (2001), Handbuch der Riemen und Scheiben für den Alltag, Berlin.",
+            "Vgl. Müller und Maier 2001 zum Aufbau der Riemen und Scheiben.",
+            "Der Motor treibt den Riemen an. Der Riemen bewegt danach die schwere Scheibe.",
+            "Friedrich Muster: Handbuch der Riemen, Band 1, Beispiel Verlag, München und Berlin 1929.",
+            "Müller/Maier (2001), Handbuch der Riemen und Scheiben für den Alltag, Berlin.",
+            "DIN EN 1234-1 (2010-12), Riemen und Scheiben, Teil 1: Grundlagen, Berlin.",
+            "So auch Müller 2001, S. 45, mit weiteren Angaben zum Aufbau der Riemen.",
+            "Schaubild 2: Der Motor treibt über einen langen Riemen die schwere Scheibe an.",
+            "Eigene Darstellung nach den Angaben des Herstellers der Riemen und Scheiben.",
+            "A) Der Motor treibt über einen langen Riemen die schwere Scheibe an.",
+            "II. Der Motor treibt über einen langen Riemen die schwere Scheibe an.",
+            "Welche Rolle spielt der lange Riemen für den Antrieb der schweren Scheibe?",
+            "Ich erkläre hiermit, dass ich die vorliegende Arbeit selbstständig verfasst habe.",
+        ] {
+            assert!(!einzelner_satz(bleibt), "{bleibt}");
+        }
+    }
 }
 
 // --- Zahlen, Stämme, Verknüpfungen -------------------------------------------------------------------------------
@@ -2280,10 +2375,21 @@ pub fn aligned_blocks(source: &str, result: &str) -> Vec<(usize, String, String)
 }
 
 pub fn rewritten_pairs(source: &str, result: &str) -> Vec<(String, String)> {
+    paare(source, result, |a, _| needs_rewrite(a))
+}
+
+/// Wie [`rewritten_pairs`], dazu die Absätze aus einem einzigen Satz, die sich geändert haben.
+pub fn geaenderte_paare(source: &str, result: &str) -> Vec<(String, String)> {
+    paare(source, result, |a, b| {
+        needs_rewrite(a) || einzelner_satz(a) && a != b
+    })
+}
+
+fn paare(source: &str, result: &str, zaehlt: impl Fn(&str, &str) -> bool) -> Vec<(String, String)> {
     let skip = protected_blocks(&split_blocks(source).0);
     aligned_blocks(source, result)
         .into_iter()
-        .filter(|(i, a, _)| !skip.contains(i) && needs_rewrite(a))
+        .filter(|(i, a, b)| !skip.contains(i) && zaehlt(a, b))
         .map(|(_, a, b)| (a, b))
         .collect()
 }
@@ -2294,7 +2400,7 @@ pub fn warnings(source: &str, result: &str, qualifiers: Option<&[String]>, stric
     if !hints.is_empty() {
         parts.push(format!("Im Original gefunden: {}", hints.join("; ")));
     }
-    let mut pairs = rewritten_pairs(source, result);
+    let mut pairs = geaenderte_paare(source, result);
     if pairs.is_empty() {
         pairs = paragraphs(source)
             .into_iter()

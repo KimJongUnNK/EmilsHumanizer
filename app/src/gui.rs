@@ -17,11 +17,11 @@ use humanizer_core::consts::{
 };
 use humanizer_core::ollama::{self, Ollama, OllamaError};
 use humanizer_core::pipeline::{self, ModelError};
+use humanizer_core::setup::{self, SetupError, Step};
 use humanizer_core::{docs, net, py, store, text, update};
 use serde_json::{json, Value};
 
-const NO_MODEL: &str =
-    "Kein Modell installiert. Klick oben auf \"Modelle …\" und lad eins herunter.";
+const NO_MODEL: &str = "Noch nicht eingerichtet. Klick oben auf \"Einrichten\".";
 const BUSY: &str = "Gerade läuft ein Umschreiben. Danach noch einmal klicken.";
 
 fn hex(c: &str) -> Color32 {
@@ -46,6 +46,13 @@ enum Ev {
     Memory((Option<f64>, Option<f64>)),
     Models(Vec<String>),
     Error(String),
+    /// Eine Aufgabe im Hintergrund ist abgestürzt.
+    Crashed,
+    /// Ollama fehlt (`true`) oder es ist da, hat aber kein Modell.
+    NeedsSetup(bool),
+    SetupStep(Step),
+    SetupDone(Vec<String>),
+    SetupFailed(SetupError),
     Progress(usize, usize),
     Result(Box<Done>),
     Cancelled,
@@ -70,6 +77,17 @@ struct Done {
     qualifiers: Vec<String>,
     sources: Vec<String>,
     blocks: Vec<(String, String)>,
+}
+
+/// Zustand der automatischen Einrichtung.
+#[derive(Default)]
+struct Setup {
+    open: bool,
+    ollama_missing: bool,
+    /// Läuft gerade: was passiert.
+    step: Option<Step>,
+    problem: String,
+    cancel: Arc<AtomicBool>,
 }
 
 enum Confirm {
@@ -116,6 +134,7 @@ pub struct App {
     models_open: bool,
     connections_open: bool,
     confirm: Option<Confirm>,
+    setup: Setup,
     logo: egui::TextureHandle,
     /// Geladene Word-Datei: Daraus schreibt "Als Word speichern" eine umgeschriebene Kopie.
     docx_path: Option<std::path::PathBuf>,
@@ -192,6 +211,7 @@ impl App {
             models_open: false,
             connections_open: false,
             confirm: None,
+            setup: Setup::default(),
             logo: cc.egui_ctx.load_texture(
                 "logo",
                 egui::ColorImage::from_rgba_unmultiplied(
@@ -208,7 +228,9 @@ impl App {
             std::thread::spawn(move || {
                 let _ = tx.send(Ev::Memory(ollama::system_memory()));
                 let _ = tx.send(match client.ensure(15) {
+                    Ok(m) if m.is_empty() => Ev::NeedsSetup(false),
                     Ok(m) => Ev::Models(m),
+                    Err(OllamaError::NotInstalled(_)) => Ev::NeedsSetup(true),
                     Err(e) => Ev::Error(e.to_string()),
                 });
                 ctx.request_repaint();
@@ -221,7 +243,11 @@ impl App {
     fn spawn(&self, work: impl FnOnce(&Sender<Ev>) + Send + 'static) {
         let (tx, ctx) = (self.tx.clone(), self.ctx.clone());
         std::thread::spawn(move || {
-            work(&tx);
+            // Stürzt eine Aufgabe ab, muss die Oberfläche es erfahren, sonst wartet sie ewig.
+            let lauf = std::panic::AssertUnwindSafe(|| work(&tx));
+            if std::panic::catch_unwind(lauf).is_err() {
+                let _ = tx.send(Ev::Crashed);
+            }
             ctx.request_repaint();
         });
     }
@@ -283,8 +309,46 @@ impl App {
                 self.clearing = false;
                 self.busy = false;
             }
+            Ev::Crashed => {
+                (self.busy, self.clearing, self.updating) = (false, false, false);
+                self.pulling = None;
+                let text = "Da ist etwas schiefgegangen. Versuch es noch einmal.";
+                if self.setup.step.take().is_some() {
+                    self.setup.problem = text.into();
+                }
+                self.set_status(text, ACCENT);
+            }
+            Ev::NeedsSetup(ollama_missing) => {
+                self.setup.ollama_missing = ollama_missing;
+                self.setup.open = true;
+                self.set_status(NO_MODEL, ACCENT);
+            }
+            Ev::SetupStep(step) => {
+                if step == Step::StartOllama {
+                    self.setup.ollama_missing = false;
+                }
+                self.setup.step = Some(step);
+            }
+            Ev::SetupDone(models) => {
+                self.setup = Setup::default();
+                self.set_models(models);
+                self.remember();
+                self.set_status(
+                    "Fertig eingerichtet. Text einfügen und Umschreiben klicken (oder Strg+Enter).",
+                    GOOD,
+                );
+            }
+            Ev::SetupFailed(e) => {
+                self.setup.step = None;
+                self.setup.problem = e.to_string();
+            }
             Ev::Progress(done, total) => {
-                self.set_status(format!("Schreibe um … Absatz {done} von {total}"), MUTED)
+                let text = if done > total {
+                    format!("Prüfe jeden Satz … Absatz {} von {total}", done - total)
+                } else {
+                    format!("Schreibe um … Absatz {done} von {total}")
+                };
+                self.set_status(text, MUTED)
             }
             Ev::Cancelled => {
                 self.busy = false;
@@ -414,7 +478,7 @@ impl App {
         self.input_marks = Marks::default();
         self.warning.clear();
         self.set_status(
-            "Schreibe um … das kann bei langen Texten ein, zwei Minuten dauern.",
+            "Schreibe um … jeder Satz wird einzeln geprüft, bei langen Texten dauert das.",
             MUTED,
         );
         let (model, style, source) = (self.model.clone(), self.style.clone(), self.source.clone());
@@ -434,12 +498,16 @@ impl App {
             let mut m = ollama::OllamaModel {
                 ollama: client,
                 model,
+                satzweise: true,
             };
+            let mut pruefer = m.pruefer();
             let mut run = pipeline::Run {
                 model: &mut m,
                 rng: humanizer_core::mt::PyRandom::from_entropy(),
                 cancel,
                 index,
+                satzweise: true,
+                pruefer: pruefer.as_mut().map(|p| p as &mut dyn pipeline::Model),
             };
             let progress_tx = tx.clone();
             let result = pipeline::humanize_checked(
@@ -658,6 +726,39 @@ impl App {
         });
     }
 
+    fn start_setup(&mut self) {
+        if self.setup.step.is_some() || self.pulling.is_some() {
+            return;
+        }
+        self.setup.step = Some(Step::Check);
+        self.setup.problem.clear();
+        let cancel = Arc::new(AtomicBool::new(false));
+        self.setup.cancel = cancel.clone();
+        let memory = self.memory;
+        let (client, ctx) = (self.ollama.clone(), self.ctx.clone());
+        self.spawn(move |tx| {
+            let mut last = None;
+            let step_tx = tx.clone();
+            // Gleich nach dem Start ist der Speicher noch nicht gemessen, dann käme das kleinste Modell heraus.
+            let (ram, vram) = match memory {
+                (None, None) => ollama::system_memory(),
+                bekannt => bekannt,
+            };
+            let model = setup::recommended_model(ram, vram);
+            let result = setup::run(&client, model, &cancel, &mut |step| {
+                if last.as_ref() != Some(&step) {
+                    last = Some(step.clone());
+                    let _ = step_tx.send(Ev::SetupStep(step));
+                    ctx.request_repaint();
+                }
+            });
+            let _ = tx.send(match result {
+                Ok(models) => Ev::SetupDone(models),
+                Err(e) => Ev::SetupFailed(e),
+            });
+        });
+    }
+
     fn stop_pull(&mut self) {
         if let Some(name) = self.pulling.clone() {
             self.cancel_pull.store(true, Ordering::Relaxed);
@@ -735,7 +836,10 @@ impl App {
     fn install_update(&mut self, new: PathBuf) {
         let result = std::env::current_exe().and_then(|exe| {
             update::swap_executable(&exe, &new)?;
-            std::process::Command::new(&exe).spawn().map(|_| ())
+            std::process::Command::new(&exe)
+                .arg(crate::instance::AFTER_UPDATE)
+                .spawn()
+                .map(|_| ())
         });
         match result {
             Ok(()) => self.ctx.send_viewport_cmd(egui::ViewportCommand::Close),
@@ -940,7 +1044,7 @@ impl eframe::App for App {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Enter)) {
             self.run();
         }
-        if self.pulling.is_some() || self.busy || self.updating {
+        if self.pulling.is_some() || self.busy || self.updating || self.setup.step.is_some() {
             ctx.request_repaint_after(Duration::from_millis(250));
         }
 
@@ -994,6 +1098,9 @@ impl eframe::App for App {
                 });
             });
 
+        if self.setup.open {
+            self.setup_dialog(&ctx);
+        }
         if self.models_open {
             self.models_window(&ctx);
         }
@@ -1029,6 +1136,12 @@ impl App {
                         ui.selectable_value(&mut self.model, m.clone(), m);
                     }
                 });
+            if self.installed.is_empty() && self.url_problem.is_none() {
+                let go = egui::Button::new(RichText::new("Einrichten").color(Color32::WHITE));
+                if ui.add(go.fill(hex(ACCENT))).clicked() {
+                    self.setup.open = true;
+                }
+            }
             if ui.add(button("Modelle …")).clicked() {
                 self.models_open = true;
             }
@@ -1176,6 +1289,98 @@ impl App {
         });
     }
 
+    fn setup_dialog(&mut self, ctx: &egui::Context) {
+        let model = setup::recommended_model(self.memory.0, self.memory.1);
+        let size = setup::model_size(model).unwrap_or(0.0);
+        let (mut start, mut close) = (false, false);
+        egui::Modal::new(egui::Id::unique("einrichten")).show(ctx, |ui| {
+            ui.set_width(480.0);
+            ui.label(
+                RichText::new("EINRICHTEN")
+                    .font(FontId::new(22.0, FontFamily::Name("black".into()))),
+            );
+            ui.add_space(8.0);
+            if let Some(step) = &self.setup.step {
+                let (text, percent) = match step {
+                    Step::Check => ("Prüfe, was schon da ist …".to_string(), None),
+                    Step::DownloadOllama(p) => (format!("Lade Ollama … {p} %"), Some(*p)),
+                    Step::InstallOllama => {
+                        ("Installiere Ollama … das dauert ein paar Minuten.".into(), None)
+                    }
+                    Step::StartOllama => ("Starte Ollama …".into(), None),
+                    Step::DownloadModel(name, p) => (format!("Lade {name} … {p} %"), Some(*p)),
+                };
+                let stopping = self.setup.cancel.load(Ordering::Relaxed);
+                ui.label(if stopping { "Breche ab …".into() } else { text });
+                ui.add_space(8.0);
+                match percent {
+                    Some(p) => {
+                        ui.add(egui::ProgressBar::new(p as f32 / 100.0).fill(hex(ACCENT)));
+                    }
+                    None => {
+                        ui.spinner();
+                    }
+                }
+                ui.add_space(8.0);
+                ui.label(muted("Lass die App so lange offen. Danach kannst du sofort loslegen."));
+                ui.add_space(12.0);
+                let can_stop = !stopping && *step != Step::InstallOllama;
+                if ui.add_enabled(can_stop, button("Abbrechen")).clicked() {
+                    self.setup.cancel.store(true, Ordering::Relaxed);
+                }
+                return;
+            }
+            let what = if self.setup.ollama_missing {
+                format!(
+                    "Einmalig lädt die App zwei Dinge herunter: Ollama (rund 2 GB), das Programm, in dem die KI auf \
+                     deinem Rechner läuft, und das passende Modell {model} ({} GB). Ollama wird dabei installiert.",
+                    gb(size)
+                )
+            } else {
+                format!(
+                    "Ollama ist da. Einmalig lädt die App jetzt noch das passende Modell {model} ({} GB).",
+                    gb(size)
+                )
+            };
+            ui.add(egui::Label::new(what).wrap());
+            ui.add_space(6.0);
+            ui.label(muted(self.machine_text()));
+            ui.add(
+                egui::Label::new(muted(
+                    "Danach läuft alles ohne Internet, deine Texte bleiben auf diesem Rechner. Ein anderes Modell \
+                     kannst du später unter \"Modelle …\" wählen.",
+                ))
+                .wrap(),
+            );
+            if !self.setup.problem.is_empty() {
+                ui.add_space(8.0);
+                let problem = RichText::new(self.setup.problem.clone()).color(hex(ACCENT));
+                ui.add(egui::Label::new(problem).wrap());
+            }
+            ui.add_space(14.0);
+            ui.horizontal(|ui| {
+                let label = if self.setup.problem.is_empty() {
+                    "Einrichten"
+                } else {
+                    "Noch einmal versuchen"
+                };
+                let go = egui::Button::new(RichText::new(label).font(semi(15.0)).color(Color32::WHITE))
+                    .fill(hex(ACCENT))
+                    .min_size(egui::vec2(140.0, 36.0));
+                start = ui.add(go).clicked();
+                close = ui
+                    .add(button("Später").min_size(egui::vec2(0.0, 36.0)))
+                    .clicked();
+            });
+        });
+        if start {
+            self.start_setup();
+        }
+        if close {
+            self.setup.open = false;
+        }
+    }
+
     fn models_window(&mut self, ctx: &egui::Context) {
         let mut open = true;
         let mut action: Option<(String, &'static str)> = None;
@@ -1287,7 +1492,8 @@ impl App {
             .show(ctx, |ui| {
                 ui.label(muted(
                     "Jede Verbindung, die die App in dieser Sitzung aufbauen wollte. Erlaubt sind nur Ollama auf diesem \
-                     Rechner und, wenn du auf Update klickst, GitHub. Alles andere blockiert die App selbst.",
+                     Rechner und GitHub, wenn du auf Update klickst oder die Einrichtung Ollama holt. Alles andere \
+                     blockiert die App selbst.",
                 ));
                 ui.add_space(8.0);
                 let list = net::connections();

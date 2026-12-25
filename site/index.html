@@ -141,6 +141,7 @@ footer nav{gap:20px}
     <a class="neben" href="#funktionen">Funktionen</a>
     <a class="neben" href="#datenschutz">Datenschutz</a>
     <a class="neben" href="#loslegen">Loslegen</a>
+    <a class="neben" href="training.html">Eigenes Modell</a>
     <a href="https://github.com/KimJongUnNK/EmilsHumanizer">GitHub</a>
   </nav>
 </header>
@@ -156,22 +157,22 @@ footer nav{gap:20px}
     </a>
     <a class="knopf" href="https://github.com/KimJongUnNK/EmilsHumanizer">Quellcode ansehen</a>
   </div>
-  <p class="fakten">Windows 10 und 11 · eine Datei, ca. 11 MB · kostenlos und quelloffen (MIT) · braucht <a href="https://ollama.com/download">Ollama</a></p>
+  <p class="fakten">Windows 10 und 11 · eine Datei, ca. 13 MB · kostenlos und quelloffen (MIT) · richtet <a href="https://ollama.com">Ollama</a> und das passende Modell selbst ein</p>
 
   <figure class="bild">
     <img src="bilder/hauptfenster.png" width="1200" height="760" alt="Das Hauptfenster: links der Ausgangstext mit rot markierten Stellen, rechts die umgeschriebene Fassung mit grün markierten Änderungen.">
   </figure>
-  <p class="bildzeile">Echter Lauf mit gemma3:12b, ohne Grafikkarte: KI-Floskeln 12 → 0, Streuung der Satzlängen 0,29 → 0,58, Quellenangaben Zeichen für Zeichen gleich. Was die App danach noch für prüfenswert hält, steht rot darunter. Nichts davon ist geschönt.</p>
+  <p class="bildzeile">Echter Lauf mit gemma3:12b aus Version 2.1. Quellenangaben bleiben Zeichen für Zeichen gleich. Was die App danach noch für prüfenswert hält, steht rot darunter.</p>
 </div>
 
 <section id="funktionen">
   <p class="kicker">Funktionen</p>
   <h2>Nicht nur Wörter tauschen.</h2>
-  <p class="lead">KI-Text erkennt man nicht an einzelnen Wörtern, sondern am Muster: gleich lange Sätze, Floskeln wie "spielt eine entscheidende Rolle", ein Fazit, das niemand bestellt hat. Genau da setzt der Humanizer an.</p>
+  <p class="lead">KI-Text erkennt man nicht an einzelnen Wörtern, sondern am Muster: immer gleicher Satzbau, Floskeln wie "spielt eine entscheidende Rolle", ein Fazit, das niemand bestellt hat. Genau da setzt der Humanizer an.</p>
   <div class="raster">
-    <div class="zelle"><h3>Satzrhythmus wie ein Mensch</h3><p>Kurze Sätze, lange Sätze, mal ein Einschub. Die App plant die Satzlängen nach echten deutschen Texten und prüft danach, ob das Modell sich daran gehalten hat.</p></div>
-    <div class="zelle"><h3>Quellen bleiben, wie sie sind</h3><p>Zitate, Quellenangaben, Zahlen und Daten werden vor dem Umschreiben versiegelt und danach geprüft. Fehlt etwas oder hat sich etwas verändert, wird nachgebessert.</p></div>
-    <div class="zelle"><h3>Prüft sich selbst</h3><p>Floskeln, verdoppelte Sätze, erfundene Aussagen, verlorene Verneinungen: Die App erkennt typische Fehler von Sprachmodellen und lässt die betroffenen Absätze neu schreiben.</p></div>
+    <div class="zelle"><h3>Satz für Satz</h3><p>Die App schreibt jeden Satz einzeln um und vergleicht ihn mit deinem. Fehlt etwas oder kam etwas dazu, versucht sie es neu. Klappt es nicht, bleibt dein alter Satz stehen.</p></div>
+    <div class="zelle"><h3>Quellen bleiben, wie sie sind</h3><p>Zitate, Quellenangaben, Zahlen und Daten werden vor dem Umschreiben versiegelt und danach geprüft. Ein Satz, in dem sich daran etwas geändert hat, wird nicht übernommen.</p></div>
+    <div class="zelle"><h3>Prüft sich selbst</h3><p>Floskeln, erfundene Aussagen, verlorene Verneinungen, vertauschte Zahlen: Die App sucht nach typischen Fehlern von Sprachmodellen. Danach korrigiert ein Prüfmodell die Grammatik und gibt jedem Satz eine Note.</p></div>
     <div class="zelle"><h3>Dein Stil als Vorlage</h3><p>Unter "Meine Texte" gibst du eigene Arbeiten als PDF, Word oder Text an. Die App sucht zu jedem Absatz passende Vorbilder aus deinen Texten, damit das Ergebnis nach dir klingt.</p></div>
     <div class="zelle"><h3>Drei Stile</h3><p>Akademisch für Seminar- und Abschlussarbeiten, Natürlich für Berichte und Blogtexte, Locker für alles Persönliche.</p></div>
     <div class="zelle"><h3>Word rein, Word raus</h3><p>Texte aus .docx, .pdf oder .txt laden. Eine Word-Datei kommt umgeschrieben als Word zurück: Formatvorlagen, Überschriften, Verzeichnisse, Tabellen, Bilder und Fußnoten bleiben, nur die Absätze sind neu.</p></div>
@@ -184,8 +185,8 @@ footer nav{gap:20px}
   <p class="lead">Genau drei Ziele, fest im Code verankert. Jede andere Adresse lehnt die App ab, bevor überhaupt eine Verbindung aufgeht. Was sie in einer Sitzung kontaktiert hat, siehst du jederzeit im Fenster "Verbindungen".</p>
   <ol class="ziele">
     <li><div><b>Ollama auf deinem Rechner (<code>127.0.0.1</code>)</b><span>Hierhin geht dein Text, und von hier kommt die neue Fassung. Zeigt die Einstellung auf einen anderen Rechner, verweigert die App den Dienst.</span></div></li>
-    <li><div><b>GitHub-Schnittstelle (<code>api.github.com</code>)</b><span>Nur wenn du auf "Update" klickst: Die App fragt, ob es eine neuere Version gibt. Sie schickt dabei keinen Text und keine Daten über dich.</span></div></li>
-    <li><div><b>GitHub-Download (<code>github.com</code> und GitHubs Download-Server)</b><span>Nur wenn du ein Update bestätigst. Die neue Datei wird erst eingespielt, wenn ihre Prüfsumme (SHA-256) stimmt.</span></div></li>
+    <li><div><b>GitHub-Schnittstelle (<code>api.github.com</code>)</b><span>Nur wenn du auf "Update" oder "Einrichten" klickst: Die App fragt nach der neuesten Version von sich selbst oder von Ollama. Sie schickt dabei keinen Text und keine Daten über dich.</span></div></li>
+    <li><div><b>GitHub-Download (<code>github.com</code> und GitHubs Download-Server)</b><span>Nur wenn du ein Update bestätigst oder die Einrichtung Ollama holt. Die Datei wird erst benutzt, wenn ihre Prüfsumme (SHA-256) stimmt, der Ollama-Installer zusätzlich nur mit gültiger Signatur.</span></div></li>
   </ol>
   <div class="nie"><p><b>Nie:</b> keine Telemetrie, kein Konto, keine Werbung, keine KI-Cloud. Modelle lädt Ollama selbst aus seiner offiziellen Bibliothek. Bei jedem Build läuft ein Nachweis mit, der jede Netzwerkverbindung der App mitschneidet und fehlschlägt, sobald eine davon nicht auf den eigenen Rechner geht.</p></div>
 </section>
@@ -196,7 +197,7 @@ footer nav{gap:20px}
   <div class="zweispalt">
     <div>
       <p class="zahl" id="quote">2 <small>von 21</small></p>
-      <p class="lead" id="quote-text">So viele Läufe der Testreihe bestehen alle 28 Prüfungen: sieben Texte, je drei Läufe, gemma3:12b ohne Grafikkarte. Die alte Python-Version schafft unter denselben Bedingungen 3 von 21; beide stellen nachweislich dieselben Anfragen, der Rest ist Zufall beim Sampling. Zitate, Quellenangaben, Überschriften und Verzeichnisse blieben in allen 42 Läufen unverändert. Die Grenze ist das 12B-Modell.</p>
+      <p class="lead" id="quote-text">In 2 von 21 Testläufen bestand das Ergebnis alle 28 Prüfungen (sieben Texte, je drei Läufe, gemma3:12b). Gemessen mit Version 2.0, die noch ganze Absätze umschrieb. Für das neue Verfahren Satz für Satz gibt es diese Messung noch nicht. Zitate, Quellenangaben, Überschriften und Verzeichnisse blieben in allen Läufen unverändert.</p>
     </div>
     <ul class="liste">
       <li><b>Kein Freifahrtschein.</b> Kein Programm kann garantieren, dass ein KI-Detektor nichts findet. Lies das Ergebnis immer gegen.</li>
@@ -209,11 +210,10 @@ footer nav{gap:20px}
 
 <section id="loslegen">
   <p class="kicker">Loslegen</p>
-  <h2>In fünf Minuten startklar.</h2>
+  <h2>Herunterladen, einrichten, loslegen.</h2>
   <ol class="schritte">
-    <li><b>Ollama installieren</b><span>Von <a href="https://ollama.com/download">ollama.com/download</a> laden und installieren. Es läuft danach im Hintergrund.</span></li>
     <li><b>Humanizer starten</b><span><a href="https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe">Humanizer.exe</a> laden und doppelklicken. Keine Installation nötig.</span></li>
-    <li><b>Modell holen</b><span>"Modelle …" öffnen, bei gemma3:12b auf "Herunterladen" klicken (ca. 8 GB, einmalig). Die App zeigt, was dein Rechner schafft.</span></li>
+    <li><b>Einrichten klicken</b><span>Die App installiert Ollama, falls es fehlt, und lädt das Modell, das zu deinem Rechner passt. Einmalig 1 bis 10 GB.</span></li>
     <li><b>Umschreiben</b><span>Text einfügen oder laden, Stil wählen, "Umschreiben" klicken. Danach gegenlesen, fertig.</span></li>
   </ol>
   <div class="galerie">
@@ -227,10 +227,10 @@ footer nav{gap:20px}
   <h2>Häufige Fragen.</h2>
   <details><summary>Windows warnt beim ersten Start. Ist das gefährlich?</summary><p>Die exe ist nicht kostenpflichtig signiert, deshalb zeigt Windows SmartScreen "Unbekannter Herausgeber". Über "Weitere Informationen" → "Trotzdem ausführen" startet sie. Wer sichergehen will, vergleicht die SHA-256-Prüfsumme auf der Release-Seite mit <code>(Get-FileHash Humanizer.exe).Hash</code> in PowerShell. Der ganze Quellcode liegt offen auf GitHub, und die exe wird dort automatisch gebaut.</p></details>
   <details><summary>Werden meine Texte irgendwo gespeichert?</summary><p>Die App speichert deine umgeschriebenen Texte nicht. Sie merkt sich nur ihre Einstellungen und, unter "Meine Texte", die Vorlagen, die du selbst hinzufügst, samt einer bereinigten Kopie. Alles liegt im Ordner <code>%APPDATA%\EmilsHumanizer</code> auf deinem Rechner. "Cache leeren" wirft das Modell aus dem Arbeitsspeicher, damit der Rechner wieder Luft hat.</p></details>
-  <details><summary>Geht das ohne Grafikkarte?</summary><p>Ja, nur langsamer. Mit 16 GB Arbeitsspeicher läuft gemma3:12b auch auf dem Prozessor. Rechne dann mit einigen Minuten pro Absatz. Für schwächere Rechner gibt es gemma3:4b, das ist schneller, schreibt aber holprigeres Deutsch.</p></details>
+  <details><summary>Geht das ohne Grafikkarte?</summary><p>Ja, aber deutlich langsamer. Ohne NVIDIA-Grafikkarte richtet die App gemma3:4b ein. Mit 16 GB Arbeitsspeicher kannst du unter „Modelle …“ auch gemma3:12b laden. Das schreibt besseres Deutsch, braucht aber viel Geduld.</p></details>
   <details><summary>Gibt es eine Version für Mac oder Linux?</summary><p>Fertig gebaut nur für Windows. Die App ist in Rust geschrieben und läuft auch auf macOS und Linux: Mit <code>cargo build --release</code> baust du sie selbst, die Anleitung steht im README.</p></details>
-  <details><summary>Kann ich ein eigenes Modell auf meinen Stil trainieren?</summary><p>Ja. Im Ordner <code>training/</code> liegt die ganze Kette: aus deinen Texten Trainingspaare bauen, gemma3 mit QLoRA nachtrainieren (eigene NVIDIA-Grafikkarte oder kostenlos auf Kaggle) und als <code>emils-stil</code> in Ollama einbinden. Deine Texte bleiben dabei bei dir.</p></details>
-  <details><summary>Warum nicht einfach ChatGPT oder ein Online-Humanizer?</summary><p>Weil dein Text dabei auf fremden Servern landet und du nicht weißt, was damit passiert. Bei unveröffentlichten Arbeiten ist das ein echtes Risiko. Der Humanizer funktioniert auch ganz ohne Internet.</p></details>
+  <details><summary>Kann ich ein eigenes Modell auf meinen Stil trainieren?</summary><p>Ja, das Training auf Kaggle ist kostenlos. Die <a href="training.html">Anleitung</a> zeigt jeden Schritt. Dazu gibt es einen fertigen Prompt, mit dem Claude dich durchführt; dafür brauchst du ein bezahltes Claude-Abo.</p></details>
+  <details><summary>Warum nicht einfach ChatGPT oder ein Online-Humanizer?</summary><p>Weil dein Text dabei auf fremden Servern landet und du nicht weißt, was damit passiert. Bei unveröffentlichten Arbeiten ist das ein echtes Risiko. Nach der Einrichtung funktioniert der Humanizer auch ganz ohne Internet.</p></details>
 </section>
 </main>
 

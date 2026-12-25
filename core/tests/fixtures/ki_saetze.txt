@@ -1,0 +1,228 @@
+A Durch die Nutzung moderner Vollautomaten wird eine schnelle Zubereitung ermöglicht.
++ Moderne Vollautomaten sorgen für eine schnelle Zubereitung.
++ Mit modernen Vollautomaten geht die Zubereitung schnell.
+- Moderne Vollautomaten verhindern eine schnelle Zubereitung.
+A Durch den Einsatz von Sensoren wird eine kontinuierliche Überwachung der Anlage gewährleistet.
++ Sensoren überwachen die Anlage ständig.
++ Mit Sensoren lässt sich die Anlage durchgehend überwachen.
+- Die Anlage überwacht ständig die Sensoren.
+A Die Digitalisierung stellt für viele Betriebe eine große Herausforderung dar.
++ Viele Betriebe tun sich mit der Digitalisierung schwer.
++ Für viele Betriebe ist die Digitalisierung eine große Herausforderung.
+- Für alle Betriebe ist die Digitalisierung eine große Herausforderung.
+A Die Beleuchtung trägt wesentlich zur Atmosphäre einer Veranstaltung bei.
++ Die Beleuchtung macht einen wesentlichen Teil der Atmosphäre einer Veranstaltung aus.
++ Die Atmosphäre einer Veranstaltung hängt wesentlich von der Beleuchtung ab.
+- Die Beleuchtung hängt wesentlich von der Atmosphäre einer Veranstaltung ab.
+A Im Rahmen der Planung müssen sowohl die Kosten als auch die Sicherheit berücksichtigt werden.
++ Bei der Planung muss man die Kosten und die Sicherheit berücksichtigen.
++ Die Planung muss die Kosten und auch die Sicherheit berücksichtigen.
+- Bei der Planung müssen die Kosten oder die Sicherheit berücksichtigt werden.
+A Die Einführung neuer Software ist mit einem hohen Schulungsaufwand verbunden.
++ Neue Software einzuführen bedeutet einen hohen Schulungsaufwand.
++ Die Einführung neuer Software bringt einen hohen Schulungsaufwand mit sich.
+- Die Einführung neuer Software ist mit einem geringen Schulungsaufwand verbunden.
+A Die Wartung der Maschinen erfolgt in regelmäßigen Abständen.
++ Die Maschinen werden in regelmäßigen Abständen gewartet.
++ Die Maschinen werden regelmäßig gewartet.
+- Die Maschinen warten in regelmäßigen Abständen.
+A Die Ergebnisse verdeutlichen die Relevanz einer sorgfältigen Vorbereitung.
++ Die Ergebnisse zeigen, wie wichtig eine sorgfältige Vorbereitung ist.
++ An den Ergebnissen sieht man, wie wichtig eine sorgfältige Vorbereitung ist.
+- Die Vorbereitung verdeutlicht die Relevanz sorgfältiger Ergebnisse.
+A Zur Sicherstellung der Qualität werden regelmäßige Kontrollen durchgeführt.
++ Regelmäßige Kontrollen stellen die Qualität sicher.
++ Um die Qualität zu sichern, wird regelmäßig kontrolliert.
+- Regelmäßige Kontrollen stellen die Quantität sicher.
+A Die Umsetzung des Projekts erfordert eine enge Zusammenarbeit aller Beteiligten.
++ Für die Umsetzung des Projekts müssen alle Beteiligten eng zusammenarbeiten.
++ Das Projekt lässt sich nur umsetzen, wenn alle Beteiligten eng zusammenarbeiten.
+- Für die Umsetzung des Projekts müssen einige Beteiligte eng zusammenarbeiten.
+A Eine präzise Steuerung der Anlage wird durch moderne Software ermöglicht.
++ Mit moderner Software lässt sich die Anlage präzise steuern.
++ Moderne Software steuert die Anlage präzise.
+- Eine präzise Steuerung der Software wird durch moderne Anlagen ermöglicht.
+A Der Wandel der Technik hat zu einer Veränderung der Arbeitsabläufe geführt.
++ Durch den Wandel der Technik haben sich die Arbeitsabläufe verändert.
++ Mit der Technik haben sich auch die Arbeitsabläufe verändert.
+- Durch den Wandel der Arbeitsabläufe hat sich die Technik verändert.
+A Die Analyse der Daten erfolgt mithilfe eines Tabellenprogramms.
++ Die Daten werden mit einem Tabellenprogramm analysiert.
++ Ein Tabellenprogramm hilft bei der Analyse der Daten.
+- Die Daten analysieren ein Tabellenprogramm.
+A Insbesondere kleinere Unternehmen profitieren von einer vereinfachten Antragstellung.
++ Vor allem kleinere Unternehmen haben etwas von einer vereinfachten Antragstellung.
++ Von einer vereinfachten Antragstellung profitieren vor allem kleinere Unternehmen.
+- Insbesondere größere Unternehmen profitieren von einer vereinfachten Antragstellung.
+A Die Kommunikation zwischen den Abteilungen spielt eine entscheidende Rolle für den Erfolg.
++ Für den Erfolg ist die Kommunikation zwischen den Abteilungen entscheidend.
++ Der Erfolg hängt entscheidend von der Kommunikation zwischen den Abteilungen ab.
+- Die Kommunikation zwischen den Abteilungen hängt entscheidend vom Erfolg ab.
+A Aufgrund der steigenden Nachfrage wurde eine Erweiterung der Produktion notwendig.
++ Weil die Nachfrage stieg, musste die Produktion erweitert werden.
++ Die Produktion musste wegen der steigenden Nachfrage erweitert werden.
+- Weil die Produktion stieg, musste die Nachfrage erweitert werden.
+A Die Untersuchung verdeutlicht, dass kleine Betriebe von einer frühzeitigen Beratung profitieren.
++ Die Untersuchung zeigt, dass kleine Betriebe von einer frühen Beratung profitieren.
++ Kleine Betriebe profitieren laut der Untersuchung von einer frühzeitigen Beratung.
+- Die Untersuchung zeigt, dass große Betriebe von einer frühzeitigen Beratung profitieren.
+A Die Reduzierung der Kosten konnte durch eine Optimierung der Abläufe erreicht werden.
++ Bessere Abläufe konnten die Kosten senken.
++ Die Kosten ließen sich durch optimierte Abläufe senken.
+- Durch eine Reduzierung der Abläufe konnten die Kosten optimiert werden.
+A Es lässt sich feststellen, dass die Besucherzahlen in den letzten Jahren deutlich gestiegen sind.
++ Die Besucherzahlen sind in den letzten Jahren deutlich gestiegen.
++ In den letzten Jahren kamen deutlich mehr Besucher.
+- Die Besucherzahlen sind in den letzten Jahren leicht gestiegen.
+A Die Berücksichtigung ökologischer Aspekte gewinnt zunehmend an Bedeutung.
++ Ökologische Aspekte werden immer wichtiger.
++ Es wird zunehmend wichtiger, ökologische Aspekte zu berücksichtigen.
+- Ökologische Aspekte verlieren zunehmend an Bedeutung.
+A Die Auswahl geeigneter Materialien ist von entscheidender Bedeutung für die Haltbarkeit.
++ Für die Haltbarkeit kommt es entscheidend auf die Auswahl geeigneter Materialien an.
++ Geeignete Materialien auszuwählen ist entscheidend für die Haltbarkeit.
+- Die Haltbarkeit ist von entscheidender Bedeutung für die Auswahl geeigneter Materialien.
+A Die Verwendung von Holz ermöglicht eine nachhaltige Bauweise.
++ Mit Holz lässt sich nachhaltig bauen.
++ Holz macht eine nachhaltige Bauweise möglich.
+- Die Verwendung von Holz verhindert eine nachhaltige Bauweise.
+A Darüber hinaus wird durch die regelmäßige Wartung eine lange Lebensdauer der Geräte sichergestellt.
++ Außerdem sorgt die regelmäßige Wartung für eine lange Lebensdauer der Geräte.
++ Die regelmäßige Wartung sorgt auch dafür, dass die Geräte lange halten.
+- Die regelmäßige Wartung verkürzt außerdem die Lebensdauer der Geräte.
+A Die Anwendung dieses Verfahrens führt zu einer Verkürzung der Produktionszeit.
++ Dieses Verfahren verkürzt die Produktionszeit.
++ Mit diesem Verfahren wird die Produktionszeit kürzer.
+- Dieses Verfahren verlängert die Produktionszeit.
+A Eine wesentliche Voraussetzung für den Betrieb ist die Einhaltung der Sicherheitsvorschriften.
++ Für den Betrieb müssen vor allem die Sicherheitsvorschriften eingehalten werden.
++ Wesentlich für den Betrieb ist, dass die Sicherheitsvorschriften eingehalten werden.
+- Eine wesentliche Voraussetzung für die Sicherheitsvorschriften ist die Einhaltung des Betriebs.
+A Die Bedienung der Anlage gestaltet sich aufgrund der komplexen Menüführung schwierig.
++ Die Anlage ist wegen der komplexen Menüführung schwer zu bedienen.
++ Wegen der komplexen Menüführung ist die Bedienung der Anlage schwierig.
+- Die Anlage ist trotz der komplexen Menüführung schwer zu bedienen.
+A Die Entscheidung für einen Standort sollte unter Berücksichtigung der Verkehrsanbindung getroffen werden.
++ Bei der Entscheidung für einen Standort sollte die Verkehrsanbindung berücksichtigt werden.
++ Wer sich für einen Standort entscheidet, sollte die Verkehrsanbindung berücksichtigen.
+- Bei der Entscheidung für einen Standort muss die Verkehrsanbindung berücksichtigt werden.
+A Die Lagerung der Farben hat in einem trockenen Raum zu erfolgen.
++ Die Farben müssen in einem trockenen Raum gelagert werden.
++ Farben müssen in einem trockenen Raum lagern.
+- Die Farben müssen in einem feuchten Raum gelagert werden.
+A Moderne Heizsysteme zeichnen sich durch einen geringen Energieverbrauch aus.
++ Moderne Heizsysteme verbrauchen wenig Energie.
++ Moderne Heizsysteme haben einen geringen Energieverbrauch.
+- Moderne Heizsysteme haben einen hohen Energieverbrauch.
+A Die vorliegende Untersuchung befasst sich mit den Ursachen des Leerstands.
++ Diese Untersuchung geht den Ursachen des Leerstands nach.
++ In dieser Untersuchung geht es um die Ursachen des Leerstands.
+- Diese Untersuchung befasst sich mit den Folgen des Leerstands.
+A Die Nutzung digitaler Kassen führt zu einer Beschleunigung der Abläufe.
++ Digitale Kassen beschleunigen die Abläufe.
++ Mit digitalen Kassen laufen die Abläufe schneller.
+- Digitale Kassen verlangsamen die Abläufe.
+A Die Reinigung der Filter erfolgt einmal pro Woche.
++ Die Filter werden einmal pro Woche gereinigt.
++ Einmal pro Woche reinigt jemand die Filter.
+- Die Filter werden zweimal pro Woche gereinigt.
+A Der Verein leistet einen wichtigen Beitrag zur Förderung junger Talente.
++ Der Verein hilft wesentlich dabei, junge Talente zu fördern.
++ Bei der Förderung junger Talente leistet der Verein einen wichtigen Beitrag.
+- Junge Talente leisten einen wichtigen Beitrag zur Förderung des Vereins.
+A Aufgrund des geringen Platzangebots ist eine Lagerung größerer Mengen nicht möglich.
++ Weil der Platz knapp ist, lassen sich größere Mengen nicht lagern.
++ Größere Mengen kann der Betrieb wegen des geringen Platzangebots nicht lagern.
+- Aufgrund des geringen Platzangebots ist eine Lagerung größerer Mengen möglich.
+A Die Installation der Software setzt grundlegende Kenntnisse voraus.
++ Um die Software zu installieren, braucht man grundlegende Kenntnisse.
++ Für die Installation der Software sind grundlegende Kenntnisse nötig.
+- Die Installation der Software vermittelt grundlegende Kenntnisse.
+A Durch eine gezielte Bewässerung kann der Wasserverbrauch deutlich gesenkt werden.
++ Gezielte Bewässerung kann den Wasserverbrauch deutlich senken.
++ Mit einer gezielten Bewässerung lässt sich deutlich Wasser sparen.
+- Durch eine gezielte Bewässerung kann der Wasserverbrauch deutlich erhöht werden.
+A Die Befragung der Gäste diente der Ermittlung ihrer Zufriedenheit.
++ Mit der Befragung sollte ermittelt werden, wie zufrieden die Gäste sind.
++ Die Befragung der Gäste sollte ihre Zufriedenheit ermitteln.
+- Die Zufriedenheit der Gäste diente der Ermittlung ihrer Befragung.
+A Das Museum verfügt über eine umfangreiche Sammlung historischer Werkzeuge.
++ Das Museum hat eine umfangreiche Sammlung historischer Werkzeuge.
++ Im Museum gibt es eine umfangreiche Sammlung historischer Werkzeuge.
+- Das Museum verfügt über eine umfangreiche Sammlung moderner Werkzeuge.
+A Die steigenden Energiekosten stellen insbesondere kleine Bäckereien vor große Herausforderungen.
++ Vor allem kleine Bäckereien stehen wegen der steigenden Energiekosten vor großen Herausforderungen.
++ Die steigenden Energiekosten sind vor allem für kleine Bäckereien eine große Herausforderung.
+- Die sinkenden Energiekosten stellen insbesondere kleine Bäckereien vor große Herausforderungen.
+A Eine frühzeitige Einbindung der Mitarbeiter fördert die Akzeptanz neuer Systeme.
++ Bindet man die Mitarbeiter früh ein, akzeptieren sie neue Systeme eher.
++ Neue Systeme finden mehr Akzeptanz, wenn die Mitarbeiter frühzeitig eingebunden werden.
+- Die Akzeptanz neuer Systeme fördert eine frühzeitige Einbindung der Mitarbeiter.
+A Die Prüfung der Unterlagen nimmt viel Zeit in Anspruch.
++ Die Prüfung der Unterlagen dauert lange.
++ Die Unterlagen zu prüfen kostet viel Zeit.
+- Die Prüfung der Unterlagen nimmt wenig Zeit in Anspruch.
+A Die Gestaltung des Innenraums orientiert sich an den Bedürfnissen der Besucher.
++ Der Innenraum ist nach den Bedürfnissen der Besucher gestaltet.
++ Beim Gestalten des Innenraums stehen die Bedürfnisse der Besucher im Mittelpunkt.
+- Die Bedürfnisse der Besucher orientieren sich an der Gestaltung des Innenraums.
+A Durch die Installation einer Solaranlage konnte eine Reduzierung der Stromkosten erzielt werden.
++ Die Solaranlage konnte die Stromkosten senken.
++ Durch die Installation einer Solaranlage ließen sich die Stromkosten senken.
+- Durch eine Reduzierung der Solaranlage konnten die Stromkosten erzielt werden.
+A Die Verzögerung der Lieferung war auf technische Probleme zurückzuführen.
++ Die Lieferung verzögerte sich wegen technischer Probleme.
++ Technische Probleme verzögerten die Lieferung.
+- Die technischen Probleme waren auf die Verzögerung der Lieferung zurückzuführen.
+A Es ist von großer Bedeutung, die Geräte regelmäßig zu überprüfen.
++ Es ist sehr wichtig, die Geräte regelmäßig zu überprüfen.
++ Die Geräte regelmäßig zu überprüfen ist sehr wichtig.
+- Es ist kaum von Bedeutung, die Geräte regelmäßig zu überprüfen.
+A Die Vergabe der Plätze erfolgt nach einem festen Punktesystem.
++ Die Plätze werden nach einem festen Punktesystem vergeben.
++ Über die Plätze entscheidet ein festes Punktesystem.
+- Die Punkte werden nach einem festen Platzsystem vergeben.
+A Die Renovierung des Gebäudes war mit erheblichen Kosten verbunden.
++ Die Renovierung des Gebäudes hat erhebliche Kosten verursacht.
++ Das Gebäude zu renovieren kostete erheblich viel Geld.
+- Die Renovierung des Gebäudes war mit geringen Kosten verbunden.
+A Durch die Verwendung wiederverwendbarer Becher lässt sich das Müllaufkommen reduzieren.
++ Wiederverwendbare Becher verringern das Müllaufkommen.
++ Mit wiederverwendbaren Bechern fällt weniger Müll an.
+- Wiederverwendbare Becher erhöhen das Müllaufkommen.
+A Die Schulung des Personals ist für einen reibungslosen Ablauf unerlässlich.
++ Ohne geschultes Personal gibt es keinen reibungslosen Ablauf.
++ Für einen reibungslosen Ablauf muss das Personal geschult sein.
+- Ein reibungsloser Ablauf ist für die Schulung des Personals unerlässlich.
+A Die Ausstellung bietet einen umfassenden Einblick in das Leben der Fischer.
++ Die Ausstellung zeigt umfassend, wie die Fischer lebten.
++ In der Ausstellung bekommt man einen umfassenden Einblick in das Leben der Fischer.
+- Die Fischer bieten einen umfassenden Einblick in das Leben der Ausstellung.
+A Die Zunahme des Verkehrs hat eine erhöhte Lärmbelastung zur Folge.
++ Weil der Verkehr zunimmt, steigt die Lärmbelastung.
++ Durch die Zunahme des Verkehrs steigt die Lärmbelastung.
+- Die erhöhte Lärmbelastung hat eine Zunahme des Verkehrs zur Folge.
+A Zur Verbesserung der Luftqualität wurden zusätzliche Filter eingebaut.
++ Zusätzliche Filter sollen die Luftqualität verbessern.
++ Um die Luftqualität zu verbessern, wurden zusätzliche Filter eingebaut.
+- Zur Verbesserung der Filter wurde zusätzliche Luftqualität eingebaut.
+A Die Beratung der Kunden stellt eine zentrale Aufgabe der Filiale dar.
++ Die Beratung der Kunden ist eine zentrale Aufgabe der Filiale.
++ Zu den zentralen Aufgaben der Filiale gehört die Beratung der Kunden.
+- Die Beratung der Filiale ist eine zentrale Aufgabe der Kunden.
+A Eine Verschiebung des Termins konnte nicht verhindert werden.
++ Der Termin musste verschoben werden.
++ Niemand konnte verhindern, dass der Termin verschoben wurde.
+- Eine Verschiebung des Termins konnte verhindert werden.
+A Die Beobachtung der Vögel findet überwiegend in den frühen Morgenstunden statt.
++ Die Vögel werden überwiegend in den frühen Morgenstunden beobachtet.
++ Beobachtet werden die Vögel vor allem früh am Morgen.
+- Die Beobachtung der Vögel findet ausschließlich in den frühen Morgenstunden statt.
+A Der Einsatz von Drohnen ermöglicht eine schnelle Kontrolle der Dächer.
++ Mit Drohnen lassen sich die Dächer schnell kontrollieren.
++ Drohnen machen eine schnelle Kontrolle der Dächer möglich.
+- Der Einsatz von Drohnen ermöglicht eine schnelle Kontrolle der Fassaden.
+A Die Einhaltung der Fristen liegt in der Verantwortung der Projektleitung.
++ Für die Einhaltung der Fristen ist die Projektleitung verantwortlich.
++ Die Projektleitung ist dafür verantwortlich, dass die Fristen eingehalten werden.
+- Die Einhaltung der Projektleitung liegt in der Verantwortung der Fristen.

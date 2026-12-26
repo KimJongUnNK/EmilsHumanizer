@@ -10,6 +10,7 @@
 
 **Behoben**
 - Aus "eine einfache technische Lösung" wurde "Die Lösung ist technisch, einfach". Ein Komma, das den Sinn verschiebt, nimmt die App jetzt weg.
+- Die App nimmt ein "sehr" wieder heraus, wenn es im Original nur "einfach" heißt.
 
 ## 2.2.0
 

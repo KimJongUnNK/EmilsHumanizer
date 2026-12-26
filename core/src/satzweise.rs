@@ -832,6 +832,17 @@ crate::re!(
     BEIWORT_KOMMA,
     r#"\b([a-zäöüß]+(?:en|er|es|em|e)), ([a-zäöüß]+(?:en|er|es|em|e)) (?=[A-ZÄÖÜ])"#
 );
+crate::re!(SEHR, r#"\bsehr ([a-zäöüß]{4,})\b"#);
+crate::re!(
+    VERSTAERKT,
+    r#"\b(?:sehr|besonders|überaus|enorm|höchst|extrem|stark|äußerst|ausge(?:sprochen|prägt))"#,
+    i
+);
+// "Das Fehlen einer starren Verbindung" → "Eine fehlende, starre Verbindung"
+crate::re!(
+    FEHLEND_KOMMA,
+    r#"\b([Ff]ehlende[nrsm]?), (?=[a-zäöüß]+e[nrsm]? )"#
+);
 crate::re!(NEUES_KOMMA, r#"\b([a-zäöüß]{3,}), ([a-zäöüß]{3,})\b"#);
 // "eine einfache technische Lösung": Das zweite Wort sagt nur, um welche Art Lösung es geht.
 crate::re!(
@@ -3347,6 +3358,16 @@ fn aufraeumen(antwort: &str, satz: &str, absatz: &str, mapping: &Mapping) -> Str
         let komma = if ohne_komma { "" } else { "," };
         format!("{}{komma} {} ", m.g(1), m.g(2))
     });
+    // Aus "zeichnet sich durch einen einfachen Aufbau aus" wird leicht "der Aufbau ist sehr einfach".
+    if !VERSTAERKT.is_match(satz) {
+        text = SEHR.sub_fn(&text, |m| {
+            let schon_da = woerter(satz).iter().any(|(w, _)| stamm(w) == stamm(m.g(1)));
+            format!("{}{}", if schon_da { "" } else { "sehr " }, m.g(1))
+        });
+    }
+    if !FEHLEND_KOMMA.is_match(satz) {
+        text = FEHLEND_KOMMA.sub_fn(&text, |m| format!("{} ", m.g(1)));
+    }
     // "eine technisch einfache Lösung" und "eine einfache technische Lösung" sind beide technisch einfach, nicht
     // "technisch, einfach".
     text = NEUES_KOMMA.sub_fn(&text, |m| {
@@ -5118,6 +5139,21 @@ mod tests {
                 "Es handelt sich um eine recht einfache und günstige technische Lösung.",
                 "Die Lösung ist technisch, recht einfach und günstig.",
                 "Die Lösung ist technisch recht einfach und günstig.",
+            ),
+            (
+                "Diese Mühle zeichnet sich durch einen einfachen Aufbau aus.",
+                "Der Aufbau dieser Mühle ist sehr einfach.",
+                "Der Aufbau dieser Mühle ist einfach.",
+            ),
+            (
+                "Der Wind ist für die Mühle von großer Bedeutung.",
+                "Der Wind ist für die Mühle sehr wichtig.",
+                "Der Wind ist für die Mühle sehr wichtig.",
+            ),
+            (
+                "Das Fehlen einer festen hölzernen Achse kann stören.",
+                "Eine fehlende, feste hölzerne Achse kann stören.",
+                "Eine fehlende feste hölzerne Achse kann stören.",
             ),
             (
                 "Es handelt sich um eine technische Lösung, die einfach ist.",

@@ -14,7 +14,9 @@ const PAAR_WOERTER: usize = 30;
 /// Ab so vielen Wörtern darf ein Satz ohne Quelle zwei werden.
 const TEILBAR: usize = 15;
 /// Darüber wird ein Satz mit Quelle kaum je fehlerfrei umgebaut.
-const EINZELN_WOERTER: usize = 45;
+const EINZELN_WOERTER: usize = 29;
+/// Sätze mit "stellt einen wesentlichen Aspekt dar" gelingen auch etwas länger.
+const FLOSKEL_WOERTER: usize = 35;
 /// So viele Fassungen mit kleinen Mängeln darf das Modell nachbessern.
 const NACHBESSERN: usize = 1;
 /// Mit mehr Mängeln lohnt sich das Nachbessern nicht.
@@ -330,6 +332,11 @@ crate::re!(
     EIN_FALSCH,
     r#"\b[Kk]?[Ee]in\s+(?:[a-zäöüß]{3,}e\s+[A-ZÄÖÜ]|(?:[a-zäöüß]{3,}er\s+)?[A-ZÄÖÜ][a-zäöüß]*(?:ung|heit|keit|age|tion|tät|schaft|anz|enz)\b)"#
 );
+// "die damit verbundenen technischen Unsicherheit": Hinter "die" endet das Eigenschaftswort bei Einzahl auf -e.
+crate::re!(
+    DIE_FALSCH,
+    r#"\b[Dd]ie\s+(?:(?:damit|davon|darin|daraus|dabei|dadurch|sehr|besonders)\s+)?(?:(?!zwischen|neben|gegen|wegen)[a-zäöüß]{3,}en\s+){1,2}[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]*(?:ung|heit|keit|schaft|tion|tät|anz|enz)\b"#
+);
 crate::re!(
     NICHT_NUR_DIES,
     r#",\s+nicht (?:nur|allein) (?:diese[rsnm]?|dies|sie|er|es)\b"#
@@ -511,6 +518,9 @@ fn bezug_verrutscht(alt: &str, neu: &str) -> Vec<String> {
     }
     if EIN_FALSCH.is_match(neu) && !EIN_FALSCH.is_match(alt) {
         out.push("Hinter \"ein\" oder \"kein\" stimmt die Endung nicht.".into());
+    }
+    if DIE_FALSCH.is_match(neu) && !DIE_FALSCH.is_match(alt) {
+        out.push("Hinter \"die\" stimmt die Endung nicht.".into());
     }
     out
 }
@@ -814,8 +824,13 @@ pub(super) fn einheiten(saetze: &[(String, bool)]) -> Vec<Range<usize>> {
             i += 2;
             continue;
         }
+        let hoechstens = if IST_WICHTIG.is_match(satz) {
+            FLOSKEL_WOERTER
+        } else {
+            EINZELN_WOERTER
+        };
         let eine_quelle = TOKEN.count(satz) == 1 && QUELLE_AM_ENDE.is_match(satz);
-        if !fest && wc(satz) <= EINZELN_WOERTER && (frei(i) || eine_quelle) {
+        if !fest && wc(satz) <= hoechstens && (frei(i) || eine_quelle) {
             out.push(i..i + 1);
         }
         i += 1;
@@ -1331,6 +1346,24 @@ mod tests {
             "Laut den Befunden sollte die Wartung kein lästiger Pflicht sein, kein nachträgliche Aufgabe.",
             "Endung",
         );
+    }
+
+    #[test]
+    fn falsche_endungen_fallen_auf() {
+        for falsch in [
+            "Die Pflege senkt die damit verbundenen technischen Unsicherheit.",
+            "Kugellager senken die schweren Reibung.",
+        ] {
+            assert!(DIE_FALSCH.is_match(falsch), "{falsch}");
+        }
+        for richtig in [
+            "Die Pflege senkt die damit verbundene technische Unsicherheit.",
+            "Die Pflege senkt die damit verbundenen technischen Unsicherheiten.",
+            "Müller, die zwischen Planung und Bau vermitteln, sind selten.",
+            "Wegen der schweren Reibung steht die Mühle.",
+        ] {
+            assert!(!DIE_FALSCH.is_match(richtig), "{richtig}");
+        }
     }
 
     #[test]

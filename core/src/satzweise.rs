@@ -833,6 +833,11 @@ crate::re!(
     r#"\b([a-zäöüß]+(?:en|er|es|em|e)), ([a-zäöüß]+(?:en|er|es|em|e)) (?=[A-ZÄÖÜ])"#
 );
 crate::re!(NEUES_KOMMA, r#"\b([a-zäöüß]{3,}), ([a-zäöüß]{3,})\b"#);
+// "eine einfache technische Lösung": Das zweite Wort sagt nur, um welche Art Lösung es geht.
+crate::re!(
+    FACHWORT,
+    r#"\b(?!(?:k?ein|dies|jen|jed|sein|ihr|unser|manch|solch|welch)e)[a-zäöüß]{4,}e[nrsm]? (technisch|mechanisch|organisatorisch|methodisch|handwerklich|rechtlich|finanziell|fachlich)e[nrsm]? (?=[A-ZÄÖÜ])"#
+);
 // Rotieren kann nur etwas von selbst, eine Plattform "zu rotieren" geht nicht.
 crate::re!(
     ETWAS_ROTIEREN,
@@ -3342,12 +3347,17 @@ fn aufraeumen(antwort: &str, satz: &str, absatz: &str, mapping: &Mapping) -> Str
         let komma = if ohne_komma { "" } else { "," };
         format!("{}{komma} {} ", m.g(1), m.g(2))
     });
-    // "eine technisch vergleichsweise einfache Lösung" → "technisch, vergleichsweise einfach" sagt etwas anderes.
+    // "eine technisch einfache Lösung" und "eine einfache technische Lösung" sind beide technisch einfach, nicht
+    // "technisch, einfach".
     text = NEUES_KOMMA.sub_fn(&text, |m| {
         let ohne_komma = woerter(satz)
             .windows(2)
             .any(|w| w[0].0 == m.g(1) && w[1].0 == m.g(2))
-            && satz.contains(&format!("{} {}", m.g(1), m.g(2)));
+            && satz.contains(&format!("{} {}", m.g(1), m.g(2)))
+            || FACHWORT
+                .find_iter(satz)
+                .into_iter()
+                .any(|f| f.g(1) == m.g(1));
         let komma = if ohne_komma { "" } else { "," };
         format!("{}{komma} {}", m.g(1), m.g(2))
     });
@@ -5103,6 +5113,16 @@ mod tests {
                 "Dies ist eine technisch vergleichsweise einfache Mühle.",
                 "Die Mühle ist technisch, vergleichsweise einfach.",
                 "Die Mühle ist technisch vergleichsweise einfach.",
+            ),
+            (
+                "Es handelt sich um eine recht einfache und günstige technische Lösung.",
+                "Die Lösung ist technisch, recht einfach und günstig.",
+                "Die Lösung ist technisch recht einfach und günstig.",
+            ),
+            (
+                "Es handelt sich um eine technische Lösung, die einfach ist.",
+                "Die Lösung ist technisch, einfach und günstig.",
+                "Die Lösung ist technisch, einfach und günstig.",
             ),
             (
                 "Der Wind erzeugt die nötige Kraft zur Rotation der Flügel.",

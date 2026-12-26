@@ -9,7 +9,7 @@
 - Umschreiben braucht weniger Anfragen: Hat das Modell eine eigenständige Fassung gefunden, hört die App auf, nach weiteren zu fragen. Das Prüfmodell bricht seine vier Fassungen ab, sobald eine passt, und liest seine eigenen Sätze nicht noch einmal Korrektur. Die Vergleiche mit dem alten Satz und die Noten bleiben dieselben.
 
 **Behoben**
-- Aus "eine technisch vergleichsweise einfache Lösung" wurde "technisch, vergleichsweise einfach". Ein Komma, das den Sinn verschiebt, nimmt die App jetzt weg.
+- Aus "eine einfache technische Lösung" wurde "Die Lösung ist technisch, einfach". Ein Komma, das den Sinn verschiebt, nimmt die App jetzt weg.
 
 ## 2.2.0
 

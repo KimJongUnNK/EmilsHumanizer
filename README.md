@@ -57,7 +57,7 @@ Halte 10 bis 16 GB Speicherplatz frei.
 ## Was die App nicht kann
 
 - **Sie schützt dich nicht sicher vor KI-Detektoren.** Das kann kein Programm versprechen, und getestet ist es nicht.
-- **Sie baut deinen Text nicht neu auf.** Reihenfolge und Aufbau der Sätze bleiben. Bei sachlichen Texten ohne viele Floskeln ändert sie oft nur einzelne Wörter, und der Text kann weiter nach KI klingen.
+- **Sie baut nicht jeden Satz um.** Einfache Sätze fängt sie oft anders an, teilt sie oder sagt sie schlichter. Lange, verschachtelte Sätze bleiben fast gleich, und der Text kann weiter nach KI klingen. Die Reihenfolge deiner Aussagen bleibt immer.
 - **Sie macht Fehler.** Manchmal verschiebt sich der Sinn eines Satzes. Vergleich den neuen Text mit dem alten.
 - **Sie kann nur Deutsch.**
 

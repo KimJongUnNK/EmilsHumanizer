@@ -101,6 +101,16 @@ fn attach_console() {
     }
 }
 
+/// Was gerade passiert. Jeder Absatz kommt dreimal dran, `done` zählt dabei weiter.
+fn durchgang(done: usize, total: usize) -> String {
+    let (nr, absatz) = ((done - 1) / total.max(1), (done - 1) % total.max(1) + 1);
+    let was = ["Schreibe um", "Feile nach", "Prüfe jeden Satz"][nr.min(2)];
+    format!(
+        "Schritt {} von 3: {was} … Absatz {absatz} von {total}",
+        nr.min(2) + 1
+    )
+}
+
 fn rewrite_cli(args: &[String]) -> Result<(), String> {
     use humanizer_core::{ollama, pipeline, store, text};
     let _wach = wach::Wach::halten();
@@ -176,8 +186,8 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     };
     let input = humanizer_core::py::strip(&input).to_string();
     let out = pipeline::humanize_checked(&mut run, &input, &style, &pool, 1, &mut |done, total| {
-        if done > total {
-            eprintln!("Prüfe Absatz {} von {total}", done - total)
+        if satzweise {
+            eprintln!("{}", durchgang(done, total))
         } else {
             eprintln!("Absatz {done} von {total}")
         }

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.3.0
+
+**Neu**
+- Die App baut Sätze jetzt um, statt nur Wörter zu tauschen: Sie fängt mit einem anderen Satzteil an, macht aus "die Einbindung der Nachbarn" ein "wenn die Nachbarn eingebunden werden", teilt lange Sätze und sagt "stellt einen wesentlichen Aspekt dar" schlicht. Ein Satz mit Quelle bleibt genau ein Satz, damit die Quelle weiter dasselbe belegt.
+- Für umgebaute Sätze gelten strengere Regeln: Jedes Wort mit Inhalt muss noch da sein, und "bereits", "insbesondere", "kann" und "oder" müssen bei ihrer Aussage bleiben. Klappt das nicht, schreibt die App den Satz um wie bisher.
+
+**Geändert**
+- Die Statuszeile zeigt, welcher von drei Schritten gerade läuft.
+
 ## 2.2.3
 
 **Geändert**

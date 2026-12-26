@@ -347,12 +347,7 @@ impl App {
                 self.setup.problem = e.to_string();
             }
             Ev::Progress(done, total) => {
-                let text = if done > total {
-                    format!("Prüfe jeden Satz … Absatz {} von {total}", done - total)
-                } else {
-                    format!("Schreibe um … Absatz {done} von {total}")
-                };
-                self.set_status(text, MUTED)
+                self.set_status(crate::durchgang(done, total), MUTED)
             }
             Ev::Cancelled => {
                 self.busy = false;

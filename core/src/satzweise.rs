@@ -10,6 +10,15 @@ use crate::pipeline::{first_request, legend_for, ContextGuard, ModelError, Msg, 
 use crate::py::{self, wc};
 use crate::text::*;
 
+mod umbau;
+
+/// Zeigt beim Entwickeln, was das Modell vorschlägt und woran es scheitert. In der fertigen App gibt es das nicht.
+fn protokoll(zeile: impl FnOnce() -> String) {
+    if cfg!(debug_assertions) && std::env::var_os("HUMANIZER_PROTOKOLL").is_some() {
+        eprintln!("{}", zeile());
+    }
+}
+
 /// Versuche je Satz, bevor der Satz der Vorlage stehen bleibt.
 const VERSUCHE: usize = 8;
 
@@ -3964,9 +3973,54 @@ impl Pannen {
     }
 }
 
+/// Je Absatz, welche Sätze umgebaut sind und was jetzt dort steht.
+type Umbauten = Vec<Vec<(std::ops::Range<usize>, String)>>;
+
+/// Baut um, was sich umbauen lässt. Der Rest geht danach Satz für Satz durch beide Modelle.
+fn umbau_aller(
+    run: &mut Run,
+    paras: &[&str],
+    pannen: &mut Pannen,
+    progress: &mut dyn FnMut(usize, usize),
+) -> Result<Umbauten, ModelError> {
+    let mut out = Vec::new();
+    for (nr, para) in paras.iter().enumerate() {
+        progress(nr + 1, paras.len());
+        let (masked, mapping) = protect(para);
+        set_context(mapping.clone(), author_names(para));
+        let _guard = ContextGuard;
+        let alte = saetze(&masked);
+        let bleibt = unversiegelt(&alte);
+        let alle: Vec<(String, bool)> = alte
+            .into_iter()
+            .zip(bleibt)
+            .map(|(s, b)| {
+                let fest = b || wc(&TOKEN.sub(&s, "")) < 5;
+                (s, fest)
+            })
+            .collect();
+        let mut fertig: Vec<(std::ops::Range<usize>, String)> = Vec::new();
+        let mut davor: Vec<String> = Vec::new();
+        for bereich in umbau::einheiten(&alle) {
+            let teil: Vec<&str> = alle[bereich.clone()]
+                .iter()
+                .map(|(s, _)| s.as_str())
+                .collect();
+            protokoll(|| format!("\nALT {}", teil.join(" ")));
+            let versuch = umbau::umbauen(run, &masked, &mapping, &teil, &davor);
+            if let Some(Some(neu)) = pannen.auffangen(versuch)? {
+                davor.extend(saetze(&neu));
+                fertig.push((bereich, neu));
+            }
+        }
+        out.push(fertig);
+    }
+    Ok(out)
+}
+
 /// Schreibt Absätze Satz für Satz um: erst alle Sätze mit dem gewählten Modell, dann alle Prüfungen mit dem Prüfmodell.
-/// In dieser Reihenfolge muss Ollama die Modelle nur einmal wechseln. `progress` zählt beide Durchgänge, der zweite
-/// beginnt bei `total + 1`.
+/// Davor baut das Prüfmodell um, was sich umbauen lässt. So muss Ollama die Modelle nur zweimal wechseln. `progress` zählt
+/// alle drei Durchgänge weiter: Der zweite beginnt bei `total + 1`, der dritte bei `2 * total + 1`.
 pub fn rewrite_all(
     run: &mut Run,
     paras: &[&str],
@@ -3980,8 +4034,9 @@ pub fn rewrite_all(
     let mut extra = vec![0; paras.len()];
     let mut entwuerfe = Vec::new();
     let mut pannen = Pannen::default();
+    let umbauten = umbau_aller(run, paras, &mut pannen, progress)?;
     for (nr, para) in paras.iter().enumerate() {
-        progress(nr + 1, paras.len());
+        progress(paras.len() + nr + 1, paras.len());
         let (masked, mapping) = protect(para);
         let namen = author_names(para);
         set_context(mapping.clone(), namen.clone());
@@ -4000,10 +4055,10 @@ pub fn rewrite_all(
         let mut fertige = Vec::new();
         let alte = saetze(&masked);
         let bleibt = unversiegelt(&alte);
-        for (alt, bleibt) in alte.into_iter().zip(bleibt) {
+        for (i, (alt, bleibt)) in alte.into_iter().zip(bleibt).enumerate() {
             let mut fassungen = Vec::new();
             let fest = bleibt || wc(&TOKEN.sub(&alt, "")) < 5;
-            if !fest {
+            if !fest && !umbauten[nr].iter().any(|(r, _)| r.contains(&i)) {
                 let versuch = schreibe_satz(run, &masked, &alt, &mapping, style, &vorbild, &avoid);
                 let (f, mehr) = pannen.auffangen(versuch)?.unwrap_or_default();
                 extra[nr] += mehr;
@@ -4031,11 +4086,17 @@ pub fn rewrite_all(
 
     let mut out = Vec::new();
     for (nr, absatz) in entwuerfe.iter().enumerate() {
-        progress(paras.len() + nr + 1, paras.len());
+        progress(2 * paras.len() + nr + 1, paras.len());
         set_context(absatz.mapping.clone(), absatz.namen.clone());
         let _guard = ContextGuard;
         let mut teile: Vec<String> = Vec::new();
-        for satz in &absatz.saetze {
+        for (i, satz) in absatz.saetze.iter().enumerate() {
+            if let Some((bereich, neu)) = umbauten[nr].iter().find(|(r, _)| r.contains(&i)) {
+                if i == bereich.start {
+                    teile.push(neu.clone());
+                }
+                continue;
+            }
             // Um ein wörtliches Zitat herum rät das Prüfmodell zu oft falsch.
             let darf = !satz.fest && !satz.alt.contains("⟦Z");
             let mut s = satz.alt.clone();

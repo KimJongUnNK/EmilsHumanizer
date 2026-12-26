@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.2.2
+
+**Behoben**
+- Auf kleineren Bildschirmen ragte das Fenster beim Start unten hinaus, und der Knopf **Umschreiben** war nicht zu sehen. Es passt sich jetzt an den Bildschirm an.
+
 ## 2.2.1
 
 **Neu**

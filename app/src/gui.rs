@@ -103,6 +103,8 @@ struct Marks {
 }
 
 pub struct App {
+    /// Steht das Fenster schon so, dass es ganz auf den Bildschirm passt?
+    eingepasst: bool,
     tx: Sender<Ev>,
     rx: Receiver<Ev>,
     ctx: egui::Context,
@@ -178,6 +180,7 @@ impl App {
             warning = w;
         }
         let app = App {
+            eingepasst: false,
             tx,
             rx,
             ctx: cc.egui_ctx.clone(),
@@ -1026,9 +1029,43 @@ fn pane(
     changed
 }
 
+/// Platz für die Taskleiste.
+const TASKLEISTE: f32 = 56.0;
+
+/// Neue Position und Innengröße, falls das Fenster unten oder rechts aus dem Bildschirm ragt. Bei 1080 Zeilen und 125 %
+/// setzt Windows es sonst so tief, dass der Knopf "Umschreiben" nicht zu sehen ist.
+fn einpassen(
+    bildschirm: egui::Vec2,
+    aussen: egui::Rect,
+    innen: egui::Vec2,
+) -> Option<(egui::Pos2, egui::Vec2)> {
+    let platz = egui::vec2(bildschirm.x, bildschirm.y - TASKLEISTE);
+    let hier = egui::Rect::from_min_size(egui::Pos2::ZERO, bildschirm).contains(aussen.min);
+    if !hier || aussen.right() <= platz.x && aussen.bottom() <= platz.y {
+        return None;
+    }
+    let rahmen = aussen.size() - innen;
+    let innen = innen.min(platz - rahmen);
+    let ecke = (platz - innen - rahmen) / 2.0;
+    Some((ecke.to_pos2(), innen))
+}
+
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if !self.eingepasst {
+            let lage = ctx.input(|i| {
+                let v = i.viewport();
+                Some((v.monitor_size?, v.outer_rect?, v.inner_rect?.size()))
+            });
+            if let Some((bildschirm, aussen, innen)) = lage {
+                self.eingepasst = true;
+                if let Some((ecke, innen)) = einpassen(bildschirm, aussen, innen) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(innen));
+                    ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(ecke));
+                }
+            }
+        }
         while let Ok(ev) = self.rx.try_recv() {
             self.handle(ev);
         }
@@ -1599,4 +1636,27 @@ pub fn run() -> eframe::Result {
             Ok(Box::new(App::new(cc)))
         }),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{einpassen, TASKLEISTE};
+    use eframe::egui::{pos2, vec2, Rect};
+
+    #[test]
+    fn fenster_ragt_nicht_aus_dem_bildschirm() {
+        let innen = vec2(1200.0, 760.0);
+        let fenster = |x, y| Rect::from_min_size(pos2(x, y), innen + vec2(14.0, 38.0));
+        // Laptop mit 1920 x 1080 bei 125 % und bei 150 %
+        for bildschirm in [vec2(1536.0, 864.0), vec2(1280.0, 720.0)] {
+            let (ecke, neu) = einpassen(bildschirm, fenster(128.0, 128.0), innen).unwrap();
+            let da = Rect::from_min_size(ecke, neu + vec2(14.0, 38.0));
+            assert!(da.left() >= 0.0 && da.top() >= 0.0, "{da:?}");
+            assert!(da.right() <= bildschirm.x, "{da:?}");
+            assert!(da.bottom() <= bildschirm.y - TASKLEISTE, "{da:?}");
+        }
+        // Passt es, bleibt es, wo es ist. Auf einem zweiten Bildschirm auch.
+        assert!(einpassen(vec2(2560.0, 1440.0), fenster(128.0, 128.0), innen).is_none());
+        assert!(einpassen(vec2(1536.0, 864.0), fenster(1700.0, 128.0), innen).is_none());
+    }
 }

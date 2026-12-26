@@ -2,6 +2,7 @@
 
 use std::io::{BufRead, BufReader};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -141,15 +142,18 @@ impl Ollama {
         ))
     }
 
-    /// Grafikspeicher in MB, den ein Modell haben könnte: der freie und der, den Ollama gerade selbst belegt.
+    /// Grafikspeicher in MB, den ein Modell haben könnte: der freie, der, den Ollama gerade selbst belegt, und der, den
+    /// andere Programme nur festhalten.
     pub(crate) fn platz_auf_der_karte(&self) -> Option<u64> {
-        let frei = nvidia_mb("memory.free")? as u64;
+        let frei = nvidia("memory.free")? as u64;
         let v = self.request("/api/ps", None, 5, "GET").ok()?;
         let belegt: u64 = v["models"]
             .as_array()
             .map(|a| a.iter().filter_map(|m| m["size_vram"].as_u64()).sum())
             .unwrap_or(0);
-        Some(frei + (belegt >> 20))
+        let last = nvidia("utilization.gpu").zip(nvidia("utilization.encoder"));
+        let gesamt = nvidia("memory.total")? as u64;
+        Some(moeglicher_platz(frei + (belegt >> 20), gesamt, last))
     }
 
     /// Liefert die installierten Modelle und startet Ollama, falls es nicht läuft.
@@ -420,27 +424,50 @@ const ZUSCHLAG_MB: u64 = 700;
 /// und das Modell läuft trotzdem mit vollem Tempo. Klappt es nicht, merkt das [`Tempo`].
 pub(crate) const ZUSCHLAG_KNAPP_MB: u64 = 150;
 
+/// So viel MB der Grafikkarte bleiben auch dann belegt, wenn alle anderen Programme ruhen.
+const RUHE_MB: u64 = 1200;
+
+/// Offene Programme halten oft Grafikspeicher fest, den sie gerade nicht brauchen. Windows lagert ihn aus, sobald ein
+/// Modell ihn haben will. `last` ist die Auslastung in Prozent (Rechnen, Video aufnehmen): Arbeitet gerade ein anderes
+/// Programm auf der Karte, zählt nur, was wirklich frei ist, sonst würde es ruckeln.
+fn moeglicher_platz(frei_mb: u64, gesamt_mb: u64, last: Option<(f64, f64)>) -> u64 {
+    match last {
+        Some((rechnen, aufnehmen)) if rechnen < 25.0 && aufnehmen == 0.0 => {
+            frei_mb.max(gesamt_mb.saturating_sub(RUHE_MB))
+        }
+        _ => frei_mb,
+    }
+}
+
 /// Merkt, wenn die Grafikkarte zu voll wird, etwa weil nebenbei eine Bildschirmaufnahme läuft: Dann lagert Windows Teile
 /// des Modells in den RAM aus, und statt 45 Wortteilen kommen nur noch 1 bis 3 in der Sekunde.
 #[derive(Default)]
 struct Tempo {
     erstes: Option<Instant>,
     stuecke: u32,
+    /// Die letzte Messzeit war schon zu langsam.
+    stockt: bool,
     langsam: bool,
 }
 
 impl Tempo {
     /// Teilen sich Karte und Prozessor die Arbeit, sind es 20 bis 30 Wortteile je Sekunde. Darunter lohnt der Wechsel.
     const MINDESTENS: f64 = 15.0;
-    /// So lange wird gemessen, bevor es als langsam gilt.
+    /// So lange wird gemessen, zweimal hintereinander: Direkt nach dem Laden stockt es manchmal, während Windows noch
+    /// Platz macht.
     const MESSZEIT: Duration = Duration::from_secs(3);
 
     /// Ein weiteres Stück der Antwort ist da. `true`: Es geht viel zu langsam, abbrechen.
     fn stueck(&mut self, jetzt: Instant) -> bool {
         let seit = jetzt.duration_since(*self.erstes.get_or_insert(jetzt));
         self.stuecke += 1;
-        self.langsam = seit >= Self::MESSZEIT
-            && f64::from(self.stuecke) < Self::MINDESTENS * seit.as_secs_f64();
+        if seit >= Self::MESSZEIT {
+            let zaeh = f64::from(self.stuecke) < Self::MINDESTENS * seit.as_secs_f64();
+            self.langsam = zaeh && self.stockt;
+            self.stockt = zaeh;
+            self.erstes = Some(jetzt);
+            self.stuecke = 0;
+        }
         self.langsam
     }
 
@@ -486,6 +513,8 @@ pub struct OllamaModel {
     satzweise: bool,
     /// Ergebnis von [`waehle_fassung`], ab der ersten Anfrage.
     fassung: Option<(String, bool)>,
+    /// Die Karte ist zu voll für ein ganzes Modell. Das gilt auch für den Prüfer, der muss es nicht noch einmal merken.
+    voll: Arc<AtomicBool>,
 }
 
 /// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
@@ -512,6 +541,7 @@ impl OllamaModel {
             model,
             satzweise,
             fassung: None,
+            voll: Arc::default(),
         }
     }
 
@@ -531,6 +561,7 @@ impl OllamaModel {
             let modelle = ollama.models_with_size().unwrap_or_default();
             waehle_fassung(&self.model, &modelle, ollama.platz_auf_der_karte())
         });
+        *ganz &= !self.voll.load(Ordering::Relaxed);
         loop {
             let kontext = kontext(self.satzweise, messages);
             let mut options = json!({"num_ctx": kontext});
@@ -550,6 +581,7 @@ impl OllamaModel {
             };
             // Inzwischen braucht ein anderes Programm die Grafikkarte: Dann soll Ollama selbst aufteilen.
             let zu_voll = tempo.langsam || matches!(antwort, Err(OllamaError::Failed(_)));
+            self.voll.fetch_or(*ganz && zu_voll, Ordering::Relaxed);
             if std::mem::replace(ganz, *ganz && !zu_voll) && antwort.is_err() && zu_voll {
                 continue;
             }
@@ -565,7 +597,10 @@ impl OllamaModel {
                 .ollama
                 .list_models()
                 .is_ok_and(|m| m.iter().any(|m| m == PREFERRED_MODEL));
-        da.then(|| OllamaModel::new(self.ollama.clone(), PREFERRED_MODEL.to_string(), true))
+        da.then(|| OllamaModel {
+            voll: self.voll.clone(),
+            ..OllamaModel::new(self.ollama.clone(), PREFERRED_MODEL.to_string(), true)
+        })
     }
 }
 
@@ -640,11 +675,11 @@ fn ram_gb() -> Option<f64> {
 }
 
 fn vram_gb() -> Option<f64> {
-    nvidia_mb("memory.total").map(|mb| mb / 1024.0)
+    nvidia("memory.total").map(|mb| mb / 1024.0)
 }
 
-/// Ein Speicherwert der Grafikkarte in MB. Nur NVIDIA-Karten, andere bleiben unbekannt.
-fn nvidia_mb(wert: &str) -> Option<f64> {
+/// Ein Wert der Grafikkarte, Speicher in MB, Auslastung in Prozent. Nur NVIDIA-Karten, andere bleiben unbekannt.
+fn nvidia(wert: &str) -> Option<f64> {
     // Unter Windows mit vollem Pfad, sonst sucht das System zuerst neben der eigenen exe.
     #[cfg(windows)]
     let programm = std::path::Path::new(
@@ -672,7 +707,9 @@ fn nvidia_mb(wert: &str) -> Option<f64> {
 
 #[cfg(test)]
 mod fassung_tests {
-    use super::{ohne_schnelle, schneller_name, waehle_fassung, Ollama, OllamaModel, Tempo};
+    use super::{
+        moeglicher_platz, ohne_schnelle, schneller_name, waehle_fassung, Ollama, OllamaModel, Tempo,
+    };
     use crate::pipeline::{Model, Msg};
     use serde_json::json;
     use std::io::{BufRead, BufReader, Read, Write};
@@ -727,6 +764,24 @@ mod fassung_tests {
         let start = Instant::now();
         assert_eq!(m.pruefen(&frage).unwrap(), "Das Rad dreht sich.");
         assert!(start.elapsed() < Duration::from_secs(2));
+        // Ein zweites Modell im selben Lauf probiert es gar nicht erst.
+        let mut zweites = OllamaModel::new(m.ollama.clone(), "stil".into(), true);
+        zweites.voll = m.voll.clone();
+        zweites.fassung = Some(("stil:schnell".into(), true));
+        let start = Instant::now();
+        assert_eq!(zweites.pruefen(&frage).unwrap(), "Das Rad dreht sich.");
+        assert!(start.elapsed() < Duration::from_secs(2));
+    }
+
+    #[test]
+    fn ruhende_programme_machen_platz() {
+        // Ein Programm hält 2 GB fest, tut aber nichts.
+        assert_eq!(moeglicher_platz(5378, 8151, Some((6.0, 0.0))), 6951);
+        assert_eq!(moeglicher_platz(7800, 8151, Some((6.0, 0.0))), 7800);
+        // Es rechnet, es nimmt auf, oder die Karte verrät es nicht.
+        for last in [Some((80.0, 0.0)), Some((6.0, 12.0)), None] {
+            assert_eq!(moeglicher_platz(5378, 8151, last), 5378, "{last:?}");
+        }
     }
 
     #[test]
@@ -737,6 +792,13 @@ mod fassung_tests {
             let mut t = Tempo::default();
             let ab = (0..100).any(|i| t.stueck(start + Duration::from_secs_f64(i as f64 / je_s)));
             assert_eq!(ab, soll, "{je_s} je Sekunde");
+        }
+        // Nach dem Laden stockt es drei Sekunden, dann läuft es.
+        let mut t = Tempo::default();
+        let zeiten = (0..12).map(|i| f64::from(i) * 0.3);
+        let zeiten = zeiten.chain((0..200).map(|i| 3.6 + f64::from(i) / 40.0));
+        for s in zeiten {
+            assert!(!t.stueck(start + Duration::from_secs_f64(s)), "nach {s} s");
         }
         let ende = |lesen: f64, schreiben: f64, stuecke: u32| {
             let mut t = Tempo::default();

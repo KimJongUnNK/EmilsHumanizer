@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.2.3
+
+**Geändert**
+- Offene Programme bremsen weniger: Manche halten Grafikspeicher fest, ohne ihn zu brauchen. Die App ließ deshalb den Prozessor mitrechnen, obwohl Windows den Platz von selbst freigemacht hätte. Jetzt nutzt sie die Karte ganz, solange dort kein anderes Programm arbeitet oder aufnimmt.
+- Merkt das schreibende Modell, dass die Karte zu voll ist, weiß es das prüfende sofort und probiert es nicht noch einmal.
+
 ## 2.2.2
 
 **Behoben**

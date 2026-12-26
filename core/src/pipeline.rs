@@ -49,6 +49,16 @@ pub trait Model {
     fn pruefen(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
         self.chat(messages)
     }
+
+    /// Wie [`Model::pruefen`], hört aber auf, sobald `genug` nach einer fertigen Zeile zustimmt.
+    fn pruefen_bis(
+        &mut self,
+        messages: &[Msg],
+        genug: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<String, ModelError> {
+        let _ = genug;
+        self.pruefen(messages)
+    }
 }
 
 /// Ein Lauf: Modell, Zufall für die Baupläne und ein Schalter zum Abbrechen.
@@ -81,6 +91,20 @@ impl Run<'_> {
         match self.pruefer.as_mut() {
             Some(p) => p.pruefen(messages),
             None => self.model.pruefen(messages),
+        }
+    }
+
+    pub(crate) fn pruefen_bis(
+        &mut self,
+        messages: &[Msg],
+        genug: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<String, ModelError> {
+        if self.cancel.load(Ordering::Relaxed) {
+            return Err(ModelError::Cancelled);
+        }
+        match self.pruefer.as_mut() {
+            Some(p) => p.pruefen_bis(messages, genug),
+            None => self.model.pruefen_bis(messages, genug),
         }
     }
 

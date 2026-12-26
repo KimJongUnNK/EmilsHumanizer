@@ -11,10 +11,10 @@ use crate::py::{self, wc};
 use crate::text::*;
 
 /// Versuche je Satz, bevor der Satz der Vorlage stehen bleibt.
-const VERSUCHE: usize = 6;
+const VERSUCHE: usize = 8;
 
 /// So viele gute Fassungen reichen. Das Prüfmodell nimmt die mit der besten Note.
-const FASSUNGEN: usize = 3;
+const FASSUNGEN: usize = 2;
 /// So oft darf das Modell eine Antwort wiederholen, bevor Schluss ist.
 const WIEDERHOLUNGEN: usize = 2;
 
@@ -832,6 +832,7 @@ crate::re!(
     BEIWORT_KOMMA,
     r#"\b([a-zäöüß]+(?:en|er|es|em|e)), ([a-zäöüß]+(?:en|er|es|em|e)) (?=[A-ZÄÖÜ])"#
 );
+crate::re!(NEUES_KOMMA, r#"\b([a-zäöüß]{3,}), ([a-zäöüß]{3,})\b"#);
 // Rotieren kann nur etwas von selbst, eine Plattform "zu rotieren" geht nicht.
 crate::re!(
     ETWAS_ROTIEREN,
@@ -3341,6 +3342,15 @@ fn aufraeumen(antwort: &str, satz: &str, absatz: &str, mapping: &Mapping) -> Str
         let komma = if ohne_komma { "" } else { "," };
         format!("{}{komma} {} ", m.g(1), m.g(2))
     });
+    // "eine technisch vergleichsweise einfache Lösung" → "technisch, vergleichsweise einfach" sagt etwas anderes.
+    text = NEUES_KOMMA.sub_fn(&text, |m| {
+        let ohne_komma = woerter(satz)
+            .windows(2)
+            .any(|w| w[0].0 == m.g(1) && w[1].0 == m.g(2))
+            && satz.contains(&format!("{} {}", m.g(1), m.g(2)));
+        let komma = if ohne_komma { "" } else { "," };
+        format!("{}{komma} {}", m.g(1), m.g(2))
+    });
     text = ETWAS_ROTIEREN.sub_fn(&text, |m| format!("um {}zu drehen", m.g(1)));
     if KANN_ZURUECK.is_match(satz) {
         text = IST_ZURUECKZUFUEHREN.sub_fn(&text, |m| {
@@ -3521,12 +3531,17 @@ fn schreibe_satz(
         hinweise = h;
         if let Some((p, fertig)) = urteil {
             if gut.iter().all(|(_, g)| *g != antwort) {
+                // Eine eigenständige Fassung reicht, mehr Versuche kosten nur Zeit.
+                let eigen = fertig && !zu_nah(satz, &antwort);
                 fertige += usize::from(fertig);
                 gut.push((p, antwort));
+                if eigen {
+                    break;
+                }
             }
         }
     }
-    gut.sort_by_key(|(p, g)| (*p, stil(satz, g)));
+    gut.sort_by_key(|(p, g)| (*p, zu_nah(satz, g), stil(satz, g)));
     Ok((gut, versuche - 1))
 }
 
@@ -3547,7 +3562,9 @@ Satz: Die Übertragung der Bewegung auf den Mahlstein erfolgt über einen Hanfgu
 /// So oft fragt [`zweiter_anlauf`] nach vier Fassungen.
 const RUNDEN: usize = 2;
 /// Bei Sätzen, die schon in der Vorlage nach KI klingen. Sie stehen zu lassen, fällt am meisten auf.
-const RUNDEN_KI: usize = 4;
+const RUNDEN_KI: usize = 3;
+/// Ab so vielen Wörtern kostet jede weitere Runde viel Zeit und bringt fast nie etwas, etwa bei langen Aufzählungen.
+const LANGER_SATZ: usize = 35;
 
 /// Passiv mit Hauptwörtern statt Verben ("Durch die Nutzung von … wird … ermöglicht") oder eine bekannte Floskel.
 fn klingt_nach_ki(satz: &str) -> bool {
@@ -3559,10 +3576,17 @@ fn klingt_nach_ki(satz: &str) -> bool {
 const ZU_NAH: f64 = 0.72;
 /// So viel weiter weg muss sie dann mindestens sein, sonst bleibt die erste.
 const LOHNT_SICH: f64 = 0.05;
+/// Ist eine Fassung so eigenständig wie ein menschlicher Satz, braucht es die übrigen der vier nicht mehr.
+const EIGENSTAENDIG: f64 = 0.65;
 
 /// Steht im neuen Satz fast dasselbe wie im alten?
 fn kaum_veraendert(alt: &str, neu: &str) -> bool {
     punkte(alt, neu) > 0 || nur_umgestellt(alt, neu)
+}
+
+/// Klingt der neue Satz noch zu sehr nach dem alten?
+fn zu_nah(alt: &str, neu: &str) -> bool {
+    kaum_veraendert(alt, neu) || crate::difflib::str_ratio(alt, neu) >= ZU_NAH
 }
 
 crate::re!(NUMMER, r#"^\s*[1-9][.)]\s+"#);
@@ -3630,7 +3654,7 @@ fn zweiter_anlauf(
     } else {
         f64::INFINITY
     };
-    let runden = if brauchbar {
+    let runden = if brauchbar || wc(alt) > LANGER_SATZ {
         1
     } else if klingt_nach_ki(alt) {
         RUNDEN_KI
@@ -3638,7 +3662,27 @@ fn zweiter_anlauf(
         RUNDEN
     };
     for runde in 0..runden {
-        let antwort = run.pruefen(&msgs)?;
+        // Das Schreiben dauert am längsten. Nach einer eigenständigen oder zwei guten Fassungen ist deshalb Schluss.
+        let mut gute = 0;
+        let mut zuletzt = String::new();
+        let antwort = run.pruefen_bis(&msgs, &mut |bisher| {
+            let zeile = bisher.lines().last().unwrap_or("");
+            // Nach einer Leerzeile ist die letzte Zeile noch dieselbe.
+            if !NUMMER.is_match(zeile) || zeile == zuletzt {
+                return false;
+            }
+            zuletzt = zeile.to_string();
+            let fassung = aufraeumen(&NUMMER.sub(zeile, ""), alt, &absatz.masked, &absatz.mapping);
+            let naehe = crate::difflib::str_ratio(alt, &fassung);
+            if MAN.is_match(&fassung) && !MAN.is_match(alt)
+                || naehe > grenze
+                || !matches!(bewerte(&absatz.masked, alt, &fassung).1, Some((_, true)))
+            {
+                return false;
+            }
+            gute += 1;
+            gute == 2 || naehe <= EIGENSTAENDIG
+        })?;
         let mut gut: Vec<Fassung> = Vec::new();
         let mut maengel: Vec<String> = Vec::new();
         for zeile in antwort.lines().filter(|z| NUMMER.is_match(z)) {
@@ -3665,7 +3709,7 @@ fn zweiter_anlauf(
             fest: false,
             fassungen: gut.into_iter().map(|(_, f)| (0, f)).collect(),
         };
-        let (text, _) = pruefe_satz(run, absatz, &auswahl, davor)?;
+        let (text, _) = pruefe_satz(run, absatz, &auswahl, davor, false)?;
         if text != alt {
             return Ok((Some(text), runde));
         }
@@ -3681,7 +3725,7 @@ fn zweiter_anlauf(
     if jetzt == alt || nur_umgestellt(alt, jetzt) {
         reserve.sort_by_key(|(p, _)| *p);
         for (_, fassung) in reserve.iter().take(3) {
-            if let Some((1, text)) = pruefe_fassung(run, absatz, alt, fassung)? {
+            if let Some((1, text)) = pruefe_fassung(run, absatz, alt, fassung, false)? {
                 return Ok((Some(text), runden));
             }
         }
@@ -3732,23 +3776,25 @@ fn note_aus(urteil: &str) -> u32 {
 }
 
 /// Korrigiert eine Fassung und benotet sie. `None`: Nach der Korrektur stimmt der Inhalt nicht mehr, oder die Note ist
-/// zu schlecht.
+/// zu schlecht. Seine eigenen Sätze muss das Prüfmodell nicht noch einmal korrigieren (`korrigieren` = false).
 fn pruefe_fassung(
     run: &mut Run,
     absatz: &Absatz,
     alt: &str,
     fassung: &str,
+    korrigieren: bool,
 ) -> Result<Option<(u32, String)>, ModelError> {
-    let antwort = run.pruefen(&[
-        Msg::new("system", KORREKTOR),
-        Msg::new("user", format!("Satz: {fassung}")),
-    ])?;
-    // Statt den richtigen Satz zu wiederholen, sagt gemma3 manchmal nur, dass er stimmt.
-    let sauber = if NUR_URTEIL.is_match(&antwort) {
-        fassung.to_string()
-    } else {
-        aufraeumen(&antwort, alt, &absatz.masked, &absatz.mapping)
-    };
+    let mut sauber = fassung.to_string();
+    if korrigieren {
+        let antwort = run.pruefen(&[
+            Msg::new("system", KORREKTOR),
+            Msg::new("user", format!("Satz: {fassung}")),
+        ])?;
+        // Statt den richtigen Satz zu wiederholen, sagt gemma3 manchmal nur, dass er stimmt.
+        if !NUR_URTEIL.is_match(&antwort) {
+            sauber = aufraeumen(&antwort, alt, &absatz.masked, &absatz.mapping);
+        }
+    }
     let ab = abweichungen(&absatz.masked, alt, &sauber);
     if !ab.is_empty() {
         return Ok(None);
@@ -3781,6 +3827,7 @@ fn pruefe_satz(
     absatz: &Absatz,
     satz: &Satz,
     davor: &[String],
+    korrigieren: bool,
 ) -> Result<(String, usize), ModelError> {
     let anfaenge: Vec<String> = davor.iter().rev().take(3).map(|s| anfang(s)).collect();
     let frische = |(p, f): &Fassung| *p == 0 && !anfaenge.contains(&anfang(f));
@@ -3788,7 +3835,9 @@ fn pruefe_satz(
     for frisch in [true, false] {
         let mut beste: Option<(u32, String)> = None;
         for (_, fassung) in satz.fassungen.iter().filter(|f| frische(f) == frisch) {
-            if let Some((note, text)) = pruefe_fassung(run, absatz, &satz.alt, fassung)? {
+            if let Some((note, text)) =
+                pruefe_fassung(run, absatz, &satz.alt, fassung, korrigieren)?
+            {
                 if beste.as_ref().is_none_or(|(b, _)| note < *b) {
                     beste = Some((note, text));
                 }
@@ -3934,21 +3983,33 @@ pub fn rewrite_all(
         let _guard = ContextGuard;
         let mut teile: Vec<String> = Vec::new();
         for satz in &absatz.saetze {
-            let versuch = if satz.fassungen.is_empty() {
-                Ok((satz.alt.clone(), 0))
-            } else {
-                let versuch = pruefe_satz(run, absatz, satz, &teile);
-                pannen
-                    .auffangen(versuch)
-                    .map(|r| r.unwrap_or_else(|| (satz.alt.clone(), 0)))
-            };
-            let (mut s, mehr) = versuch?;
-            extra[nr] += mehr;
-            let zu_nah = kaum_veraendert(&satz.alt, &s)
-                || crate::difflib::str_ratio(&satz.alt, &s) >= ZU_NAH;
             // Um ein wörtliches Zitat herum rät das Prüfmodell zu oft falsch.
-            let zitat = satz.alt.contains("⟦Z");
-            if !satz.fest && !zitat && zu_nah {
+            let darf = !satz.fest && !satz.alt.contains("⟦Z");
+            let mut s = satz.alt.clone();
+            // Ist schon der Entwurf zu nah am alten Satz, kommt gleich der zweite Anlauf. Den Entwurf zu prüfen, lohnt
+            // sich erst, wenn der nichts bringt.
+            let entwurf = satz.fassungen.first().map(|(_, f)| f);
+            if let Some(entwurf) = entwurf.filter(|f| darf && zu_nah(&satz.alt, f)) {
+                let versuch = zweiter_anlauf(run, absatz, &satz.alt, entwurf, &teile);
+                if let Some((Some(neu), mehr)) = pannen.auffangen(versuch)? {
+                    extra[nr] += mehr;
+                    teile.push(neu);
+                    continue;
+                }
+            }
+            if entwurf.is_some() {
+                let versuch = pruefe_satz(run, absatz, satz, &teile, true);
+                if let Some((neu, mehr)) = pannen.auffangen(versuch)? {
+                    extra[nr] += mehr;
+                    s = neu;
+                }
+            }
+            // Der erste Aufruf oben hat bei einem brauchbaren Entwurf nur nach noch eigenständigeren Fassungen gesucht.
+            let offen = match entwurf {
+                Some(e) if zu_nah(&satz.alt, e) => s == satz.alt && !kaum_veraendert(&satz.alt, e),
+                _ => zu_nah(&satz.alt, &s),
+            };
+            if darf && offen {
                 let versuch = zweiter_anlauf(run, absatz, &satz.alt, &s, &teile);
                 if let Some((neu, mehr)) = pannen.auffangen(versuch)? {
                     extra[nr] += mehr;
@@ -5039,6 +5100,11 @@ mod tests {
                 "Die Mühle besitzt einen kleinen, einfachen Aufbau.",
             ),
             (
+                "Dies ist eine technisch vergleichsweise einfache Mühle.",
+                "Die Mühle ist technisch, vergleichsweise einfach.",
+                "Die Mühle ist technisch vergleichsweise einfach.",
+            ),
+            (
                 "Der Wind erzeugt die nötige Kraft zur Rotation der Flügel.",
                 "Der Wind erzeugt die nötige Kraft, um die Flügel zu rotieren.",
                 "Der Wind erzeugt die nötige Kraft, um die Flügel zu drehen.",
@@ -5109,9 +5175,9 @@ mod tests {
             pruefer: None,
         };
         let davor = ["Auch heute mahlt dort jemand Korn.".to_string()];
-        let (text, _) = pruefe_satz(&mut run, &absatz, &satz, &davor).unwrap();
+        let (text, _) = pruefe_satz(&mut run, &absatz, &satz, &davor, true).unwrap();
         assert!(text.starts_with("Am alten Bach"), "{text}");
-        let (text, _) = pruefe_satz(&mut run, &absatz, &satz, &[]).unwrap();
+        let (text, _) = pruefe_satz(&mut run, &absatz, &satz, &[], true).unwrap();
         assert!(text.starts_with("Auch heute"), "{text}");
     }
 

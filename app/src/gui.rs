@@ -496,11 +496,7 @@ impl App {
             };
             let (pool, note) = pipeline::plan_pool(&source, &style, &own, &crate::group_pool);
             let index = pipeline::similarity_index(&source, &own, &pool);
-            let mut m = ollama::OllamaModel {
-                ollama: client,
-                model,
-                satzweise: true,
-            };
+            let mut m = ollama::OllamaModel::new(client, model, true);
             let mut pruefer = m.pruefer();
             let mut run = pipeline::Run {
                 model: &mut m,
@@ -1310,6 +1306,10 @@ impl App {
                     }
                     Step::StartOllama => ("Starte Ollama …".into(), None),
                     Step::DownloadModel(name, p) => (format!("Lade {name} … {p} %"), Some(*p)),
+                    Step::SpeedUp(name) => (
+                        format!("Passe {name} an deine Grafikkarte an … rund eine Minute."),
+                        None,
+                    ),
                 };
                 let stopping = self.setup.cancel.load(Ordering::Relaxed);
                 ui.label(if stopping { "Breche ab …".into() } else { text });

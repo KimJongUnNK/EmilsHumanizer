@@ -29,6 +29,8 @@ pub enum Step {
     InstallOllama,
     StartOllama,
     DownloadModel(String, i64),
+    /// Einmalig eine Fassung anlegen, die ganz auf die Grafikkarte passt ([`crate::schnell`]).
+    SpeedUp(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -271,6 +273,21 @@ fn check_space(model: &str, with_ollama: bool) -> Result<(), SetupError> {
     }
 }
 
+/// Klappt es nicht, läuft das Modell trotzdem, nur langsamer. Deshalb ist nur ein Abbruch ein Fehler.
+fn schneller_machen(
+    client: &Ollama,
+    model: &str,
+    cancel: &AtomicBool,
+    on_step: &mut dyn FnMut(Step),
+) -> Result<(), SetupError> {
+    let platz = free_gb(&store::home());
+    let mut beginnt = || on_step(Step::SpeedUp(model.to_string()));
+    match crate::schnell::anlegen(client, model, platz, cancel, &mut beginnt) {
+        Err(OllamaError::Cancelled(_)) => Err(SetupError::Cancelled),
+        _ => Ok(()),
+    }
+}
+
 /// Die ganze Einrichtung. Schon Erledigtes wird übersprungen, ein zweiter Aufruf macht also dort weiter.
 pub fn run(
     client: &Ollama,
@@ -300,7 +317,10 @@ pub fn run(
         }
         Err(e) => return Err(SetupError::Failed(e.to_string())),
     };
-    if installed.iter().any(|m| m == model) {
+    // Eigene Modelle heißen in Ollama "name:latest", auch wenn man sie nur "name" nennt.
+    let mit_tag = format!("{model}:latest");
+    if installed.iter().any(|m| m == model || *m == mit_tag) {
+        schneller_machen(client, model, cancel, on_step)?;
         return Ok(installed);
     }
     check_space(model, false)?;
@@ -328,6 +348,7 @@ pub fn run(
         .list_models()
         .map_err(|e| SetupError::Failed(e.to_string()))?;
     if models.iter().any(|m| m == model) {
+        schneller_machen(client, model, cancel, on_step)?;
         Ok(models)
     } else {
         Err(SetupError::Failed(format!(

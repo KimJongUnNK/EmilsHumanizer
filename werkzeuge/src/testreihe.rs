@@ -241,11 +241,7 @@ fn absatzweise(
     style: &str,
     seed: u64,
 ) -> Result<(String, usize), Fehler> {
-    let mut modell = OllamaModel {
-        ollama: Ollama::new(url),
-        model: model.to_string(),
-        satzweise: false,
-    };
+    let mut modell = OllamaModel::new(Ollama::new(url), model.to_string(), false);
     let mut run = Run {
         model: &mut modell,
         rng: PyRandom::new(seed),

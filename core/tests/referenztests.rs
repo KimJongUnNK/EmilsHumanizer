@@ -370,11 +370,7 @@ fn fehler_von_ollama() {
     let (o, _) = schein_ollama();
     let fehler = o.chat("kaputt", &[Msg::new("user", "Text")]).unwrap_err();
     assert!(matches!(&fehler, OllamaError::Failed(m) if m.contains("500")));
-    let mut modell = OllamaModel {
-        ollama: o,
-        model: "kaputt".into(),
-        satzweise: false,
-    };
+    let mut modell = OllamaModel::new(o, "kaputt".into(), false);
     let fehler = modell.chat(&[Msg::new("user", "Text")]).unwrap_err();
     assert!(matches!(&fehler, ModelError::Failed(m) if m.contains("500")));
 }

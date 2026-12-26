@@ -71,10 +71,12 @@ jobs:
           $null = $p.Handle ; $p.WaitForExit()
           Get-Content ein.txt, ein.err
           if ($p.ExitCode -ne 0) { exit 1 }
-          $p = Start-Process -FilePath .\Humanizer.exe -ArgumentList 'umschreiben','werkzeuge\testtexte\5_kaffee.txt','--modell','gemma3:1b' -PassThru -RedirectStandardOutput um.txt -RedirectStandardError um.err
+          # Ohne Grafikkarte dauert hier jeder Satz Minuten, deshalb nur zwei.
+          [IO.File]::WriteAllText("$PWD\probe.txt", "Die Drehung des Rads erfolgt durch das Wasser des Bachs. Zusätzlich treibt ein kleiner Motor neben der Tür seit 1950 den Mahlstein der alten Mühle an.")
+          $p = Start-Process -FilePath .\Humanizer.exe -ArgumentList 'umschreiben','probe.txt','--modell','gemma3:1b' -PassThru -RedirectStandardOutput um.txt -RedirectStandardError um.err
           $null = $p.Handle ; $p.WaitForExit()
           Get-Content um.txt, um.err
-          if ($p.ExitCode -ne 0 -or (Get-Item um.txt).Length -lt 200) { exit 1 }
+          if ($p.ExitCode -ne 0 -or (Get-Item um.txt).Length -lt 100) { exit 1 }
       - name: Prüfsumme
         shell: pwsh
         run: |

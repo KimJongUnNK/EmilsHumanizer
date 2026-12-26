@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2.2.1
+
+**Neu**
+- Schnelle Fassung für Grafikkarten mit 8 GB: gemma3:12b passt dort nicht ganz hinein, deshalb rechnete der Prozessor mit und bremste alles. Die Einrichtung speichert das Modell jetzt einmalig etwas gröber ab, sodass es ganz auf die Karte passt. Die App nimmt diese Fassung von selbst. Das Original bleibt erhalten, heruntergeladen wird nichts. Für schon installierte und eigene Modelle: `Humanizer einrichten --modell <Name>`.
+
+**Geändert**
+- Umschreiben braucht weniger Anfragen: Hat das Modell eine eigenständige Fassung gefunden, hört die App auf, nach weiteren zu fragen. Das Prüfmodell bricht seine vier Fassungen ab, sobald eine passt, und liest seine eigenen Sätze nicht noch einmal Korrektur. Die Vergleiche mit dem alten Satz und die Noten bleiben dieselben.
+
+**Behoben**
+- Aus "eine technisch vergleichsweise einfache Lösung" wurde "technisch, vergleichsweise einfach". Ein Komma, das den Sinn verschiebt, nimmt die App jetzt weg.
+
 ## 2.2.0
 
 **Neu**

@@ -15,7 +15,7 @@ Desktop-App, die KI-Texte so umschreibt, dass sie klingen wie von einem Menschen
 **[Humanizer.exe herunterladen](https://github.com/KimJongUnNK/EmilsHumanizer/releases/latest/download/Humanizer.exe)** (eine Datei, ca. 13 MB, keine Installation)
 
 1. `Humanizer.exe` herunterladen und per Doppelklick starten.
-2. Beim ersten Start auf **Einrichten** klicken. Die App installiert Ollama, falls es fehlt, und lädt das Modell, das zu deinem Rechner passt. Je nach Rechner sind das 1 bis 10 GB, einmalig.
+2. Beim ersten Start auf **Einrichten** klicken. Die App installiert Ollama, falls es fehlt, und lädt das Modell, das zu deinem Rechner passt. Je nach Rechner sind das 1 bis 10 GB, einmalig. Bei einer Grafikkarte mit 8 GB legt sie danach noch eine kleinere Fassung des Modells an, die ganz auf die Karte passt. Das dauert rund eine Minute, braucht weitere 6 GB auf der Festplatte und macht das Umschreiben etwa doppelt so schnell.
 3. Text einfügen und **Umschreiben** klicken.
 
 | Rechner | Modell |
@@ -147,7 +147,7 @@ Der Knopf **Modelle …** öffnet eine Liste empfohlener Modelle. Zu jedem steht
 
 Ein laufender Download lässt sich mit **Abbrechen** stoppen. Was schon geladen ist, bleibt liegen, beim nächsten Versuch geht es dort weiter. Installierte Modelle haben einen **Löschen**-Knopf, das gibt den Speicherplatz wieder frei.
 
-Die Werte sind Richtwerte. Reicht der Grafikspeicher nicht, läuft ein Modell über den RAM, nur deutlich langsamer. Die App erkennt den Grafikspeicher nur bei NVIDIA-Karten.
+Die Werte sind Richtwerte. Reicht der Grafikspeicher nicht, läuft ein Modell zum Teil über den RAM, nur deutlich langsamer. Fehlt nur wenig, hilft `Humanizer einrichten --modell <Name>`: Das legt eine etwas gröbere Fassung an, die ganz auf die Karte passt. Die App nimmt sie von selbst, sobald das Original nicht passt. Die App erkennt den Grafikspeicher nur bei NVIDIA-Karten.
 
 ## Selbst bauen (Windows, macOS, Linux)
 
@@ -163,7 +163,7 @@ Ohne Oberfläche, etwa für Skripte:
 
 ```
 Humanizer umschreiben text.txt --stil Akademisch [--modell gemma3:12b] [--vorlage Mitgeliefert|"Meine Texte"|Aus] [--seed 1] [--docx ziel.docx] [--absatzweise]
-Humanizer einrichten [--modell gemma3:12b] [--plan]  # wie beim ersten Start; --plan zeigt nur, was passieren würde
+Humanizer einrichten [--modell gemma3:12b] [--plan]  # wie beim ersten Start, auch für eigene Modelle; --plan zeigt nur, was passieren würde
 Humanizer trainingspaare paare.jsonl [--saetze] [--ziel train.jsonl]
 Humanizer korpus [--roh] ordner_oder_dateien …      # bereinigte Absätze als JSONL
 Humanizer --selftest ergebnis.json                  # prüft die fertige exe

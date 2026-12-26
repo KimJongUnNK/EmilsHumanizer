@@ -162,11 +162,7 @@ fn rewrite_cli(args: &[String]) -> Result<(), String> {
     };
     let (pool, note) = pipeline::plan_pool(&source, &style, &own, &group_pool);
     let index = pipeline::similarity_index(&source, &own, &pool);
-    let mut m = ollama::OllamaModel {
-        ollama: client,
-        model,
-        satzweise,
-    };
+    let mut m = ollama::OllamaModel::new(client, model, satzweise);
     let mut pruefer = if satzweise { m.pruefer() } else { None };
     let mut run = pipeline::Run {
         model: &mut m,

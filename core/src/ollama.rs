@@ -44,7 +44,7 @@ pub fn default_url() -> String {
 
 /// Das Programm `ollama`. Direkt nach der Installation kennt der laufende Humanizer den neuen Suchpfad noch nicht,
 /// deshalb zuerst der Standardordner.
-fn program() -> Option<std::path::PathBuf> {
+pub(crate) fn program() -> Option<std::path::PathBuf> {
     std::env::var_os("LOCALAPPDATA")
         .map(|d| std::path::PathBuf::from(d).join("Programs/Ollama/ollama.exe"))
         .filter(|p| p.is_file())
@@ -107,18 +107,49 @@ impl Ollama {
             .map_err(|e| OllamaError::Failed(format!("Ollama antwortet unverständlich ({e}).")))
     }
 
-    pub fn list_models(&self) -> Result<Vec<String>, OllamaError> {
+    /// Alle Modelle mit ihrer Größe in MB, auch die schnellen Fassungen.
+    pub(crate) fn models_with_size(&self) -> Result<Vec<(String, u64)>, OllamaError> {
         let v = self.request("/api/tags", None, 5, "GET")?;
-        let mut names: Vec<String> = v["models"]
+        Ok(v["models"]
             .as_array()
             .map(|a| {
                 a.iter()
-                    .filter_map(|m| m["name"].as_str().map(str::to_string))
+                    .filter_map(|m| {
+                        let mb = m["size"].as_u64().unwrap_or(0) >> 20;
+                        Some((m["name"].as_str()?.to_string(), mb))
+                    })
                     .collect()
             })
-            .unwrap_or_default();
+            .unwrap_or_default())
+    }
+
+    /// Die installierten Modelle, ohne die schnellen Fassungen.
+    pub fn list_models(&self) -> Result<Vec<String>, OllamaError> {
+        let alle = self.models_with_size()?.into_iter().map(|(n, _)| n);
+        let mut names = ohne_schnelle(alle.collect());
         names.sort();
         Ok(names)
+    }
+
+    /// Modelfile und Quantisierung (etwa "Q4_K_M") eines Modells.
+    pub(crate) fn modelfile(&self, name: &str) -> Result<(String, String), OllamaError> {
+        let v = self.request("/api/show", Some(json!({"model": name})), 30, "POST")?;
+        let text = |v: &Value| v.as_str().unwrap_or("").to_string();
+        Ok((
+            text(&v["modelfile"]),
+            text(&v["details"]["quantization_level"]),
+        ))
+    }
+
+    /// Grafikspeicher in MB, den ein Modell haben könnte: der freie und der, den Ollama gerade selbst belegt.
+    pub(crate) fn platz_auf_der_karte(&self) -> Option<u64> {
+        let frei = nvidia_mb("memory.free")? as u64;
+        let v = self.request("/api/ps", None, 5, "GET").ok()?;
+        let belegt: u64 = v["models"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|m| m["size_vram"].as_u64()).sum())
+            .unwrap_or(0);
+        Some(frei + (belegt >> 20))
     }
 
     /// Liefert die installierten Modelle und startet Ollama, falls es nicht läuft.
@@ -179,6 +210,12 @@ impl Ollama {
     }
 
     pub fn delete_model(&self, name: &str) -> Result<(), OllamaError> {
+        // Die schnelle Fassung taucht nirgends auf, also geht sie mit.
+        if let Some(schnell) = schneller_name(name) {
+            if self.models_with_size()?.iter().any(|(n, _)| *n == schnell) {
+                self.request("/api/delete", Some(json!({"model": schnell})), 60, "DELETE")?;
+            }
+        }
         self.request("/api/delete", Some(json!({"model": name})), 60, "DELETE")
             .map(|_| ())
     }
@@ -279,6 +316,63 @@ impl Ollama {
             )),
         }
     }
+
+    /// Liest die Antwort Zeile für Zeile mit. Stimmt `genug` zu, bricht die Verbindung ab, und Ollama hört auf zu
+    /// schreiben.
+    fn chat_bis(
+        &self,
+        model: &str,
+        messages: &[Msg],
+        options: serde_json::Value,
+        genug: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<String, OllamaError> {
+        net::check_ollama_url(&self.url).map_err(OllamaError::Failed)?;
+        let weg = || OllamaError::Unreachable(UNREACHABLE.into());
+        let resp = net::request(
+            "POST",
+            &format!("{}/api/chat", self.url),
+            &[("Content-Type", "application/json")],
+            Some(&json!({
+                "model": model,
+                "stream": true,
+                "options": options,
+                "messages": messages,
+            })),
+            Duration::from_secs(600),
+            "Ollama",
+        )
+        .map_err(map_err)?;
+        let mut text = String::new();
+        for line in BufReader::new(resp.into_reader()).lines() {
+            let line = line.map_err(|_| weg())?;
+            if py::strip(&line).is_empty() {
+                continue;
+            }
+            let msg: Value = serde_json::from_str(&line).map_err(|_| weg())?;
+            if let Some(err) = msg["error"].as_str() {
+                return Err(OllamaError::Failed(format!("Ollama meldet Fehler: {err}")));
+            }
+            let stueck = msg["message"]["content"].as_str().unwrap_or("");
+            text.push_str(stueck);
+            if msg["done"].as_bool() == Some(true) {
+                break;
+            }
+            if stueck.contains('\n') {
+                let fertig = text.rfind('\n').unwrap_or(0);
+                if genug(&text[..fertig]) {
+                    text.truncate(fertig);
+                    break;
+                }
+            }
+        }
+        let text = py::strip(&text).to_string();
+        if text.is_empty() {
+            return Err(OllamaError::Failed(
+                "Ollama hat keine Antwort geliefert.".into(),
+            ));
+        }
+        Ok(text)
+    }
 }
 
 fn map_err(e: NetError) -> OllamaError {
@@ -291,12 +385,64 @@ fn map_err(e: NetError) -> OllamaError {
     }
 }
 
+/// Name der schnellen Fassung eines Modells ("gemma3:12b" → "gemma3:12b-schnell"). `None`, wenn es schon eine ist.
+pub fn schneller_name(model: &str) -> Option<String> {
+    let (name, tag) = model.split_once(':').unwrap_or((model, "latest"));
+    if tag == "schnell" || tag.ends_with("-schnell") {
+        None
+    } else if tag == "latest" {
+        Some(format!("{name}:schnell"))
+    } else {
+        Some(format!("{name}:{tag}-schnell"))
+    }
+}
+
+/// Lässt die schnellen Fassungen weg: Die nimmt die App von selbst. Fehlt das Original, bleibt sie sichtbar, sonst
+/// belegt sie unbemerkt Platz.
+fn ohne_schnelle(mut names: Vec<String>) -> Vec<String> {
+    let schnelle: Vec<String> = names.iter().filter_map(|n| schneller_name(n)).collect();
+    names.retain(|n| !schnelle.contains(n));
+    names
+}
+
+/// So viel MB Grafikspeicher braucht ein Modell mindestens zusätzlich zu seiner Datei. Gemessen sind es mit
+/// [`SATZ_CONTEXT`] knapp 600, aber rund 250 davon darf Windows auslagern, ohne dass es spürbar langsamer wird. Läuft
+/// dagegen auch nur eine Schicht über den Prozessor, halbiert sich das Tempo.
+const ZUSCHLAG_MB: u64 = 350;
+
+/// Passt ein Modell dieser Größe ganz auf die Grafikkarte?
+pub(crate) fn passt_ganz(modell_mb: u64, platz_mb: u64) -> bool {
+    modell_mb > 0 && modell_mb + ZUSCHLAG_MB <= platz_mb
+}
+
+/// Welche Fassung rechnet, und ob sie ganz auf die Grafikkarte kommt.
+fn waehle_fassung(model: &str, modelle: &[(String, u64)], platz_mb: Option<u64>) -> (String, bool) {
+    let mb = |name: &str| {
+        modelle
+            .iter()
+            .find(|(n, _)| n == name || *n == format!("{name}:latest"))
+            .map(|(_, mb)| *mb)
+    };
+    let Some(platz) = platz_mb else {
+        return (model.to_string(), false);
+    };
+    if mb(model).is_some_and(|m| passt_ganz(m, platz)) {
+        return (model.to_string(), true);
+    }
+    match schneller_name(model).and_then(|s| mb(&s).map(|m| (s, m))) {
+        Some((schnell, m)) => (schnell, passt_ganz(m, platz)),
+        None => (model.to_string(), false),
+    }
+}
+
 /// Ein Ollama-Modell als [`Model`] für die Pipeline.
 pub struct OllamaModel {
-    pub ollama: Ollama,
-    pub model: String,
+    ollama: Ollama,
+    model: String,
     /// Einzelne Sätze brauchen wenig Kontext. Mit weniger passt mehr vom Modell auf die Grafikkarte.
-    pub satzweise: bool,
+    satzweise: bool,
+    /// Ergebnis von [`waehle_fassung`], ab der ersten Anfrage.
+    fassung: Option<(String, bool)>,
 }
 
 /// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
@@ -313,6 +459,52 @@ fn kontext(satzweise: bool, messages: &[Msg]) -> u32 {
 }
 
 impl OllamaModel {
+    pub fn new(ollama: Ollama, model: String, satzweise: bool) -> OllamaModel {
+        OllamaModel {
+            ollama,
+            model,
+            satzweise,
+            fassung: None,
+        }
+    }
+
+    /// Schickt eine Anfrage an die Fassung, die auf diesem Rechner am schnellsten ist. Läuft ein Teil des Modells über
+    /// den Prozessor, dauert alles mehr als doppelt so lang.
+    fn frage(
+        &mut self,
+        messages: &[Msg],
+        ohne_zufall: bool,
+        mut genug: Option<&mut dyn FnMut(&str) -> bool>,
+    ) -> Result<String, ModelError> {
+        let ollama = &self.ollama;
+        let (name, ganz) = self.fassung.get_or_insert_with(|| {
+            if !self.satzweise {
+                return (self.model.clone(), false);
+            }
+            let modelle = ollama.models_with_size().unwrap_or_default();
+            waehle_fassung(&self.model, &modelle, ollama.platz_auf_der_karte())
+        });
+        loop {
+            let kontext = kontext(self.satzweise, messages);
+            let mut options = json!({"num_ctx": kontext});
+            if ohne_zufall {
+                options["temperature"] = json!(0);
+            }
+            if *ganz && kontext == SATZ_CONTEXT {
+                options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
+            }
+            let antwort = match genug.as_mut() {
+                Some(g) => ollama.chat_bis(name, messages, options, *g),
+                None => ollama.chat_mit(name, messages, options),
+            };
+            match antwort {
+                // Inzwischen braucht ein anderes Programm die Grafikkarte: Dann soll Ollama selbst aufteilen.
+                Err(OllamaError::Failed(_)) if *ganz => *ganz = false,
+                a => return a.map_err(|e| ModelError::Failed(e.to_string())),
+            }
+        }
+    }
+
     /// Das Modell, das beim Umschreiben Satz für Satz korrigiert und vergleicht: das empfohlene, falls es da ist und
     /// nicht ohnehin schreibt. Ein auf Stil trainiertes Modell schreibt gut, findet aber seine eigenen Fehler nicht.
     pub fn pruefer(&self) -> Option<OllamaModel> {
@@ -321,30 +513,25 @@ impl OllamaModel {
                 .ollama
                 .list_models()
                 .is_ok_and(|m| m.iter().any(|m| m == PREFERRED_MODEL));
-        da.then(|| OllamaModel {
-            ollama: self.ollama.clone(),
-            model: PREFERRED_MODEL.to_string(),
-            satzweise: true,
-        })
+        da.then(|| OllamaModel::new(self.ollama.clone(), PREFERRED_MODEL.to_string(), true))
     }
 }
 
 impl Model for OllamaModel {
     fn pruefen(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
-        let options = json!({"num_ctx": kontext(self.satzweise, messages), "temperature": 0});
-        self.ollama
-            .chat_mit(&self.model, messages, options)
-            .map_err(|e| ModelError::Failed(e.to_string()))
+        self.frage(messages, true, None)
+    }
+
+    fn pruefen_bis(
+        &mut self,
+        messages: &[Msg],
+        genug: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<String, ModelError> {
+        self.frage(messages, true, Some(genug))
     }
 
     fn chat(&mut self, messages: &[Msg]) -> Result<String, ModelError> {
-        self.ollama
-            .chat_mit(
-                &self.model,
-                messages,
-                json!({"num_ctx": kontext(self.satzweise, messages)}),
-            )
-            .map_err(|e| ModelError::Failed(e.to_string()))
+        self.frage(messages, false, None)
     }
 }
 
@@ -400,8 +587,12 @@ fn ram_gb() -> Option<f64> {
     Some(kb / 1024f64.powi(2))
 }
 
-/// Nur NVIDIA-Karten, andere bleiben unbekannt.
 fn vram_gb() -> Option<f64> {
+    nvidia_mb("memory.total").map(|mb| mb / 1024.0)
+}
+
+/// Ein Speicherwert der Grafikkarte in MB. Nur NVIDIA-Karten, andere bleiben unbekannt.
+fn nvidia_mb(wert: &str) -> Option<f64> {
     // Unter Windows mit vollem Pfad, sonst sucht das System zuerst neben der eigenen exe.
     #[cfg(windows)]
     let programm = std::path::Path::new(
@@ -411,7 +602,10 @@ fn vram_gb() -> Option<f64> {
     #[cfg(not(windows))]
     let programm = "nvidia-smi";
     let mut cmd = std::process::Command::new(programm);
-    cmd.args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"]);
+    cmd.args([
+        &format!("--query-gpu={wert}"),
+        "--format=csv,noheader,nounits",
+    ]);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -422,5 +616,41 @@ fn vram_gb() -> Option<f64> {
     text.split_whitespace()
         .filter_map(|x| x.parse::<f64>().ok())
         .reduce(f64::max)
-        .map(|mb| mb / 1024.0)
+}
+
+#[cfg(test)]
+mod fassung_tests {
+    use super::{ohne_schnelle, schneller_name, waehle_fassung};
+
+    #[test]
+    fn name_der_schnellen_fassung() {
+        assert_eq!(schneller_name("gemma3:12b").unwrap(), "gemma3:12b-schnell");
+        assert_eq!(schneller_name("stil:latest").unwrap(), "stil:schnell");
+        assert_eq!(schneller_name("stil").unwrap(), "stil:schnell");
+        assert_eq!(schneller_name("stil:schnell"), None);
+        assert_eq!(schneller_name("gemma3:12b-schnell"), None);
+        let namen = |n: &[&str]| n.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            ohne_schnelle(namen(&["a:latest", "a:schnell", "b:7b-schnell"])),
+            namen(&["a:latest", "b:7b-schnell"])
+        );
+    }
+
+    #[test]
+    fn schnelle_fassung_nur_auf_kleinen_karten() {
+        let da = [
+            ("gemma3:12b".to_string(), 7775),
+            ("gemma3:12b-schnell".to_string(), 6066),
+            ("stil:latest".to_string(), 6962),
+        ];
+        let w = |m: &str, platz| waehle_fassung(m, &da, platz);
+        let schnell = || "gemma3:12b-schnell".to_string();
+        assert_eq!(w("gemma3:12b", Some(6700)), (schnell(), true));
+        assert_eq!(w("gemma3:12b", Some(5000)), (schnell(), false));
+        assert_eq!(w("gemma3:12b", Some(15000)), ("gemma3:12b".into(), true));
+        assert_eq!(w("gemma3:12b", None), ("gemma3:12b".into(), false));
+        // Ohne schnelle Fassung bleibt es beim Original.
+        assert_eq!(w("stil", Some(6700)), ("stil".into(), false));
+        assert_eq!(w("stil", Some(15000)), ("stil".into(), true));
+    }
 }

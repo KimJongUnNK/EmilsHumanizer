@@ -11,7 +11,7 @@ Ohne Befehl kommt die Übersicht, `BEFEHL --hilfe` erklärt die Angaben.
 | Befehl | wofür |
 |---|---|
 | `korpus-bauen`, `paare-bauen`, `abnahme` | Eigenes Stilmodell trainieren, siehe [training/LIESMICH.md](../training/LIESMICH.md). |
-| `testreihe` | Schreibt die sieben Texte aus `testtexte/` mit einem echten Modell um und prüft jede Ausgabe gegen feste Kriterien (siehe README). `--exe target/release/Humanizer` prüft die App, ohne `--exe` das frühere Umschreiben ganzer Absätze, das dem Python-Original entspricht. |
+| `testreihe` | Schreibt die sieben Texte aus `testtexte/` mit einem echten Modell um und prüft jede Ausgabe gegen feste Kriterien (siehe `docs/TECHNIK.md`). `--exe target/release/Humanizer` prüft die App, ohne `--exe` das frühere Umschreiben ganzer Absätze, das dem Python-Original entspricht. |
 | `auswertung` | Fasst die Ergebnisse beider Varianten zu einer Tabelle zusammen (letzter Schritt in `testreihe.yml`). |
 | `ollama-attrappe` | Ollama-Attrappe ohne Modell, antwortet über das Fehlermodell mit absichtlich fehlerhaften Texten. Für Oberflächentests. `ATTRAPPE_PAUSE=0.5` bremst jede Antwort, `ATTRAPPE_LEER=1` startet ohne Modell. |
 | `netzwerk-nachweis` | Lässt die App unter `strace` einen Text umschreiben und schlägt fehl, sobald eine Verbindung nicht auf diesen Rechner geht. Prüft außerdem, dass ein fremdes `OLLAMA_URL` ohne Verbindungsversuch abgelehnt wird. Läuft in jedem Build, nur unter Linux. |

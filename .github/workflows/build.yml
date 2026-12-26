@@ -132,13 +132,13 @@ jobs:
           gh release delete latest --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
           gh release create latest Humanizer.exe Humanizer.exe.sha256 Humanizer-linux Humanizer-linux.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Humanizer" \
-            --notes "Aktuelle Version. Humanizer.exe herunterladen und starten. Beim ersten Start auf Einrichten klicken: Ollama und das passende Modell kommen dann von selbst.
+            --notes "**Lade nur \`Humanizer.exe\` herunter** und öffne sie mit einem Doppelklick. Beim ersten Mal auf Einrichten klicken, den Rest macht die App. [Anleitung mit Bildern](https://kimjongunnk.github.io/EmilsHumanizer/#loslegen)
 
           SHA256: \`$sha\`
 
           Prüfen in PowerShell: \`(Get-FileHash Humanizer.exe).Hash\`
 
-          Humanizer-linux brauchst du nicht. Das ist nur für das Trainings-Notebook auf Kaggle."
+          Die anderen Dateien brauchst du nicht. Humanizer-linux ist nur für das Trainings-Notebook auf Kaggle."
 
   pages:
     name: Webseite

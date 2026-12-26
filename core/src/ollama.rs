@@ -415,8 +415,8 @@ fn ohne_schnelle(mut names: Vec<String>) -> Vec<String> {
 }
 
 /// So viel MB Grafikspeicher braucht ein Modell mindestens zusätzlich zu seiner Datei. Gemessen sind es mit
-/// [`SATZ_CONTEXT`] knapp 600, aber rund 250 davon darf Windows auslagern, ohne dass es spürbar langsamer wird. Läuft
-/// dagegen auch nur eine Schicht über den Prozessor, halbiert sich das Tempo.
+/// [`SATZ_CONTEXT`] und [`SATZ_BATCH`] knapp 700, aber einen Teil davon darf Windows auslagern, ohne dass es spürbar
+/// langsamer wird. Läuft dagegen auch nur eine Schicht über den Prozessor, halbiert sich das Tempo.
 const ZUSCHLAG_MB: u64 = 350;
 
 /// Merkt, wenn die Grafikkarte zu voll wird, etwa weil nebenbei eine Bildschirmaufnahme läuft: Dann lagert Windows Teile
@@ -490,6 +490,9 @@ pub struct OllamaModel {
 /// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
 const SATZ_CONTEXT: u32 = 4096;
 const SATZ_ZEICHEN: usize = 6000;
+/// So viele Wortteile liest das Modell auf einmal. Weniger als die üblichen 512 spart rund 170 MB Grafikspeicher. Ist
+/// nebenbei ein anderes Programm offen, entscheidet das, ob das Modell noch ganz auf die Karte passt.
+const SATZ_BATCH: u32 = 128;
 
 fn kontext(satzweise: bool, messages: &[Msg]) -> u32 {
     let zeichen: usize = messages.iter().map(|m| py::clen(&m.content)).sum();
@@ -532,8 +535,11 @@ impl OllamaModel {
             if ohne_zufall {
                 options["temperature"] = json!(0);
             }
-            if *ganz && kontext == SATZ_CONTEXT {
-                options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
+            if kontext == SATZ_CONTEXT {
+                options["num_batch"] = json!(SATZ_BATCH);
+                if *ganz {
+                    options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
+                }
             }
             let mut tempo = Tempo::default();
             let messen = ganz.then_some(&mut tempo);

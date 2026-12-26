@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::consts::{CONNECTORS, GENERIC_NOUNS, STOPWORDS, SUBJUNCTIVE, TOKEN};
+use crate::consts::{CONNECTORS, GENERIC_NOUNS, HEDGE_GROUPS, STOPWORDS, SUBJUNCTIVE, TOKEN};
 use crate::pipeline::{first_request, legend_for, ContextGuard, ModelError, Msg, Run};
 use crate::py::{self, wc};
 use crate::text::*;
@@ -191,6 +191,55 @@ const SATZANFANG: &[&str] = &[
     "drei",
     "vier",
     "fünf",
+    "anfangs",
+    "anfänglich",
+    "ursprünglich",
+    "mittlerweile",
+    "darunter",
+    "hierzu",
+    "hierdurch",
+    "hiermit",
+    "somit",
+    "dort",
+    "heute",
+    "früher",
+    "erneut",
+    "nun",
+    "anhand",
+    "anstelle",
+    "überdies",
+    "zumeist",
+    "häufig",
+    "manchmal",
+    "vorher",
+    "indem",
+    "falls",
+    "sodass",
+    "laut",
+    "dank",
+    "gemäß",
+    "beispielsweise",
+    "überwiegend",
+    "vorwiegend",
+    "hauptsächlich",
+    "größtenteils",
+    "normalerweise",
+    "gewöhnlich",
+    "seither",
+    "zusammen",
+    "daraufhin",
+    "demnach",
+    "derzeit",
+    "einst",
+    "nachfolgend",
+    "zeitgleich",
+    "parallel",
+    "dahinter",
+    "davor",
+    "darauf",
+    "daran",
+    "davon",
+    "damit",
 ];
 
 /// Artikel, Fürwörter und Verhältniswörter, die wie ein gebeugtes Eigenschaftswort vor einem Nomen stehen können.
@@ -285,6 +334,66 @@ const GEWICHTIG: &[(&str, &[&str])] = &[
     // "während sie sich dreht" → "in der sie sich dreht"
     ("während", &["während", "solange", "wohingegen"]),
 ];
+
+/// "Die Wartung der Maschinen erfolgt jährlich" → "Die Maschinen warten jährlich": Aus dem Objekt wurde das Subjekt.
+fn tut_es_selbst(alt: &str, neu: &str) -> bool {
+    if !WIRD_VOLLZOGEN.is_match(alt) || NICHT_SELBST.is_match(neu) {
+        return false;
+    }
+    let Some(vorn) = VORN_TUT.search(neu) else {
+        return false;
+    };
+    let (wer, tut) = (stamm(&py::lower(vorn.g(1))), vorn.g(2).to_string());
+    TAT_AN
+        .find_iter(alt)
+        .iter()
+        .any(|m| stamm(&py::lower(m.g(2))) == wer && tut.starts_with(&py::lower(m.g(1))))
+}
+
+/// "Das Korn wird über ein Rad bewegt, das mit der Achse verbunden ist" → "Das Korn ist über ein Rad mit der Achse
+/// verbunden": Die Aussage des Hauptsatzes ist weg, nur die des Nebensatzes steht noch da. Umgekehrt genauso: "über ein
+/// Rad bewegt, das neben der Tür angebracht ist" → "Ein Rad bewegt das Korn neben der Tür".
+fn aussage_weg(alt: &str, neu: &str) -> Option<String> {
+    let zwei = ZWEI_AUSSAGEN.search(alt)?;
+    if NEBENSATZ_DER.is_match(neu) {
+        return None;
+    }
+    let (wovon, haupt, wo, neben) = (zwei.g(1), zwei.g(2), zwei.g(3), zwei.g(4));
+    let fehlt = |wort: &str| {
+        let kern = falten(wort);
+        let kern = kern
+            .strip_suffix("en")
+            .or_else(|| kern.strip_suffix('t'))
+            .unwrap_or(&kern);
+        !falten(neu).contains(kern.strip_prefix("ge").unwrap_or(kern))
+    };
+    if fehlt(haupt)
+        && LETZTES_PARTIZIP
+            .search(neu)
+            .is_some_and(|m| m.g(1) == neben)
+    {
+        return Some(haupt.to_string());
+    }
+    // "Ein Rad neben der Tür bewegt das Korn" stimmt, "Ein Rad bewegt das Korn neben der Tür" nicht.
+    let (davor, _) = neu.split_once(wo)?;
+    (fehlt(neben) && !davor.trim_end().ends_with(wovon)).then(|| neben.to_string())
+}
+
+/// "A hat B zur Folge" → "Weil A, B": Im Nebensatz mit "weil" muss A stehen und darf B nicht stehen.
+fn folge_wird_grund(alt: &str, neu: &str) -> bool {
+    let (Some(folge), Some(weil)) = (HAT_ZUR_FOLGE.search(alt), WEIL_TEIL.search(neu)) else {
+        return false;
+    };
+    let nomen = |t: &str| -> BTreeSet<String> {
+        woerter(t)
+            .iter()
+            .filter(|(w, _)| ist_gross(w) && w != "Folge" && !ist_stoppwort(&py::lower(w)))
+            .map(|(w, _)| stamm(&py::lower(w)))
+            .collect()
+    };
+    let grund = nomen(weil.g(1));
+    !grund.is_disjoint(&nomen(folge.g(1))) && grund.is_disjoint(&nomen(folge.g(2)))
+}
 
 /// Gegensätze: Steht in der Vorlage nur die eine Seite und in der Antwort nur die andere, hat sich der Sinn gedreht.
 /// Verglichen wird der Wortanfang, bei kurzen Wörtern (bis vier Zeichen) das ganze Wort.
@@ -426,7 +535,9 @@ const GLEICHWERTIG: &[&[&str]] = &[
         "auszuwählen",
     ],
     &["verbreitet", "weitverbreitet", "gängig", "üblich", "häufig"],
-    &["erforderlich", "notwendig", "nötig"],
+    &["erforderlich", "notwendig", "nötig", "benötigt"],
+    &["berücksichtig", "beachte", "einbezieh", "einbezogen"],
+    &["einwirkend", "wirkend"],
     &[
         "kontinuierlich",
         "ständig",
@@ -505,7 +616,14 @@ const GLEICHWERTIG: &[&[&str]] = &[
     ],
     &["frage", "fragt"],
     &["ursprung", "ursprünge", "ursprünglich", "stammt"],
-    &["antrieb", "antreib", "angetrieben", "treibt", "treiben"],
+    &[
+        "antrieb",
+        "antreib",
+        "angetrieben",
+        "anzutreiben",
+        "treibt",
+        "treiben",
+    ],
 ];
 
 /// Ungebeugte Eigenschaftswörter ohne typische Endung.
@@ -549,6 +667,200 @@ const BEZUG: &[&[&str]] = &[
     &["dazu"], // "Parallel entwickelten sich" → "Parallel dazu entwickelten sich"
 ];
 
+// "führt dazu, dass", "gehört mehr dazu": Hier zeigt "dazu" nicht auf den Satz davor.
+crate::re!(
+    DAZU_FEST,
+    r#"\bdazu\s+(?:führ|dien|beitr|beiz|gehör|zähl|genutzt|benutzt|verwendet)|\b(?:führ|dien|gehör|zähl|trag|träg|nutz|verwend)\w*\b[^.;]*\bdazu\b"#
+);
+crate::re!(PARALLEL_DAZU, r#"\b[Pp]arallel dazu\b"#);
+crate::re!(WO, r#"\bwo\b"#);
+// "darüber hinaus" knüpft an, "geht über die Auswahl hinaus" nicht.
+crate::re!(UEBER_HINAUS, r#"\b[Üü]ber\s[^.;]*\bhinaus\b"#);
+crate::re!(
+    ZUSAETZLICH,
+    r#"\b(?:zusätzlich|weitere)[nmrs]?e?[nmrs]?\b"#,
+    i
+);
+// "Während A zunächst …, kam später B" → "A war anfangs …, später kam B": Vorher und nachher stehen beide da.
+crate::re!(
+    SPAETER,
+    r#"\b(?:später\w*|danach|dann|heute|inzwischen|mittlerweile|nun|anschließend|schließlich)\b"#,
+    i
+);
+crate::re!(
+    UNTERSUCHT,
+    r#"\b(?:untersuch|erforsch|analysier|beleuchte|betrachte|klär|erläuter|erörter)\w*"#
+);
+crate::re!(
+    BIS_ZU_ZAHL,
+    r#"\bbis zu (?:\d|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf|hundert|tausend|mehrere)"#,
+    i
+);
+// "muss vorhanden sein" → "braucht"
+crate::re!(
+    BRAUCHT,
+    r#"\b(?:benötig(?:t|en|te|ten)|brauch(?:t|en|te|ten)|erforder(?:t|n|te|ten)|verlang(?:t|en|te|ten))\b"#
+);
+crate::re!(
+    IST_EINZUPLANEN,
+    r#"\b(?:ist|sind|war|waren)\b(?:(?!, (?:um|ohne|statt|dass)\b|\bes,|\b(?:Ziel|Zweck|Aufgabe|Absicht)\b)[^;.])*\b[a-zäöüß]{2,}zu[a-zäöüß]+en\s*(?:⟦\w+⟧)?[.!]?$"#
+);
+crate::re!(
+    VOR_ALLEM,
+    r#"\b(?:überwiegend|vorwiegend|hauptsächlich|vor allem|größtenteils)\b"#,
+    i
+);
+// "abhängig von den Anforderungen" ↔ "je nach Anforderung" ↔ "hängt von den Anforderungen ab"
+crate::re!(ABHAENGIG, r#"\babhängig\b|\bin Abhängigkeit\b"#, i);
+crate::re!(
+    JE_NACH,
+    r#"\bje nach(?:dem)?\b|\babh(?:ängt|ängen|ing|ingen)\b|\b(?:hängt|hängen|hing|hingen)\b[^.;]*\bab\b|\bricht\w* sich\b[^.;]*\bnach\b"#,
+    i
+);
+crate::re!(BESONDERE, r#"\bbesondere[nmrs]?\b"#);
+// "liegt in ihrer Fähigkeit, …" → "weil sie …": Der Grund steht schon in der Vorlage.
+crate::re!(
+    LIEGT_IN,
+    r#"\b(?:liegt|liegen|lag|lagen)\b[^.;]*\bin\b[^.;]*\b(?:Fähigkeit|Möglichkeit|Tatsache|Umstand|Eigenschaft)|\b(?:beruht|beruhen|beruhte|beruhten)\b[^.;]*\bauf\b|\bverdank\w*|\bergib\w* sich aus\b"#
+);
+// "Die Wartung der Maschinen erfolgt …": Die Maschinen werden gewartet, sie warten nicht selbst.
+crate::re!(
+    TAT_AN,
+    r#"\b([A-ZÄÖÜ][a-zäöüß]{2,}?)(?:ung|ion|e)\s+(?:der|des|von)\s+(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{3,})"#
+);
+crate::re!(
+    WIRD_VOLLZOGEN,
+    r#"\b(?:erfolg(?:t|en|te|ten)|gewährleistet|sichergestellt|durchgeführt|ermöglicht|stattfinden|find(?:et|en) [^.;]*\bstatt|fand(?:en)? [^.;]*\bstatt|zu erfolgen)\b"#
+);
+crate::re!(
+    VORN_TUT,
+    r#"^(?:Die|Der|Das)\s+(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)\s+([a-zäöüß]+)\b"#
+);
+crate::re!(
+    NICHT_SELBST,
+    r#"\b(?:wird|werden|wurden?|sich|lässt|lassen)\b"#
+);
+// "A hat B zur Folge", "A führt zu B": Daraus darf "Weil A …, B …" werden, aber nicht umgekehrt.
+crate::re!(
+    HAT_ZUR_FOLGE,
+    r#"^(.+?)\s(?:hat|haben|hatte|hatten|führt|führen|führte|führten)\s(.+\bzur Folge\b|(?:[a-zäöüß]+\s+)?(?:zu|zum|zur)\s.+)"#
+);
+crate::re!(WEIL_TEIL, r#"\b[Ww]eil\s+([^,.;]+)"#);
+crate::re!(
+    GEGENUEBERGESTELLT,
+    r#"\b[Ee]iner?\s+(?:Seite|Hälfte|Gruppe)\b[^.;]*(?:,|\bund)\s+(?:auf |an |bei )?(?:die|der)\s+(?:andere|gegenüberliegende|zweite)n?\b"#
+);
+// "Später kam …": Die Zeitangabe knüpft an den Satz davor an.
+crate::re!(
+    SPAETER_ANFANG,
+    r#"^(?:Später|Danach|Anschließend|Zuletzt|Zuvor)\b"#
+);
+crate::re!(
+    ODER_ANDERE,
+    r#"\b(?:oder|und|sowie)\s+(?:[a-zäöüß]+\s+)?andere[nrms]?\b"#
+);
+crate::re!(
+    ANDERE,
+    r#"\b(?:andere[nrms]?|anderweitig\w*|sonstige\w*|weitere\w*|ähnliche\w*|vergleichbare\w*|sonst)\b"#,
+    i
+);
+// "Das Korn wird über ein Rad bewegt, das mit der Achse verbunden ist": Hier stehen zwei Aussagen.
+crate::re!(
+    ZWEI_AUSSAGEN,
+    r#"\b(?:wird|werden|wurden?|kann|können|muss|müssen)\b[^,;]*\b([A-ZÄÖÜ][\w-]+)(?: [a-zäöüß]+)* ((?:ge[a-zäöüß]{2,}(?:t|en)|(?:be|ver|er|ent|zer|über|unter|[a-zäöüß]{2,5}ge)[a-zäöüß]{2,}(?:t|en)|[a-zäöüß]+iert))(?: werden)?, (?:der|die|das|dem|den|deren|dessen|welche[nmrs]?) ([^,;]+) ((?:ge[a-zäöüß]{2,}(?:t|en)|(?:be|ver|er|ent|zer|über|unter|[a-zäöüß]{2,5}ge)[a-zäöüß]{2,}(?:t|en)|[a-zäöüß]+iert)) (?:ist|sind|war|waren|wird|werden|wurden?)\b"#
+);
+crate::re!(
+    LETZTES_PARTIZIP,
+    r#"\b(?:ist|sind|war|waren|wird|werden|wurden?)\b[^,;]*\b((?:ge[a-zäöüß]{2,}(?:t|en)|(?:be|ver|er|ent|zer|über|unter|[a-zäöüß]{2,5}ge)[a-zäöüß]{2,}(?:t|en)|[a-zäöüß]+iert))(?: ⟦\w+⟧)?[.!]?$"#
+);
+crate::re!(
+    NEBENSATZ_DER,
+    r#", (?:der|die|das|dem|den|deren|dessen|welche[nmrs]?|wobei|wodurch|womit|indem)\b"#
+);
+// "mahlt täglich Korn": Vor dem Nomen steht weder Artikel noch Beiwort.
+crate::re!(
+    BLOSSES_NOMEN,
+    r#"\b[a-zäöüß]{3,}(?:isch|lich|ig) ([A-ZÄÖÜ][a-zäöüß]{3,})\b"#
+);
+// "wird auch als Achse bezeichnet" → "gilt auch als Achse" stimmt, "dient als Achse" nicht.
+crate::re!(
+    AUCH_ALS,
+    r#"\bauch\b[^.;]*\bals\b|\b(?:gilt|gelten|galt|galten)\b[^.;]*\bals\b"#
+);
+crate::re!(
+    DIENT_ALS,
+    r#"\b(?:fungier|dien|agier|wirk|arbeit)(?:t|en|te|ten)\b"#
+);
+// "Dazu gehören die Größe, die Eignung für Korn und der Preis"
+crate::re!(
+    ZAEHLT_AUF,
+    r#"\b(?:gehör|zähl)(?:t|en|te|ten)\b[^.;]*,[^.;]*\b(?:sowie|und)\b"#
+);
+crate::re!(DAS_SICH, r#", (?:der|die|das) sich\b"#);
+crate::re!(
+    GUT_GEEIGNET,
+    r#"\b(?:gut|besonders|hervorragend|bestens|sehr|ideal|optimal)\b[^.;,]*\b(?:ge)?eign"#,
+    i
+);
+// Über Geld kann man verfügen, über Kosten nicht.
+crate::re!(
+    VERFUEGT_KOSTEN,
+    r#"\bverfüg\w*\s+über\b[^.;,]*[Kk]osten\b|\büber\b[^.;,]*[Kk]osten\s+verfüg"#
+);
+crate::re!(ENTWEDER, r#"\b[Ee]ntweder\b"#);
+crate::re!(MOEGLICHKEIT, r#"\bMöglichkeit(?:en)?\b"#);
+crate::re!(BEEINTRAECHTIGT, r#"\bbeeinträchtig\w*"#, i);
+crate::re!(
+    SCHADET,
+    r#"beeinträchtig|verringer|verminder|minder|stör|behinder|schad|schäd|schlechter|einschränk|eingeschränkt|negativ"#,
+    i
+);
+crate::re!(SOFORT, r#"\bsofort\b"#, i);
+crate::re!(
+    SOGLEICH,
+    r#"\b(?:sofort\w*|unmittelbar\w*|direkt\w*|gleich|umgehend|augenblicklich)\b"#,
+    i
+);
+crate::re!(SOBALD, r#"\bsobald\b"#, i);
+// "die durch das Rad ausgeübte Kraft" ↔ "die ausgeübte Kraft durch das Rad"
+crate::re!(
+    DURCH_WEN,
+    r#"\b(?:durch|von)\s+(?:das|die|den|dem|der|eine?[nmr]?)\s+[A-ZÄÖÜ][\w-]+\s+([a-zäöüß]+(?:t|en))e[nmrs]?\s+([A-ZÄÖÜ][\w-]+)"#
+);
+// "einen schlichten, konstruktiven Aufbau"
+crate::re!(
+    BEIWORT_KOMMA,
+    r#"\b([a-zäöüß]+(?:en|er|es|em|e)), ([a-zäöüß]+(?:en|er|es|em|e)) (?=[A-ZÄÖÜ])"#
+);
+// Rotieren kann nur etwas von selbst, eine Plattform "zu rotieren" geht nicht.
+crate::re!(
+    ETWAS_ROTIEREN,
+    r#"\bum ((?:die|den|das|eine|einen|ein|diese|diesen|dieses) [^,.;]*)\bzu rotieren\b"#
+);
+crate::re!(KAM_ZUM_EINSATZ, r#"\bzum Einsatz\b"#);
+crate::re!(
+    KAM_ES_ZU,
+    r#"\bk(?:am|amen|ommt|ommen) (?:es zu|man auf)\b"#
+);
+crate::re!(ZUGLEICH, r#"\bzugleich\b"#, i);
+crate::re!(
+    LAESST_SICH,
+    r#"\b(?:lässt|lassen|ließ|ließen) sich\b|\bsich\b[^.;]*\b(?:lässt|lassen|ließ|ließen)\b"#
+);
+crate::re!(
+    IST_EIN,
+    r#"^(?:Der|Die|Das|Ein|Eine)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)\s+ist\s+eine?\b"#
+);
+crate::re!(
+    BEISPIEL_IST,
+    r#"\bBeispiel\b[^.;,]*\bist\s+(?:eine?|der|die|das)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)"#
+);
+// Verben, die nur aussehen wie Eigenschaftswörter auf -ig oder -lich
+crate::re!(
+    TUWORT_AUF_IG,
+    r#"^(?:(?:mit)?be(?:nöt|rücksicht|einträcht|schäft|stät|wält|seit|günst|schäd|will|tät|fest)ig|vernachlässig|verteidig|veröffentlich|vereinheitlich|verwirklich|erled|kündig|rein|sättig|schädig)(?:ig)?(?:en|t|te|ten)$"#
+);
+
 crate::re!(ERMOEGLICHT, r#"\bermöglich(?:t|en|te|ten)\b"#);
 crate::re!(ERLAUBT, r#"\berlaub(?:t|en|te|ten)\b"#);
 crate::re!(
@@ -588,7 +900,7 @@ crate::re!(
 // Andere Arten, "kann" zu sagen
 crate::re!(
     MOEGLICH,
-    r#"\b(?:lässt|lassen|ließ|ließen)\b[^.;]*\bsich\b|\bsich\b[^.;]*\b(?:lässt|lassen|ließ|ließen)\b|\bermöglich\w*|\bmöglich\b|\bin der Lage\b|\b(?!schein|offen|unmittel|mittel|vergleich|sicht|sonder)[a-zäöüß]{5,}bar\b"#,
+    r#"\b(?:lässt|lassen|ließ|ließen)\b[^.;]*\bsich\b|\bsich\b[^.;]*\b(?:lässt|lassen|ließ|ließen)\b|\bermöglich\w*|\bmöglich\b|\bin der Lage\b|\bFähigkeit\w*|\b(?!schein|offen|unmittel|mittel|vergleich|sicht|sonder)[a-zäöüß]{5,}bar\b"#,
     i
 );
 // "kann auf X zurückgeführt werden" heißt nichts anderes als "ist auf X zurückzuführen", hier drückt "kann" keinen
@@ -602,6 +914,11 @@ crate::re!(
     FUEHRT_ZURUECK,
     r#"\bzurückzuführen\b|\b(?:geht|gehen|ging|gingen)\b[^.;]*\bauf\b[^.;]*\bzurück\b"#,
     i
+);
+// "kann auf X zurückgeführt werden" → "ist auf X zurückzuführen" klingt bestimmter, "lässt sich … zurückführen" nicht.
+crate::re!(
+    IST_ZURUECKZUFUEHREN,
+    r#"\b(ist|sind)\b([^.;]*)\bzurückzuführen\b"#
 );
 crate::re!(BEISPIEL_WORT, r#"\bbeispiel\w*"#, i);
 crate::re!(KANN, r#"\b(?:kann|können|könnte|könnten)\b"#, i);
@@ -1467,7 +1784,7 @@ crate::re!(
 crate::re!(ZU_DEN_ANFANG, r#"^Zu (?:den|seinen|ihren|diesen)\b"#);
 crate::re!(
     ZU_DEN_ENDE,
-    r#".{60,}\b(?:zählen|gehören) zu (?:den|seinen|ihren|diesen)\b"#
+    r#".{110,}\b(?:zählen|gehören) zu (?:den|seinen|ihren|diesen)\b"#
 );
 crate::re!(UND_DIENT, r#"\bund dien(?:t|en) (?:zu[mr]?|de[mrn])\b"#);
 
@@ -1493,7 +1810,7 @@ crate::re!(DESSEN, r#"\bdessen\b"#);
 crate::re!(DEREN, r#"\bderen\b"#);
 crate::re!(
     FOLGERUNG,
-    r#"\b(?:[Dd]ies|[Dd]as) (?:bedeutet|heißt|zeigt), dass\b"#
+    r#"\b(?:[Dd]ies|[Dd]as) (?:bedeutet|heißt|zeigt)\b[^,.;]{0,30}, dass\b"#
 );
 crate::re!(
     AUSGEHEN,
@@ -1590,7 +1907,10 @@ fn sinn_verschoben(alt: &str, neu: &str) -> Vec<String> {
         out.push("\"dessen\" und \"deren\" sind vertauscht.".into());
     }
     // "eine Welle, die auch als Achse bezeichnet wird" → "eine Welle oder eine Achse": Aus einem Ding werden zwei.
-    if AUCH_GENANNT.is_match(alt) && !HEISST_SO.is_match(neu) && !neu.contains(" als ") {
+    if AUCH_GENANNT.is_match(alt)
+        && !HEISST_SO.is_match(neu)
+        && (!AUCH_ALS.is_match(neu) || DIENT_ALS.is_match(neu))
+    {
         out.push("Es fehlt, dass das nur ein anderer Name dafür ist (\"auch … genannt\").".into());
     }
     if GLEICHZEITIG.is_match(alt) && !ZUR_SELBEN_ZEIT.is_match(neu) {
@@ -1598,6 +1918,64 @@ fn sinn_verschoben(alt: &str, neu: &str) -> Vec<String> {
     }
     if FOLGERUNG.is_match(neu) && !FOLGERUNG.is_match(alt) {
         out.push("\"Dies bedeutet, dass\" steht nicht in der Vorlage.".into());
+    }
+    // "die Größe, die Eignung für Korn und der Preis" → "die Größe, die sich für Korn eignet, und der Preis": Ein Punkt
+    // der Aufzählung ist weg.
+    if ZAEHLT_AUF.is_match(alt) && DAS_SICH.is_match(neu) && !DAS_SICH.is_match(alt) {
+        out.push("Jeder Punkt der Aufzählung muss für sich stehen bleiben.".into());
+    }
+    if GUT_GEEIGNET.is_match(neu) && !GUT_GEEIGNET.is_match(alt) {
+        out.push("Wie gut es sich eignet, steht nicht in der Vorlage.".into());
+    }
+    if VERFUEGT_KOSTEN.is_match(neu) {
+        out.push("Über Kosten verfügt man nicht, sie sind hoch oder niedrig.".into());
+    }
+    if ENTWEDER.is_match(neu) && !ENTWEDER.is_match(alt) {
+        out.push("\"entweder\" steht nicht in der Vorlage.".into());
+    }
+    // "die Möglichkeit, Räder einzubauen" → "der Einbau der Räder": Aus "kann" wird "ist".
+    if MOEGLICHKEIT.is_match(alt)
+        && ![&*MOEGLICHKEIT, &*MOEGLICH, &*KANN]
+            .iter()
+            .any(|re| re.is_match(neu))
+    {
+        out.push("Das fehlt und muss wieder hinein: \"Möglichkeit\".".into());
+    }
+    if BEEINTRAECHTIGT.is_match(neu) && !SCHADET.is_match(alt) {
+        out.push("\"beeinträchtigen\" steht nicht in der Vorlage.".into());
+    }
+    if SOFORT.is_match(neu)
+        && !SOGLEICH.is_match(alt)
+        && (!SOBALD.is_match(alt) || SOBALD.is_match(neu))
+    {
+        out.push("\"sofort\" steht nicht in der Vorlage.".into());
+    }
+    if let Some(m) = DURCH_WEN.search(alt) {
+        let (tat, was) = (m.g(1), m.g(2));
+        if ["e", "en", "er", "es", "em"].iter().any(|ende| {
+            ["durch", "von"]
+                .iter()
+                .any(|d| neu.contains(&format!("{tat}{ende} {was} {d} ")))
+        }) {
+            out.push(format!(
+                "Schreib \"durch … {tat}e {was}\" in dieser Reihenfolge."
+            ));
+        }
+    }
+    if let Some(wort) = aussage_weg(alt, neu) {
+        out.push(format!("Das fehlt und muss wieder hinein: \"{wort}\"."));
+    }
+    if tut_es_selbst(alt, neu) {
+        out.push("Vertauscht: Das wird damit getan, es tut es nicht selbst.".into());
+    }
+    if SPAETER_ANFANG.is_match(alt)
+        && !SPAETER.is_match(neu.split(',').next().unwrap_or(neu))
+        && neu.contains(',')
+    {
+        out.push("\"Später\" gehört an den Anfang, es knüpft an den Satz davor an.".into());
+    }
+    if KAM_ZUM_EINSATZ.is_match(alt) && KAM_ES_ZU.is_match(neu) {
+        out.push("Schreib \"wurde genutzt\" oder \"kam zum Einsatz\", nicht \"kam es zu\".".into());
     }
     if AUSGEHEN.is_match(neu) && !AUSGEHEN.is_match(alt) {
         out.push("\"davon ausgehen\" steht nicht in der Vorlage.".into());
@@ -1787,10 +2165,23 @@ fn eigenschaften(text: &str) -> Vec<String> {
         {
             continue;
         }
-        let vor_nomen = alle.get(i + 1).is_some_and(|(n, a)| ist_gross(n) && !a);
-        if ["ermöglich", "verdeutlich", "ausreich", "sogenannt"]
-            .iter()
-            .any(|a| low.starts_with(a))
+        let nomen_an = |i: usize| alle.get(i).is_some_and(|(n, a)| ist_gross(n) && !a);
+        // "einer starren mechanischen Verbindung": Das erste von zwei Eigenschaftswörtern hat dieselbe Endung.
+        let vor_zweitem = alle.get(i + 1).is_some_and(|(n, _)| {
+            !ist_gross(n)
+                && EIGENSCHAFT.is_match(n)
+                && GEBEUGT.is_match(n)
+                && ["en", "er", "es", "em", "e"]
+                    .iter()
+                    .find(|e| n.ends_with(**e))
+                    .is_some_and(|e| low.ends_with(*e))
+        }) && nomen_an(i + 2);
+        // "zu beachten: Winkel und Höhe": Hinter dem Doppelpunkt fängt etwas Neues an.
+        let vor_nomen = (nomen_an(i + 1) || vor_zweitem) && !text.contains(&format!("{w}:"));
+        if TUWORT_AUF_IG.is_match(&low)
+            || ["ermöglich", "verdeutlich", "ausreich", "sogenannt"]
+                .iter()
+                .any(|a| low.starts_with(a))
         {
             continue;
         }
@@ -1851,6 +2242,14 @@ fn kommt_vor(wort: &str, text: &[(String, bool)]) -> bool {
                 return true;
             }
             return !ist_gross(w) && f.contains(if wurzel.len() >= 5 { wurzel } else { &kurz });
+        }
+        // "Kombination" → "kombiniert", "faszinierend" → "Faszination"
+        let ohne_ation = |a: &str, b: &str| {
+            a.strip_suffix("ation")
+                .is_some_and(|v| v.len() >= 5 && b.starts_with(&format!("{v}ier")))
+        };
+        if ohne_ation(&ganz, &f) || ohne_ation(&f, &ganz) {
+            return true;
         }
         // "nachteilig" → "Nachteil"
         if let Some(rest) = ["ig", "lich"].iter().find_map(|e| kurz.strip_suffix(e)) {
@@ -2034,9 +2433,15 @@ fn zusammengesetzt(wort: &str, text: &[(String, bool)]) -> bool {
         .map(|(w, _)| stamm(w))
         .filter(|s| s.len() >= 4)
         .collect();
+    // "Art des Antriebs" → "Antriebsart"
+    let art = f.strip_suffix("art").filter(|_| {
+        text.iter()
+            .any(|(w, _)| ["Art", "Arten"].contains(&w.as_str()))
+    });
     staemme.iter().any(|a| {
-        f.strip_prefix(a.as_str())
-            .is_some_and(|rest| staemme.iter().any(|b| b != a && rest.contains(b.as_str())))
+        art.is_some_and(|vorn| vorn.starts_with(a.as_str()) && vorn.len() <= a.len() + 2)
+            || f.strip_prefix(a.as_str())
+                .is_some_and(|rest| staemme.iter().any(|b| b != a && rest.contains(b.as_str())))
     })
 }
 
@@ -2133,7 +2538,7 @@ crate::re!(
 
 crate::re!(
     OHNE_ARTIKEL,
-    r#"\b(?:[Bb]ei|[Dd]urch|[Mm]it|[Ff]ür|[Üü]ber|[Aa]uf|[Aa]n|[Vv]on|[Zz]u|[Aa]us|[Ii]n|[Nn]ach|[Uu]nter)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]{3,})"#
+    r#"\b(?:[Bb]ei|[Dd]urch|[Mm]it|[Ff]ür|[Üü]ber|[Aa]uf|[Aa]n|[Vv]on|[Zz]u|[Aa]us|[Ii]n|(?<![Jj]e )[Nn]ach|[Uu]nter)\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]{3,})"#
 );
 
 /// Kleine Wörter, die zweimal in einem Satz auffallen.
@@ -2297,7 +2702,12 @@ fn schnitzer(alt: &str, neu: &str) -> Vec<String> {
     if VORHANDEN_SEIN.is_match(alt) && BLOSS_SEIN.is_match(neu) && !DA_SEIN.is_match(neu) {
         out.push("\"vorhanden\" fehlt.".into());
     }
-    if WODURCH_LASSEN.is_match(alt) && !KOENNTE.is_match(neu.rsplit(',').next().unwrap_or(neu)) {
+    // Steht das "kann" schon im Hauptsatz, gilt es für die Folge mit: "kann weiter weg stehen, was den Lärm senkt".
+    let vorn_kann = |t: &str| KANN.is_match(t.split(',').next().unwrap_or(t));
+    if WODURCH_LASSEN.is_match(alt)
+        && !KOENNTE.is_match(neu.rsplit(',').next().unwrap_or(neu))
+        && !(vorn_kann(alt) && vorn_kann(neu))
+    {
         out.push("Aus einer Möglichkeit (\"lassen\") ist eine Tatsache geworden.".into());
     }
     if DABEI_HANDELT.is_match(alt) && ES_HANDELT.is_match(neu) && !DABEI.is_match(neu) {
@@ -2321,7 +2731,11 @@ fn schnitzer(alt: &str, neu: &str) -> Vec<String> {
     if OHNE_ANFANG.is_match(neu) && !OHNE_ANFANG.is_match(alt) {
         out.push("Fang nicht mit \"Ohne\" an, das klingt wie eine Bedingung.".into());
     }
-    if GLEICHZEITIG_ANFANG.is_match(alt) && !GLEICHZEITIG_ANFANG.is_match(neu) {
+    // "zugleich" sagt auch mitten im Satz "außerdem", "gleichzeitig" dort nur "zur selben Zeit".
+    if GLEICHZEITIG_ANFANG.is_match(alt)
+        && !GLEICHZEITIG_ANFANG.is_match(neu)
+        && !ZUGLEICH.is_match(neu)
+    {
         out.push("\"Gleichzeitig\" bleibt am Satzanfang.".into());
     }
     for wort in artikel_falsch(alt, neu) {
@@ -2365,6 +2779,10 @@ fn zahl_gekippt(alt: &str, neu: &str) -> Vec<(String, String)> {
             } else {
                 (b, a, neu)
             };
+            // "stellt vor Herausforderungen" ↔ "ist eine Herausforderung"
+            if kurz == "Herausforderung" {
+                continue;
+            }
             let gekippt = if kurz.ends_with('e') {
                 *lang == format!("{kurz}n") && einzahl(text, kurz)
             } else {
@@ -2389,15 +2807,31 @@ fn artikel_gekippt(alt: &str, neu: &str) -> Vec<String> {
     };
     let (ein_alt, der_alt) = (nach(&UNBESTIMMT, alt), nach(&BESTIMMT, alt));
     let (ein_neu, der_neu) = (nach(&UNBESTIMMT, neu), nach(&BESTIMMT, neu));
+    // "Der Kollergang ist ein Mahlwerk" ↔ "Ein Kollergang ist ein Mahlwerk", "Ein Beispiel ist eine Mühle" ↔ "die Mühle"
+    let egal: Vec<String> = [&IST_EIN, &BEISPIEL_IST]
+        .iter()
+        .filter_map(|re| {
+            Some((
+                re.search(alt)?.g(1).to_string(),
+                re.search(neu)?.g(1).to_string(),
+            ))
+        })
+        .filter(|(a, n)| a == n)
+        .map(|(a, _)| stamm(&a))
+        .collect();
+    // "Zu den Vorteilen gehören der einfache Aufbau …" ↔ "ein einfacher Aufbau …"
+    // "die Übertragung der Kraft" → "überträgt mechanisch Kraft": Ohne Artikel ist nicht mehr dieselbe Kraft gemeint.
+    let ohne = nach(&BLOSSES_NOMEN, neu);
+    let zaehlt_auf = ZU_DEN_ANFANG.is_match(alt) && ZU_DEN_ANFANG.is_match(neu);
     py::unique(
         ein_alt
             .iter()
             .filter(|w| der_neu.contains(w) && !ein_neu.contains(w) && !der_alt.contains(w))
-            .chain(
-                der_alt.iter().filter(|w| {
-                    ein_neu.contains(w) && !der_neu.contains(w) && !ein_alt.contains(w)
-                }),
-            )
+            .chain(der_alt.iter().filter(|w| {
+                ein_neu.contains(w) && !der_neu.contains(w) && !ein_alt.contains(w) && !zaehlt_auf
+                    || ohne.contains(w) && !der_neu.contains(w)
+            }))
+            .filter(|w| !egal.contains(w))
             .cloned()
             .collect::<Vec<String>>(),
     )
@@ -2483,13 +2917,23 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
             .into_iter()
             .filter(|h| !py::lower(h).starts_with("ermöglich"))
             .filter(|h| py::lower(h) != "kann" || !(MOEGLICH.is_match(neu) || zurueck))
-            .filter(|h| py::lower(h) != "muss" || !IST_ZU.is_match(neu))
+            .filter(|h| {
+                py::lower(h) != "muss"
+                    || !(IST_ZU.is_match(neu)
+                        || IST_EINZUPLANEN.is_match(neu)
+                        || BRAUCHT.is_match(neu) && !BRAUCHT.is_match(alt))
+            })
+            // "reicht bis zu den Hallen" ist keine Obergrenze wie "bis zu 5 Meter".
+            .filter(|h| h != "bis zu" || BIS_ZU_ZAHL.is_match(alt))
+            .filter(|h| h != "überwiegend" || !VOR_ALLEM.is_match(neu))
             .filter(|h| py::lower(h) != "zunehmend" || !IMMER_MEHR.is_match(neu)),
     );
     let mut dazu = added_facts(alt, neu);
     dazu.extend(
         missing_hedges(&extract_hedges(neu), alt)
             .into_iter()
+            .filter(|h| h != "bis zu" || BIS_ZU_ZAHL.is_match(neu))
+            .filter(|h| h != "überwiegend" || !VOR_ALLEM.is_match(alt))
             .filter(|h| py::lower(h) != "kann" || !MOEGLICH.is_match(alt))
             // "diente der Ermittlung" → "sollte ermitteln"
             .filter(|h| py::lower(h) != "soll" || !DIENT.is_match(alt))
@@ -2515,6 +2959,8 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
             // "nimmt Zeit in Anspruch" → "dauert", "leistet einen Beitrag" → "hilft"
             .filter(|n| n != "Anspruch" || !alt.contains("in Anspruch"))
             .filter(|n| n != "Beitrag" || !(LEISTET.is_match(alt) && HILFT.is_match(neu)))
+            // "geht der Frage nach, wie" → "untersucht, wie"
+            .filter(|n| n != "Frage" || !(FRAGE_NACH.is_match(alt) && UNTERSUCHT.is_match(neu)))
             .filter(|n| {
                 n != "Abständen"
                     || !(REGELMAESSIG_ABSTAND.is_match(alt) && kommt_vor("regelmäßig", &w_neu))
@@ -2564,6 +3010,12 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
     if VON_BEDEUTUNG.is_match(alt) && WICHTIG.is_match(neu) {
         e_alt.retain(|e| !VON_GROSSER.is_match(e)); // "von großer Bedeutung" → "sehr wichtig"
     }
+    if ABHAENGIG.is_match(alt) && JE_NACH.is_match(neu) {
+        e_alt.retain(|e| !e.starts_with("abhängig") && !e.starts_with("jeweilig"));
+    }
+    if JE_NACH.is_match(alt) && ABHAENGIG.is_match(neu) {
+        e_neu.retain(|e| !e.starts_with("abhängig"));
+    }
     if VORLIEGEND.is_match(alt) && DIESE.is_match(neu) {
         e_alt.retain(|e| !VORLIEGEND.is_match(e));
     }
@@ -2576,9 +3028,13 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
         .filter(|e| !kommt_vor(e, &w_alt))
         // "verwendet werden können" → "verwendbar" ist dasselbe Wort und ersetzt kein verlorenes "wesentlich".
         .filter(|e| {
-            let vorn = e.split_once("bar").map(|(v, _)| falten(v));
+            // Ebenso "das Fehlen" → "eine fehlende".
+            let vorn = e
+                .split_once("bar")
+                .or_else(|| e.rsplit_once("end"))
+                .map(|(v, _)| falten(v));
             !vorn.is_some_and(|v| {
-                v.len() >= 5 && w_alt.iter().any(|(w, _)| falten(w).starts_with(&v))
+                v.len() >= 4 && w_alt.iter().any(|(w, _)| falten(w).starts_with(&v))
             })
         })
         .collect();
@@ -2609,6 +3065,19 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
             (false, true) if ZUNEHMEND.is_match(alt) && IMMER_MEHR.is_match(neu) => {}
             // Als Gegensatz geht "während" auch mit "dagegen": "A ist hoch, B dagegen niedrig."
             (true, false) if *name == "während" && hat(&w_neu, &["dagegen", "hingegen"]) => {}
+            (true, false)
+                if *name == "während"
+                    && AM_ANFANG.is_match(alt)
+                    && AM_ANFANG.is_match(neu)
+                    && SPAETER.is_match(neu) => {}
+            // "Eine Seite ist straff, die gegenüberliegende locker": Der Gegensatz steht auch ohne "während" da.
+            (true, false) if *name == "während" && GEGENUEBERGESTELLT.is_match(neu) => {}
+            // "überwiegend" → "vor allem"
+            _ if ["in der Regel", "insbesondere"].contains(name)
+                && VOR_ALLEM.is_match(alt)
+                && VOR_ALLEM.is_match(neu) => {}
+            // "besondere Faszination" → "besonders faszinierend"
+            (false, true) if *name == "insbesondere" && BESONDERE.is_match(alt) => {}
             (true, false) => fehlt.push(name.to_string()),
             (false, true) => dazu.push(name.to_string()),
             _ => {}
@@ -2619,7 +3088,11 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
         fehlt.push("hingegen".into());
     }
     // Im ersten Satz eines Absatzes gibt es nichts, worauf "dabei" zeigen könnte.
-    if absatz.starts_with(alt) && VERWEIS_WORT.is_match(neu) && !VERWEIS_WORT.is_match(alt) {
+    // Hinter einem Komma zeigt es auf den Anfang desselben Satzes: "…, ohne dass dabei Kabel reißen".
+    if absatz.starts_with(alt)
+        && VERWEIS_WORT.is_match(neu.split([',', ':']).next().unwrap_or(neu))
+        && !VERWEIS_WORT.is_match(alt)
+    {
         out.push("Vor diesem Satz steht nichts, worauf \"dabei\" oder \"hierbei\" zeigt.".into());
     }
     if BEISPIEL_NOMEN.is_match(neu) && !BEISPIELE.is_match(alt) && !BEISPIEL.is_match(alt) {
@@ -2627,14 +3100,30 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
     }
     // Ohne "Außerdem" steht der Satz lose zwischen seinen Nachbarn, mit einem neuen "Außerdem" knüpft er falsch an.
     let auch = |w: &[(String, bool)]| hat(w, DAZU_KOMMT) || hat(w, &["auch", "sowie"]);
-    if hat(&w_alt, DAZU_KOMMT) && !auch(&w_neu) && !EBENSO_WIE.is_match(alt) {
+    let nur_hinaus = |t: &str, w: &[(String, bool)]| {
+        UEBER_HINAUS.is_match(t)
+            && !w
+                .iter()
+                .any(|(w, _)| w != "hinaus" && DAZU_KOMMT.contains(&py::lower(w).as_str()))
+    };
+    if hat(&w_alt, DAZU_KOMMT)
+        && !nur_hinaus(alt, &w_alt)
+        && !auch(&w_neu)
+        && !EBENSO_WIE.is_match(alt)
+        // "kommen zusätzliche Räder hinzu" → "werden zusätzliche Räder eingesetzt"
+        && !(hat(&w_alt, &["hinzu"]) && ZUSAETZLICH.is_match(neu))
+    {
         fehlt.push("außerdem".into());
     }
-    if hat(&w_neu, DAZU_KOMMT) && !auch(&w_alt) {
+    if hat(&w_neu, DAZU_KOMMT) && !nur_hinaus(neu, &w_neu) && !auch(&w_alt) {
         dazu.push("außerdem".into());
     }
     if AUCH_VORN.is_match(alt) && !AUCH_ERSATZ.is_match(neu) && !hat(&w_neu, DAZU_KOMMT) {
         fehlt.push("auch".into());
+    }
+    // "mit Gummi oder einer anderen griffigen Schicht": Ohne "anderen" wäre Gummi nicht griffig.
+    if ODER_ANDERE.is_match(alt) && !ANDERE.is_match(neu) {
+        fehlt.push("andere".into());
     }
     if ZUNAECHST.is_match(alt) && !AM_ANFANG.is_match(neu) {
         fehlt.push("zunächst".into());
@@ -2645,6 +3134,8 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
     if BEISPIELE.is_match(alt)
         && !BEISPIEL.is_match(neu)
         && !(EBENSO_WIE.is_match(alt) && UND_AUCH.is_match(neu))
+        // "geht der Frage nach, wie sich X entwickelt hat" → "untersucht die Entwicklung von X"
+        && !(FRAGE_NACH.is_match(alt) && UNTERSUCHT.is_match(neu))
     {
         fehlt.push("wie".into());
     }
@@ -2658,6 +3149,13 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
             && BEI_DIESEM_HIER.is_match(alt)
             && !BEI_DIESEM_HIER.is_match(neu)
         {
+            continue;
+        }
+        // "…, wo die Mühle stand" → "Dort stand die Mühle"
+        if gruppe.contains(&"dort") && WO.is_match(alt) && !hat(&w_neu, &["hier"]) {
+            continue;
+        }
+        if gruppe.contains(&"dazu") && DAZU_FEST.is_match(neu) && !PARALLEL_DAZU.is_match(neu) {
             continue;
         }
         if hat(&w_neu, gruppe) && !gruppe.iter().any(|g| kommt_vor(g, &w_alt)) {
@@ -2715,7 +3213,8 @@ pub fn abweichungen(absatz: &str, alt: &str, neu: &str) -> Vec<String> {
             _ => false,
         };
         // "aufgrund der Nachfrage" → "weil die Nachfrage stieg"
-        let schon_grund = name == "Grund" && GRUND_WORT.is_match(alt);
+        let schon_grund = name == "Grund"
+            && (GRUND_WORT.is_match(alt) || LIEGT_IN.is_match(alt) || folge_wird_grund(alt, neu));
         if ((a == 0 && b > 0) && !(name == "Gegensatz" && ersatz) && !schon_grund)
             || (a > 0 && b == 0 && !ersatz)
         {
@@ -2829,6 +3328,26 @@ fn aufraeumen(antwort: &str, satz: &str, absatz: &str, mapping: &Mapping) -> Str
     if satz.ends_with('⟧') && text.ends_with("⟧.") {
         text.pop(); // Der Punkt steckt schon im Zitat
     }
+    // "eine starre mechanische Verbindung" → "eine starre, mechanische Verbindung": Das Komma macht zwei Eigenschaften
+    // daraus, gemeint ist eine mechanische Verbindung, die starr ist.
+    text = BEIWORT_KOMMA.sub_fn(&text, |m| {
+        let zweites = stamm(m.g(2));
+        let ohne_komma = woerter(satz).windows(2).any(|w| {
+            stamm(&w[1].0) == zweites
+                && !ist_gross(&w[0].0)
+                && GEBEUGT.is_match(&w[0].0)
+                && satz.contains(&format!("{} {}", w[0].0, w[1].0))
+        });
+        let komma = if ohne_komma { "" } else { "," };
+        format!("{}{komma} {} ", m.g(1), m.g(2))
+    });
+    text = ETWAS_ROTIEREN.sub_fn(&text, |m| format!("um {}zu drehen", m.g(1)));
+    if KANN_ZURUECK.is_match(satz) {
+        text = IST_ZURUECKZUFUEHREN.sub_fn(&text, |m| {
+            let verb = if m.g(1) == "ist" { "lässt" } else { "lassen" };
+            format!("{verb} sich{}zurückführen", m.g(2))
+        });
+    }
     text
 }
 
@@ -2878,6 +3397,12 @@ crate::re!(
     r#"\b[A-ZÄÖÜ][a-zäöüß]+(?:ung|ungen|ion|ionen|keit|keiten|heit|heiten)\b"#
 );
 
+// "Während sich das Rad dreht" → "Während des Drehens des Rads": klingt nach Amt, das Verb war besser.
+crate::re!(
+    WAEHREND_DES_TUNS,
+    r#"\b(?:[Ww]ährend|[Ww]egen|[Aa]ufgrund|[Tt]rotz|[Nn]ach|[Bb]ei) de[sm] [A-ZÄÖÜ][a-zäöüß]+ens? (?:de[sr]|von|eine[sr])\b"#
+);
+
 crate::re!(ZU_VERB, r#"\bzu [a-zäöüß]+n\b"#);
 
 fn passiv(text: &str) -> usize {
@@ -2896,7 +3421,9 @@ fn stil(alt: &str, neu: &str) -> usize {
         |t: &str| -> Vec<String> { woerter(t).into_iter().map(|(w, _)| py::lower(&w)).collect() };
     let (w_alt, w_neu) = (klein(alt), klein(neu));
     let gleich = w_neu.iter().filter(|w| w_alt.contains(w)).count();
-    4 * passiv(neu) + 2 * NOMINAL.count(neu) + 6 * gleich / w_neu.len().max(1)
+    // Menschliche Sätze ähneln der KI-Fassung daneben im Schnitt zu 62 %, nur jeder fünfzigste zu mehr als 80 %.
+    let nah = (10.0 * crate::difflib::str_ratio(alt, neu)) as usize;
+    4 * passiv(neu) + 2 * NOMINAL.count(neu) + 6 * gleich / w_neu.len().max(1) + nah
 }
 
 /// Dieselben Wörter in anderer Reihenfolge. Das klingt nicht anders als vorher.
@@ -2922,7 +3449,11 @@ fn bewerte(absatz: &str, satz: &str, antwort: &str) -> (Vec<String>, Option<(usi
         hinweise.push("Schreib den Satz aktiv, nicht im Passiv.".into());
         // "Je größer …, desto mehr kann übertragen werden" ist trotzdem lebendiger als "ermöglicht die Übertragung".
         // "bei der Einbindung" → "wenn sie eingebunden werden": Aus einem Nomen auf -ung wurde ein Verb.
-        if !antwort.starts_with("Je ") && NOMINAL.count(antwort) >= NOMINAL.count(satz) {
+        // "lässt sich senken" → "kann gesenkt werden" ist dasselbe Passiv in anderer Form.
+        if !antwort.starts_with("Je ")
+            && !LAESST_SICH.is_match(satz)
+            && NOMINAL.count(antwort) >= NOMINAL.count(satz)
+        {
             return (hinweise, None);
         }
         fertig = false;
@@ -2930,6 +3461,9 @@ fn bewerte(absatz: &str, satz: &str, antwort: &str) -> (Vec<String>, Option<(usi
     // "musste erweitert werden" → "verlangte eine Erweiterung": richtig, klingt aber mehr nach KI als vorher.
     if NOMINAL.count(antwort) > NOMINAL.count(satz) {
         hinweise.push("Schreib Verben statt Nomen auf -ung.".into());
+        fertig = false;
+    } else if WAEHREND_DES_TUNS.is_match(antwort) && !WAEHREND_DES_TUNS.is_match(satz) {
+        hinweise.push("Mach aus dem Verb kein Nomen.".into());
         fertig = false;
     }
     if nur_umgestellt(satz, antwort) {
@@ -3020,8 +3554,51 @@ fn klingt_nach_ki(satz: &str) -> bool {
     passiv(satz) > 0 && NOMINAL.is_match(satz) || !sentence_issues(satz, satz).floskel.is_empty()
 }
 
+/// Ab dieser Ähnlichkeit zum alten Satz sucht [`zweiter_anlauf`] noch eine eigenständigere Fassung. Menschliche Sätze
+/// ähneln der KI-Fassung daneben im Schnitt zu 62 %.
+const ZU_NAH: f64 = 0.72;
+/// So viel weiter weg muss sie dann mindestens sein, sonst bleibt die erste.
+const LOHNT_SICH: f64 = 0.05;
+
+/// Steht im neuen Satz fast dasselbe wie im alten?
+fn kaum_veraendert(alt: &str, neu: &str) -> bool {
+    punkte(alt, neu) > 0 || nur_umgestellt(alt, neu)
+}
+
 crate::re!(NUMMER, r#"^\s*[1-9][.)]\s+"#);
 crate::re!(MAN, r#"\b(?:[Mm]an|[Ww]ir)\b"#);
+
+/// Kleine Wörter und Eigenschaftswörter, die gemma3 beim Umschreiben gern verliert ("kann", "außerdem", "wesentlich").
+/// Fachwörter behält es von selbst.
+fn darf_nicht_fehlen(alt: &str) -> Vec<String> {
+    let eigen = eigenschaften(alt);
+    let mut out = Vec::new();
+    for (wort, _) in woerter(alt) {
+        let low = py::lower(&wort);
+        let w = low.as_str();
+        if w == "hinaus" {
+            if !UEBER_HINAUS.is_match(alt) || alt.to_lowercase().contains("darüber hinaus") {
+                out.push("außerdem".to_string());
+            }
+        } else if eigen.contains(&low)
+            || DAZU_KOMMT.contains(&w)
+            || GEWICHTIG.iter().any(|(_, g)| g.contains(&w))
+            || HEDGE_GROUPS.iter().any(|(_, g)| g.contains(&w))
+            || MENGE.iter().any(|g| g.contains(&w))
+            || low.starts_with("andere")
+            || low.starts_with("beispiel")
+        {
+            out.push(match w {
+                "allgemeinen" => "im Allgemeinen".to_string(),
+                "regel" => "in der Regel".to_string(),
+                "allem" => "vor allem".to_string(),
+                "beispiel" => "Beispiel".to_string(),
+                _ => low,
+            });
+        }
+    }
+    py::unique(out)
+}
 
 /// Dem schreibenden Modell ist nichts Brauchbares eingefallen: Dann versucht es das Prüfmodell, das ohnehin geladen ist.
 /// Für seine Sätze gelten dieselben Regeln und Noten. `jetzt` ist der Satz, der sonst im Text stünde.
@@ -3032,12 +3609,30 @@ fn zweiter_anlauf(
     jetzt: &str,
     davor: &[String],
 ) -> Result<(Option<String>, usize), ModelError> {
+    let pflicht = darf_nicht_fehlen(alt);
+    let auftrag = if pflicht.is_empty() {
+        format!("Satz: {alt}")
+    } else {
+        format!(
+            "Satz: {alt}\nIn jeder Fassung muss vorkommen, wörtlich oder gleichwertig: {}",
+            pflicht.join(", ")
+        )
+    };
     let mut msgs = vec![
         Msg::new("system", VIER_FASSUNGEN),
-        Msg::new("user", format!("Satz: {alt}")),
+        Msg::new("user", auftrag),
     ];
     let mut reserve: Vec<Fassung> = Vec::new();
-    let runden = if klingt_nach_ki(alt) {
+    // Ist der Satz schon brauchbar, lohnt sich nur eine Fassung, die deutlich eigenständiger ist.
+    let brauchbar = !kaum_veraendert(alt, jetzt);
+    let grenze = if brauchbar {
+        crate::difflib::str_ratio(alt, jetzt) - LOHNT_SICH
+    } else {
+        f64::INFINITY
+    };
+    let runden = if brauchbar {
+        1
+    } else if klingt_nach_ki(alt) {
         RUNDEN_KI
     } else {
         RUNDEN
@@ -3050,7 +3645,9 @@ fn zweiter_anlauf(
             let fassung = aufraeumen(&NUMMER.sub(zeile, ""), alt, &absatz.masked, &absatz.mapping);
             let (hinweise, urteil) = bewerte(&absatz.masked, alt, &fassung);
             maengel.extend(hinweise);
-            if MAN.is_match(&fassung) && !MAN.is_match(alt) {
+            if MAN.is_match(&fassung) && !MAN.is_match(alt)
+                || crate::difflib::str_ratio(alt, &fassung) > grenze
+            {
                 continue;
             }
             match urteil {
@@ -3120,6 +3717,10 @@ Antwort: 5";
 /// Schlechtere Fassungen fallen durch.
 const SCHLECHTESTE_NOTE: u32 = 2;
 
+crate::re!(
+    NUR_URTEIL,
+    r#"^\W*(?:Dieser|Der) Satz ist (?:\w+ )?(?:richtig|korrekt|fehlerfrei|in Ordnung)\W*$"#
+);
 crate::re!(NOTE_VORN, r#"^\W*(?:Note\W*)?([1-5])(?!\d)"#, i);
 
 /// Liest die Note. Antwortet das Modell mit etwas anderem als einer Zahl, zählt das als schlechteste Note.
@@ -3142,7 +3743,12 @@ fn pruefe_fassung(
         Msg::new("system", KORREKTOR),
         Msg::new("user", format!("Satz: {fassung}")),
     ])?;
-    let sauber = aufraeumen(&antwort, alt, &absatz.masked, &absatz.mapping);
+    // Statt den richtigen Satz zu wiederholen, sagt gemma3 manchmal nur, dass er stimmt.
+    let sauber = if NUR_URTEIL.is_match(&antwort) {
+        fassung.to_string()
+    } else {
+        aufraeumen(&antwort, alt, &absatz.masked, &absatz.mapping)
+    };
     let ab = abweichungen(&absatz.masked, alt, &sauber);
     if !ab.is_empty() {
         return Ok(None);
@@ -3338,10 +3944,11 @@ pub fn rewrite_all(
             };
             let (mut s, mehr) = versuch?;
             extra[nr] += mehr;
-            let kaum = |s: &str| punkte(&satz.alt, s) > 0 || nur_umgestellt(&satz.alt, s);
+            let zu_nah = kaum_veraendert(&satz.alt, &s)
+                || crate::difflib::str_ratio(&satz.alt, &s) >= ZU_NAH;
             // Um ein wörtliches Zitat herum rät das Prüfmodell zu oft falsch.
             let zitat = satz.alt.contains("⟦Z");
-            if !satz.fest && !zitat && kaum(&s) {
+            if !satz.fest && !zitat && zu_nah {
                 let versuch = zweiter_anlauf(run, absatz, &satz.alt, &s, &teile);
                 if let Some((neu, mehr)) = pannen.auffangen(versuch)? {
                     extra[nr] += mehr;
@@ -3851,8 +4458,8 @@ mod tests {
                 _ => {}
             }
         }
-        assert!(abgelehnt.len() <= 29, "{}: {abgelehnt:#?}", abgelehnt.len());
-        assert!(durch.len() <= 4, "{}: {durch:#?}", durch.len());
+        assert!(abgelehnt.len() <= 27, "{}: {abgelehnt:#?}", abgelehnt.len());
+        assert!(durch.len() <= 1, "{}: {durch:#?}", durch.len());
     }
 
     #[test]
@@ -3932,6 +4539,233 @@ mod tests {
             let ab = abweichungen(alt, alt, neu);
             assert_eq!(ab.is_empty(), gut, "{neu}: {ab:?}");
         }
+    }
+
+    /// Dasselbe mit anderen Wörtern: Das haben die Regeln früher zu Unrecht abgelehnt. Die falschen Fassungen daneben
+    /// zeigen, wo die Lockerung aufhört.
+    #[test]
+    fn andere_worte_gleicher_inhalt() {
+        let mut falsch = Vec::new();
+        for (alt, neu, gut) in [
+            (
+                "Die Arbeit geht der Frage nach, wie sich Antrieb und Mahlwerk der alten Mühlen im Land seit 1850 entwickelt haben.",
+                "Die Arbeit untersucht die Entwicklung von Antrieb und Mahlwerk der alten Mühlen im Land seit 1850.",
+                true,
+            ),
+            (
+                "Während die Mühlen zunächst von Hand bedient wurden, kamen später Hebel zum Einsatz.",
+                "Anfangs bediente man die Mühlen von Hand, später kamen Hebel zum Einsatz.",
+                true,
+            ),
+            (
+                "Während die Mühlen zunächst von Hand bedient wurden, kamen später Hebel zum Einsatz.",
+                "Anfangs bediente man die Mühlen von Hand, später kam es zu Hebeln.",
+                false,
+            ),
+            (
+                "Zum Antrieb der Mühle greift ein kleines Zahnrad in den großen Ring ein.",
+                "Ein kleines Zahnrad greift in den großen Ring ein, um die Mühle anzutreiben.",
+                true,
+            ),
+            (
+                "Gleichzeitig erfordert der Bau eines runden Turms besondere Steine.",
+                "Der Bau eines runden Turms erfordert zugleich besondere Steine.",
+                true,
+            ),
+            (
+                "Verschiedene Mahlwerke kamen abhängig von den Anforderungen und den jeweiligen Kornarten zum Einsatz.",
+                "Je nach Anforderungen und Kornarten kamen verschiedene Mahlwerke zum Einsatz.",
+                true,
+            ),
+            (
+                "Die besondere Faszination der Mühle liegt in ihrer Fähigkeit, das Korn schnell zu mahlen.",
+                "Die Mühle ist besonders faszinierend, weil sie das Korn schnell mahlen kann.",
+                true,
+            ),
+            (
+                "Die Zunahme der Ernte hat eine längere Mahlzeit zur Folge.",
+                "Weil die Ernte zunimmt, dauert die Mahlzeit länger.",
+                true,
+            ),
+            (
+                "Die Zunahme der Ernte hat eine längere Mahlzeit zur Folge.",
+                "Weil die Mahlzeit länger dauert, nimmt die Ernte zu.",
+                false,
+            ),
+            (
+                "Eine Seite des Riemens ist straff, während die gegenüberliegende Seite locker hängt.",
+                "Eine Seite des Riemens ist straff, die gegenüberliegende hängt locker.",
+                true,
+            ),
+            (
+                "In der Mühle wird die Kraft über einen Riemen übertragen, der mit dem Rad und der Achse verbunden ist.",
+                "In der Mühle ist die Kraft über einen Riemen mit dem Rad und der Achse verbunden.",
+                false,
+            ),
+            (
+                "In der Mühle wird die Kraft über einen Riemen übertragen, der mit dem Rad und der Achse verbunden ist.",
+                "In der Mühle überträgt ein Riemen die Kraft, der mit dem Rad und der Achse verbunden ist.",
+                true,
+            ),
+            (
+                "Dies erfolgt mit einem Rad, das auch als Kammrad oder Winkelrad bezeichnet wird.",
+                "Dies geschieht durch ein Rad, das entweder als Kammrad oder als Winkelrad fungiert.",
+                false,
+            ),
+            (
+                "Dies erfolgt mit einem Rad, das auch als Kammrad oder Winkelrad bezeichnet wird.",
+                "Dies geschieht mit einem Rad, das als Kammrad oder Winkelrad dient.",
+                false,
+            ),
+            (
+                "Dies erfolgt mit einem Rad, das auch als Kammrad oder Winkelrad bezeichnet wird.",
+                "Dies geschieht mit einem Rad, das man auch Kammrad oder Winkelrad nennt.",
+                true,
+            ),
+            (
+                "Daher müssen die Kräfte ebenso berücksichtigt werden wie die Möglichkeit, zusätzliche Räder zu installieren.",
+                "Daher müssen die Kräfte ebenso wie die Installation zusätzlicher Räder berücksichtigt werden.",
+                false,
+            ),
+            (
+                "Nachteilig sind insbesondere das hohe Gewicht und die hohen Kosten dieser Mühle.",
+                "Das hohe Gewicht und die hohen Kosten beeinträchtigen diese Mühle insbesondere nachteilig.",
+                false,
+            ),
+            (
+                "Die Kraft hängt vom Wind sowie von der durch das Rad ausgeübten Last ab.",
+                "Der Wind und die ausgeübte Last durch das Rad bestimmen die Kraft.",
+                false,
+            ),
+            (
+                "Die Kraft hängt vom Wind sowie von der durch das Rad ausgeübten Last ab.",
+                "Der Wind und die durch das Rad ausgeübte Last bestimmen die Kraft.",
+                true,
+            ),
+            (
+                "Sobald sich das Rad dreht, wird auch die Mühle in Bewegung versetzt.",
+                "Auch die Mühle wird sofort in Bewegung versetzt, sobald sich das Rad dreht.",
+                false,
+            ),
+            (
+                "Dazu gehören die hohe Festigkeit, die Eignung zur Aufnahme schwerer Säcke sowie die Tatsache, dass die Mühle leise läuft.",
+                "Dazu zählen die hohe Festigkeit, die sich zur Aufnahme schwerer Säcke eignet, und die Tatsache, dass die Mühle leise läuft.",
+                false,
+            ),
+            (
+                "Dazu gehören die hohe Festigkeit, die Eignung zur Aufnahme schwerer Säcke sowie die Tatsache, dass die Mühle leise läuft.",
+                "Dazu zählen die hohe Festigkeit, die Eignung zur Aufnahme schwerer Säcke und die Tatsache, dass die Mühle leise läuft.",
+                true,
+            ),
+            (
+                "Das Rad eignet sich für kleine Mühlen.",
+                "Für kleine Mühlen ist das Rad gut geeignet.",
+                false,
+            ),
+            (
+                "Die Mühle zeichnet sich durch niedrige Gesamtkosten aus.",
+                "Die Mühle verfügt über niedrige Gesamtkosten.",
+                false,
+            ),
+            (
+                "In der Mühle wird das Korn über eine lange Rutsche bewegt, die neben der Tür angeordnet ist.",
+                "In der Mühle bewegt eine lange Rutsche das Korn neben der Tür.",
+                false,
+            ),
+            (
+                "In der Mühle wird das Korn über eine lange Rutsche bewegt, die neben der Tür angeordnet ist.",
+                "In der Mühle bewegt eine lange Rutsche neben der Tür das Korn.",
+                true,
+            ),
+            (
+                "Dieses Rad ermöglicht eine mechanische Übertragung der Kraft zwischen Bach und Mühle.",
+                "Dieses Rad überträgt mechanisch Kraft zwischen Bach und Mühle.",
+                false,
+            ),
+            (
+                "Dieses Rad ermöglicht eine mechanische Übertragung der Kraft zwischen Bach und Mühle.",
+                "Dieses Rad überträgt die Kraft mechanisch zwischen Bach und Mühle.",
+                true,
+            ),
+            (
+                "Das Fehlen einer starren metallischen Achse kann die Mühle bremsen.",
+                "Eine fehlende metallische Achse kann die Mühle bremsen.",
+                false,
+            ),
+            (
+                "Das Fehlen einer starren metallischen Achse kann die Mühle bremsen.",
+                "Eine fehlende starre metallische Achse kann die Mühle bremsen.",
+                true,
+            ),
+            (
+                "Beim Bau müssen die Höhe, der Wind und das Gewicht der Flügel eingeplant werden.",
+                "Beim Bau sind die Höhe, der Wind und das Gewicht der Flügel einzuplanen.",
+                true,
+            ),
+            (
+                "Beim Bau müssen die Höhe, der Wind und das Gewicht der Flügel eingeplant werden.",
+                "Beim Bau ist es das Ziel, die Höhe, den Wind und das Gewicht der Flügel einzuplanen.",
+                false,
+            ),
+            (
+                "Das Rad hat einen Belag aus Leder oder einem anderen griffigen Stoff.",
+                "Das Rad hat einen Belag aus Leder oder einem griffigen Stoff.",
+                false,
+            ),
+            (
+                "Die Wartung der Mühlen erfolgt in festen Abständen.",
+                "Die Mühlen warten in festen Abständen.",
+                false,
+            ),
+            (
+                "Die Wartung der Mühlen erfolgt in festen Abständen.",
+                "Die Mühlen werden in festen Abständen gewartet.",
+                true,
+            ),
+            (
+                "Später setzten sich eiserne Räder durch, und in den Mühlen kamen neue Siebe hinzu.",
+                "In den Mühlen kamen neue Siebe hinzu, später setzten sich eiserne Räder durch.",
+                false,
+            ),
+        ] {
+            let ab = abweichungen(alt, alt, neu);
+            if ab.is_empty() != gut {
+                falsch.push(format!("{neu}: {ab:?}"));
+            }
+        }
+        assert!(falsch.is_empty(), "{falsch:#?}");
+    }
+
+    #[test]
+    fn kleine_woerter_stehen_im_auftrag() {
+        assert_eq!(
+            darf_nicht_fehlen(
+                "Darüber hinaus kann ein nasser Mühlstein im Allgemeinen nur langsam mahlen."
+            ),
+            [
+                "außerdem",
+                "kann",
+                "nasser",
+                "im Allgemeinen",
+                "nur",
+                "langsam"
+            ]
+        );
+        assert!(darf_nicht_fehlen("Die Mühle steht am Bach.").is_empty());
+    }
+
+    #[test]
+    fn zurueckfuehren_bleibt_moeglich() {
+        let alt = "Der Verfall kann auf den Mangel an Müllern zurückgeführt werden.";
+        assert_eq!(
+            aufraeumen(
+                "Der Verfall ist auf den Mangel an Müllern zurückzuführen.",
+                alt,
+                alt,
+                &Mapping::default()
+            ),
+            "Der Verfall lässt sich auf den Mangel an Müllern zurückführen."
+        );
     }
 
     #[test]
@@ -4184,6 +5018,58 @@ mod tests {
             "Bei geringer Last ist die Drehzahl zu niedrig.",
             "umgedreht",
         );
+    }
+
+    #[test]
+    fn komma_und_rotieren_werden_berichtigt() {
+        for (alt, neu, soll) in [
+            (
+                "Das Fehlen einer starren mechanischen Verbindung bremst die Mühle.",
+                "Dass eine starre, mechanische Verbindung fehlt, bremst die Mühle.",
+                "Dass eine starre mechanische Verbindung fehlt, bremst die Mühle.",
+            ),
+            (
+                "Die Mühle hat einen kleinen und einfachen Aufbau.",
+                "Der Aufbau der Mühle ist klein, einfach.",
+                "Der Aufbau der Mühle ist klein, einfach.",
+            ),
+            (
+                "Die Mühle hat einen kleinen und einfachen Aufbau.",
+                "Die Mühle besitzt einen kleinen, einfachen Aufbau.",
+                "Die Mühle besitzt einen kleinen, einfachen Aufbau.",
+            ),
+            (
+                "Der Wind erzeugt die nötige Kraft zur Rotation der Flügel.",
+                "Der Wind erzeugt die nötige Kraft, um die Flügel zu rotieren.",
+                "Der Wind erzeugt die nötige Kraft, um die Flügel zu drehen.",
+            ),
+        ] {
+            let da = aufraeumen(neu, alt, alt, &Mapping::default());
+            assert_eq!(da, soll);
+            if soll.contains("drehen") {
+                assert_eq!(abweichungen(alt, alt, &da), Vec::<String>::new());
+            }
+        }
+    }
+
+    #[test]
+    fn verb_statt_nomen() {
+        let alt = "Während sich das Rad dreht, treibt es die Mühle an.";
+        let steif = "Während des Drehens des Rads wird die Mühle durch dieses angetrieben.";
+        assert!(WAEHREND_DES_TUNS.is_match(steif) && !WAEHREND_DES_TUNS.is_match(alt));
+        for gut in [
+            "Dreht sich das Rad, treibt es die Mühle an.",
+            "Während des Tages dreht sich das Rad.",
+            "Nach dem Regen steht das Rad still.",
+        ] {
+            assert!(!WAEHREND_DES_TUNS.is_match(gut), "{gut}");
+        }
+        let (hinweise, urteil) = bewerte(
+            alt,
+            alt,
+            "Während des Drehens des Rads treibt es die Mühle an.",
+        );
+        assert!(urteil.is_none_or(|(_, fertig)| !fertig), "{hinweise:?}");
     }
 
     #[test]

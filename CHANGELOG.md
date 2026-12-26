@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 2.2.0
 
 **Neu**
 - Einrichtung beim ersten Start: Ein Klick auf **Einrichten** installiert Ollama, falls es fehlt, und lädt das Modell, das zu Grafikkarte und RAM passt. Abgerissene Downloads gehen an derselben Stelle weiter. Auch ohne Oberfläche: `Humanizer einrichten`.
@@ -11,8 +11,11 @@
 - Umschreiben Satz für Satz: Die App vergleicht jeden neuen Satz mit dem alten. Fehlt etwas oder kam etwas dazu, versucht sie es neu, und im Zweifel bleibt der alte Satz. Auch umgedrehter Sinn ("steigt" → "sinkt"), vertauschte Zahlen, Einheiten und Quellen fallen auf. Vorher konnten beim Umschreiben ganzer Absätze Aussagen verschwinden.
 - Ein Prüfmodell (gemma3:12b, falls installiert) korrigiert die Grammatik und benotet jeden neuen Satz. Schlechte Noten fallen durch.
 - Fällt dem gewählten Modell zu einem Satz nichts Brauchbares ein, schlägt das Prüfmodell vier Fassungen vor. Dadurch bleiben weniger Sätze stehen.
+- Die Sätze unterscheiden sich stärker vom Entwurf: Die Regeln lassen mehr Fassungen zu, die dasselbe mit anderen Worten sagen ("geht der Frage nach, wie" → "untersucht", "abhängig von" → "je nach", "zum Antrieb der Mühle" → "um die Mühle anzutreiben"). Unter gleich guten Fassungen gewinnt die eigenständigere, und ist ein Satz dem alten noch zu ähnlich, sucht das Prüfmodell eine bessere.
 - Typische KI-Sätze bleiben seltener stehen: Aus "Die Wartung der Maschinen erfolgt" darf "Die Maschinen werden gewartet" werden, aus "erfordert" ein "müssen". Bei solchen Sätzen fragt die App auch öfter nach.
-- Vertauschte Rollen fallen auf: "Der Erfolg hängt vom Wetter ab" darf nicht "Das Wetter hängt vom Erfolg ab" werden.
+- Vertauschte Rollen fallen auf: "Der Erfolg hängt vom Wetter ab" darf nicht "Das Wetter hängt vom Erfolg ab" werden, und "Die Wartung der Maschinen erfolgt jährlich" nicht "Die Maschinen warten jährlich".
+- Verschobener Sinn fällt öfter auf: Aus "wird auch als Kammrad bezeichnet" wird nicht mehr "dient als Kammrad", aus "die Möglichkeit, Räder einzubauen" nicht "der Einbau der Räder". Stehen in einem Satz zwei Aussagen ("wird über ein Rad bewegt, das neben der Tür angebracht ist"), müssen beide erhalten bleiben.
+- Steife Fassungen wie "Während des Drehens des Rads" zählen nicht mehr als fertig. Ein überflüssiges Komma ("eine starre, mechanische Verbindung") nimmt die App selbst weg.
 - Kleine Wörter gehen nicht mehr verloren: "zunächst", "Auch" am Satzanfang und "weit verbreitet" müssen erhalten bleiben. Nach mehreren Dingen steht "können" statt "kann". "Seine" am Satzanfang wird nicht mehr zu "Ihre". Aus "1850 wurden 48 Mühlen betrieben" wird nicht mehr "1850 betrieben 48 Mühlen". "Es wird untersucht, wie …" bleibt eine Frage und wird nicht zur Tatsache.
 - Mehr Fehler fallen auf: falscher Artikel, falscher Fall nach einem Doppelpunkt, Einzahl statt Mehrzahl, abgebrochene Sätze, verlorenes "außerdem", erfundenes "dort", "zu … gehören" ohne Einschränkung.
 - Zahlen werden einzeln verglichen, auch "230V", "-20 °C", "fünf" und Quellen wie "[3]". Bisher fielen manche davon durchs Raster.
@@ -22,6 +25,7 @@
 - Webseite: neue Anleitung für ein eigenes Modell, mit fertigem Prompt für Claude.
 
 **Behoben**
+- Sagte das Prüfmodell nur "Dieser Satz ist richtig", ging die gute Fassung verloren.
 - Nach dem Zuklappen des Laptops blieb das Fenster manchmal schwarz oder weiß. Es zeichnet sich jetzt von selbst neu. Beim Umschreiben und Laden hält die App den Rechner außerdem wach.
 - Stand ein Zitat im Entwurf doppelt, blieb manchmal eine Lücke ("in dieumbenannt wurde").
 - Nach "J." oder "Mehmed II." mitten im Satz sah die App ein Satzende und warf den Satzanfang weg.

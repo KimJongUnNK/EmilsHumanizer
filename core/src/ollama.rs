@@ -2,7 +2,7 @@
 
 use std::io::{BufRead, BufReader};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -325,6 +325,7 @@ impl Ollama {
         messages: &[Msg],
         options: serde_json::Value,
         genug: &mut dyn FnMut(&str) -> bool,
+        mut tempo: Option<&mut Tempo>,
     ) -> Result<String, OllamaError> {
         net::check_ollama_url(&self.url).map_err(OllamaError::Failed)?;
         let weg = || OllamaError::Unreachable(UNREACHABLE.into());
@@ -354,7 +355,15 @@ impl Ollama {
             }
             let stueck = msg["message"]["content"].as_str().unwrap_or("");
             text.push_str(stueck);
-            if msg["done"].as_bool() == Some(true) {
+            let fertig = msg["done"].as_bool() == Some(true);
+            if let Some(t) = tempo.as_mut() {
+                if fertig {
+                    t.ende(&msg);
+                } else if t.stueck(Instant::now()) {
+                    return Err(OllamaError::Failed("Die Grafikkarte ist zu voll.".into()));
+                }
+            }
+            if fertig {
                 break;
             }
             if stueck.contains('\n') {
@@ -409,6 +418,39 @@ fn ohne_schnelle(mut names: Vec<String>) -> Vec<String> {
 /// [`SATZ_CONTEXT`] knapp 600, aber rund 250 davon darf Windows auslagern, ohne dass es spürbar langsamer wird. Läuft
 /// dagegen auch nur eine Schicht über den Prozessor, halbiert sich das Tempo.
 const ZUSCHLAG_MB: u64 = 350;
+
+/// Merkt, wenn die Grafikkarte zu voll wird, etwa weil nebenbei eine Bildschirmaufnahme läuft: Dann lagert Windows Teile
+/// des Modells in den RAM aus, und statt 45 Wortteilen kommen nur noch 1 bis 3 in der Sekunde.
+#[derive(Default)]
+struct Tempo {
+    erstes: Option<Instant>,
+    stuecke: u32,
+    langsam: bool,
+}
+
+impl Tempo {
+    /// Teilen sich Karte und Prozessor die Arbeit, sind es rund 20 Wortteile je Sekunde. Darunter lohnt der Wechsel.
+    const MINDESTENS: f64 = 12.0;
+    /// So lange wird gemessen, bevor es als langsam gilt.
+    const MESSZEIT: Duration = Duration::from_secs(3);
+
+    /// Ein weiteres Stück der Antwort ist da. `true`: Es geht viel zu langsam, abbrechen.
+    fn stueck(&mut self, jetzt: Instant) -> bool {
+        let seit = jetzt.duration_since(*self.erstes.get_or_insert(jetzt));
+        self.stuecke += 1;
+        self.langsam = seit >= Self::MESSZEIT
+            && f64::from(self.stuecke) < Self::MINDESTENS * seit.as_secs_f64();
+        self.langsam
+    }
+
+    /// Kurze Antworten wie eine Note sind fertig, bevor die Messzeit um ist. Dort zählt die ganze Rechenzeit, ohne das
+    /// Laden des Modells.
+    fn ende(&mut self, msg: &Value) {
+        let ns = |feld: &str| msg[feld].as_f64().unwrap_or(0.0);
+        let sekunden = (ns("prompt_eval_duration") + ns("eval_duration")) / 1e9;
+        self.langsam = sekunden > 6.0 && ns("eval_count") < Self::MINDESTENS * sekunden;
+    }
+}
 
 /// Passt ein Modell dieser Größe ganz auf die Grafikkarte?
 pub(crate) fn passt_ganz(modell_mb: u64, platz_mb: u64) -> bool {
@@ -493,15 +535,19 @@ impl OllamaModel {
             if *ganz && kontext == SATZ_CONTEXT {
                 options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
             }
+            let mut tempo = Tempo::default();
+            let messen = ganz.then_some(&mut tempo);
             let antwort = match genug.as_mut() {
-                Some(g) => ollama.chat_bis(name, messages, options, *g),
+                Some(g) => ollama.chat_bis(name, messages, options, *g, messen),
+                None if *ganz => ollama.chat_bis(name, messages, options, &mut |_| false, messen),
                 None => ollama.chat_mit(name, messages, options),
             };
-            match antwort {
-                // Inzwischen braucht ein anderes Programm die Grafikkarte: Dann soll Ollama selbst aufteilen.
-                Err(OllamaError::Failed(_)) if *ganz => *ganz = false,
-                a => return a.map_err(|e| ModelError::Failed(e.to_string())),
+            // Inzwischen braucht ein anderes Programm die Grafikkarte: Dann soll Ollama selbst aufteilen.
+            let zu_voll = tempo.langsam || matches!(antwort, Err(OllamaError::Failed(_)));
+            if std::mem::replace(ganz, *ganz && !zu_voll) && antwort.is_err() && zu_voll {
+                continue;
             }
+            return antwort.map_err(|e| ModelError::Failed(e.to_string()));
         }
     }
 
@@ -620,7 +666,86 @@ fn nvidia_mb(wert: &str) -> Option<f64> {
 
 #[cfg(test)]
 mod fassung_tests {
-    use super::{ohne_schnelle, schneller_name, waehle_fassung};
+    use super::{ohne_schnelle, schneller_name, waehle_fassung, Ollama, OllamaModel, Tempo};
+    use crate::pipeline::{Model, Msg};
+    use serde_json::json;
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::time::{Duration, Instant};
+
+    /// Ein Ollama, das nur dann flott antwortet, wenn es selbst aufteilen darf.
+    fn volles_ollama() -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for strom in l.incoming() {
+                let mut strom = strom.unwrap();
+                let mut lesen = BufReader::new(strom.try_clone().unwrap());
+                let (mut zeile, mut laenge) = (String::new(), 0);
+                while lesen.read_line(&mut zeile).unwrap() > 2 {
+                    if let Some(n) = zeile.to_lowercase().strip_prefix("content-length:") {
+                        laenge = n.trim().parse().unwrap();
+                    }
+                    zeile.clear();
+                }
+                let mut body = vec![0; laenge];
+                lesen.read_exact(&mut body).unwrap();
+                let frage: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                let _ = strom.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+                if frage["options"]["num_gpu"] == 99 {
+                    let stueck = json!({"message": {"content": "zäh "}, "done": false});
+                    for _ in 0..40 {
+                        if writeln!(strom, "{stueck}").is_err() {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(400));
+                    }
+                } else {
+                    let ganz = json!({"message": {"content": "Das Rad dreht sich."}, "done": true});
+                    let _ = writeln!(strom, "{ganz}");
+                }
+            }
+        });
+        url
+    }
+
+    #[test]
+    fn volle_grafikkarte_wechselt_die_aufteilung() {
+        let mut m = OllamaModel::new(Ollama::new(&volles_ollama()), "stil".into(), true);
+        m.fassung = Some(("stil:schnell".into(), true));
+        let start = Instant::now();
+        let frage = [Msg::new("user", "Satz: Das Rad dreht sich.")];
+        assert_eq!(m.chat(&frage).unwrap(), "Das Rad dreht sich.");
+        assert_eq!(m.fassung, Some(("stil:schnell".into(), false)));
+        assert!(start.elapsed() < Duration::from_secs(8));
+        // Ab jetzt ohne Umweg.
+        let start = Instant::now();
+        assert_eq!(m.pruefen(&frage).unwrap(), "Das Rad dreht sich.");
+        assert!(start.elapsed() < Duration::from_secs(2));
+    }
+
+    #[test]
+    fn volle_grafikkarte_wird_erkannt() {
+        let start = Instant::now();
+        // (Wortteile je Sekunde, abbrechen?)
+        for (je_s, soll) in [(45.0, false), (16.0, false), (2.0, true)] {
+            let mut t = Tempo::default();
+            let ab = (0..100).any(|i| t.stueck(start + Duration::from_secs_f64(i as f64 / je_s)));
+            assert_eq!(ab, soll, "{je_s} je Sekunde");
+        }
+        let ende = |lesen: f64, schreiben: f64, stuecke: u32| {
+            let mut t = Tempo::default();
+            t.ende(&json!({
+                "load_duration": 60e9,
+                "prompt_eval_duration": lesen * 1e9,
+                "eval_duration": schreiben * 1e9,
+                "eval_count": stuecke,
+            }));
+            t.langsam
+        };
+        assert!(ende(12.0, 2.0, 2)); // eine Note, 14 Sekunden lang
+        assert!(!ende(0.2, 0.1, 2));
+        assert!(!ende(1.0, 9.0, 200)); // eine lange Antwort
+    }
 
     #[test]
     fn name_der_schnellen_fassung() {

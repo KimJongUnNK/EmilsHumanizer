@@ -48,7 +48,7 @@ Du musst nichts nachschauen. Die App prüft deinen PC selbst und nimmt die passe
 
 | Dein PC | So läuft es |
 | --- | --- |
-| NVIDIA-Grafikkarte mit 8 GB und 16 GB Arbeitsspeicher, oder besser | Gut. Fünf Sätze dauern ein bis zwei Minuten. |
+| NVIDIA-Grafikkarte mit 8 GB und 16 GB Arbeitsspeicher, oder besser | Gut. Fünf Sätze dauern ein bis drei Minuten. |
 | Kleinere NVIDIA-Grafikkarte, oder keine und mindestens 8 GB Arbeitsspeicher | Geht. Das Deutsch ist schwächer, und ohne Grafikkarte brauchst du Geduld. |
 | Weniger | Nur zum Ausprobieren. |
 

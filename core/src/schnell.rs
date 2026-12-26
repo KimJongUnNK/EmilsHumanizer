@@ -14,7 +14,7 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use crate::ollama::{passt_ganz, program, schneller_name, Ollama, OllamaError};
+use crate::ollama::{passt_ganz, program, schneller_name, Ollama, OllamaError, ZUSCHLAG_KNAPP_MB};
 
 /// Die schnelle Fassung ist so viel mal so groß wie das Original (gemessen: 6061 statt 6956 MB).
 const ANTEIL: f64 = 0.872;
@@ -63,7 +63,8 @@ fn neues_modelfile(modelfile: &str, datei: &Path) -> String {
 
 /// Lohnt es sich? Nur, wenn das Original nicht ganz auf die Karte passt, die schnelle Fassung aber schon.
 fn lohnt_sich(original_mb: u64, platz_mb: u64) -> bool {
-    !passt_ganz(original_mb, platz_mb) && passt_ganz((original_mb as f64 * ANTEIL) as u64, platz_mb)
+    let schnell_mb = (original_mb as f64 * ANTEIL) as u64;
+    !passt_ganz(original_mb, platz_mb) && schnell_mb + ZUSCHLAG_KNAPP_MB <= platz_mb
 }
 
 fn still(cmd: &mut Command) -> &mut Command {

@@ -832,6 +832,17 @@ crate::re!(
     BEIWORT_KOMMA,
     r#"\b([a-zäöüß]+(?:en|er|es|em|e)), ([a-zäöüß]+(?:en|er|es|em|e)) (?=[A-ZÄÖÜ])"#
 );
+// "Besucher können beim Mahlen zusehen, Brot probieren und …": "beim Mahlen" gehört nur zum Zusehen. Am Satzanfang
+// gälte es für die ganze Aufzählung.
+crate::re!(
+    NUR_ZUM_ERSTEN,
+    r#"\b((?:beim|bei|an|auf|über|nach|mit|von|vor) (?:(?:de[rnm]|die|das|eine?[nmr]?) )?[A-ZÄÖÜ][\w-]*) [a-zäöüß]+n, [^.;:]*\bund\b"#
+);
+// "Das Fest der Mühle: Ein Ereignis, das …": Vor dem Doppelpunkt fehlt das Verb.
+crate::re!(
+    NUR_NAME_VOR_DOPPELPUNKT,
+    r#"^(?:(?:[A-ZÄÖÜ][\w-]*|de[rnms]|die|das|eine?[nmrs]?|und|in|im|am|an|auf|von|vom|zu[rm]?|für|mit|bei|beim|über)\s+)*[A-ZÄÖÜ][\w-]*: "#
+);
 crate::re!(SEHR, r#"\bsehr ([a-zäöüß]{4,})\b"#);
 crate::re!(
     VERSTAERKT,
@@ -2674,6 +2685,17 @@ fn schnitzer(alt: &str, neu: &str) -> Vec<String> {
     }
     if ZAEHLT_ZU.is_match(alt) && !TEILWEISE.is_match(neu) {
         out.push("\"Zu … gehören\" muss bleiben, sonst klingt die Aufzählung vollständig.".into());
+    }
+    if NUR_ZUM_ERSTEN.find_iter(alt).into_iter().any(|m| {
+        neu.contains(',') && py::lower(neu).starts_with(&format!("{} ", py::lower(m.g(1))))
+    }) {
+        out.push(
+            "Der Satzanfang gilt jetzt für die ganze Aufzählung, vorher nur für den ersten Teil."
+                .into(),
+        );
+    }
+    if NUR_NAME_VOR_DOPPELPUNKT.is_match(neu) && !NUR_NAME_VOR_DOPPELPUNKT.is_match(alt) {
+        out.push("Vor dem Doppelpunkt fehlt das Verb. Schreib einen ganzen Satz.".into());
     }
     if LISTE_WER.is_match(alt) && LISTE_WEN.is_match(neu) {
         out.push("Hinter dem Doppelpunkt muss es \"der\" heißen, nicht \"den\".".into());

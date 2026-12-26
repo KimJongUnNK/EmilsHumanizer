@@ -414,10 +414,11 @@ fn ohne_schnelle(mut names: Vec<String>) -> Vec<String> {
     names
 }
 
-/// So viel MB Grafikspeicher braucht ein Modell mindestens zusätzlich zu seiner Datei. Gemessen sind es mit
-/// [`SATZ_CONTEXT`] und [`SATZ_BATCH`] knapp 700, aber einen Teil davon darf Windows auslagern, ohne dass es spürbar
-/// langsamer wird. Läuft dagegen auch nur eine Schicht über den Prozessor, halbiert sich das Tempo.
-const ZUSCHLAG_MB: u64 = 350;
+/// So viel MB Grafikspeicher braucht ein Modell zusätzlich zu seiner Datei (gemessen mit [`SATZ_CONTEXT`]).
+const ZUSCHLAG_MB: u64 = 700;
+/// Bei der schnellen Fassung reicht für einen Versuch auch weniger: Windows lagert dann aus, was gerade niemand braucht,
+/// und das Modell läuft trotzdem mit vollem Tempo. Klappt es nicht, merkt das [`Tempo`].
+pub(crate) const ZUSCHLAG_KNAPP_MB: u64 = 150;
 
 /// Merkt, wenn die Grafikkarte zu voll wird, etwa weil nebenbei eine Bildschirmaufnahme läuft: Dann lagert Windows Teile
 /// des Modells in den RAM aus, und statt 45 Wortteilen kommen nur noch 1 bis 3 in der Sekunde.
@@ -429,8 +430,8 @@ struct Tempo {
 }
 
 impl Tempo {
-    /// Teilen sich Karte und Prozessor die Arbeit, sind es rund 20 Wortteile je Sekunde. Darunter lohnt der Wechsel.
-    const MINDESTENS: f64 = 12.0;
+    /// Teilen sich Karte und Prozessor die Arbeit, sind es 20 bis 30 Wortteile je Sekunde. Darunter lohnt der Wechsel.
+    const MINDESTENS: f64 = 15.0;
     /// So lange wird gemessen, bevor es als langsam gilt.
     const MESSZEIT: Duration = Duration::from_secs(3);
 
@@ -472,7 +473,7 @@ fn waehle_fassung(model: &str, modelle: &[(String, u64)], platz_mb: Option<u64>)
         return (model.to_string(), true);
     }
     match schneller_name(model).and_then(|s| mb(&s).map(|m| (s, m))) {
-        Some((schnell, m)) => (schnell, passt_ganz(m, platz)),
+        Some((schnell, m)) => (schnell, m + ZUSCHLAG_KNAPP_MB <= platz),
         None => (model.to_string(), false),
     }
 }
@@ -488,10 +489,11 @@ pub struct OllamaModel {
 }
 
 /// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
-const SATZ_CONTEXT: u32 = 4096;
+const SATZ_CONTEXT: u32 = 3072;
 const SATZ_ZEICHEN: usize = 6000;
 /// So viele Wortteile liest das Modell auf einmal. Weniger als die üblichen 512 spart rund 170 MB Grafikspeicher. Ist
-/// nebenbei ein anderes Programm offen, entscheidet das, ob das Modell noch ganz auf die Karte passt.
+/// nebenbei ein anderes Programm offen, entscheidet das, ob das Modell noch ganz auf die Karte passt. Rechnet der
+/// Prozessor mit, wäre es dagegen langsamer.
 const SATZ_BATCH: u32 = 128;
 
 fn kontext(satzweise: bool, messages: &[Msg]) -> u32 {
@@ -535,11 +537,9 @@ impl OllamaModel {
             if ohne_zufall {
                 options["temperature"] = json!(0);
             }
-            if kontext == SATZ_CONTEXT {
+            if *ganz && kontext == SATZ_CONTEXT {
+                options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
                 options["num_batch"] = json!(SATZ_BATCH);
-                if *ganz {
-                    options["num_gpu"] = json!(99); // Von selbst ließe Ollama 1 GB frei und den Rest dem Prozessor.
-                }
             }
             let mut tempo = Tempo::default();
             let messen = ganz.then_some(&mut tempo);
@@ -733,7 +733,7 @@ mod fassung_tests {
     fn volle_grafikkarte_wird_erkannt() {
         let start = Instant::now();
         // (Wortteile je Sekunde, abbrechen?)
-        for (je_s, soll) in [(45.0, false), (16.0, false), (2.0, true)] {
+        for (je_s, soll) in [(45.0, false), (20.0, false), (2.0, true)] {
             let mut t = Tempo::default();
             let ab = (0..100).any(|i| t.stueck(start + Duration::from_secs_f64(i as f64 / je_s)));
             assert_eq!(ab, soll, "{je_s} je Sekunde");
@@ -777,6 +777,8 @@ mod fassung_tests {
         let w = |m: &str, platz| waehle_fassung(m, &da, platz);
         let schnell = || "gemma3:12b-schnell".to_string();
         assert_eq!(w("gemma3:12b", Some(6700)), (schnell(), true));
+        assert_eq!(w("gemma3:12b", Some(6300)), (schnell(), true));
+        assert_eq!(w("gemma3:12b", Some(8150)), (schnell(), true));
         assert_eq!(w("gemma3:12b", Some(5000)), (schnell(), false));
         assert_eq!(w("gemma3:12b", Some(15000)), ("gemma3:12b".into(), true));
         assert_eq!(w("gemma3:12b", None), ("gemma3:12b".into(), false));

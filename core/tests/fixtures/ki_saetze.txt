@@ -226,3 +226,9 @@ A Die Einhaltung der Fristen liegt in der Verantwortung der Projektleitung.
 + Für die Einhaltung der Fristen ist die Projektleitung verantwortlich.
 + Die Projektleitung ist dafür verantwortlich, dass die Fristen eingehalten werden.
 - Die Einhaltung der Projektleitung liegt in der Verantwortung der Fristen.
+A Das Sommerfest der Mühle ist ein Ereignis, das Jung und Alt gleichermaßen begeistert.
+- Das Sommerfest der Mühle: Ein Ereignis, das Jung und Alt gleichermaßen begeistert.
++ Das Sommerfest der Mühle ist ein Ereignis, von dem Jung und Alt gleichermaßen begeistert sind.
+A Besucher können beim Mahlen zusehen, frisches Brot probieren und an einer Führung teilnehmen.
+- Beim Mahlen können Besucher zusehen, frisches Brot probieren und an einer Führung teilnehmen.
++ Besucher können beim Mahlen zuschauen, frisches Brot probieren und an einer Führung teilnehmen.

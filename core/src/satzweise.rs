@@ -10,6 +10,7 @@ use crate::pipeline::{first_request, legend_for, ContextGuard, ModelError, Msg, 
 use crate::py::{self, wc};
 use crate::text::*;
 
+mod treu;
 mod umbau;
 
 /// Zeigt beim Entwickeln, was das Modell vorschlägt und woran es scheitert. In der fertigen App gibt es das nicht.
@@ -3512,6 +3513,7 @@ fn nur_umgestellt(alt: &str, neu: &str) -> bool {
 /// Bloß umgestellte Sätze und solche mit mehr Passiv zählen nicht als fertig.
 fn bewerte(absatz: &str, satz: &str, antwort: &str) -> (Vec<String>, Option<(usize, bool)>) {
     let mut hinweise = abweichungen(absatz, satz, antwort);
+    hinweise.extend(treu::verfaelscht(satz, antwort));
     if !hinweise.is_empty() {
         return (hinweise, None);
     }
@@ -3857,7 +3859,8 @@ fn pruefe_fassung(
             sauber = aufraeumen(&antwort, alt, &absatz.masked, &absatz.mapping);
         }
     }
-    let ab = abweichungen(&absatz.masked, alt, &sauber);
+    let mut ab = abweichungen(&absatz.masked, alt, &sauber);
+    ab.extend(treu::verfaelscht(alt, &sauber));
     if !ab.is_empty() {
         return Ok(None);
     }
@@ -4034,6 +4037,11 @@ pub fn rewrite_all(
     let mut extra = vec![0; paras.len()];
     let mut entwuerfe = Vec::new();
     let mut pannen = Pannen::default();
+    // Quellen oder wörtliche Zitate heißen: eine Arbeit, in der jede Aussage zählt.
+    treu::setze_streng(paras.iter().any(|p| {
+        let (m, _) = protect(p);
+        m.contains("⟦Q") || m.contains("⟦Z")
+    }));
     let umbauten = umbau_aller(run, paras, &mut pannen, progress)?;
     for (nr, para) in paras.iter().enumerate() {
         progress(paras.len() + nr + 1, paras.len());

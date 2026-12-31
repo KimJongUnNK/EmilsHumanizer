@@ -619,7 +619,7 @@ fn getrennt(verb: &str, neu: &[(String, bool)]) -> bool {
 
 /// Was beim Umbauen verloren ging. Strenger als bei kleinen Änderungen: Jedes Wort mit Inhalt steht noch da, und wo ein
 /// Verb ging, muss ein anderes gekommen sein.
-fn verloren(alt: &str, neu: &str) -> Vec<String> {
+pub(super) fn verloren(alt: &str, neu: &str) -> Vec<String> {
     let (w_alt, w_neu) = (woerter(alt), woerter(neu));
     let mut eigen = eigenschaften(alt);
     eigen.extend(
@@ -759,6 +759,7 @@ pub(super) fn maengel(absatz: &str, alte: &[&str], neu: &str) -> Vec<String> {
             m.retain(|h| !h.starts_with("Aus \"wird getan\""));
         }
         m.extend(bezug_verrutscht(alt, neu));
+        m.extend(super::treu::verfaelscht(alt, neu));
         if !m.iter().any(|h| h.starts_with("Das fehlt")) {
             m.extend(verloren(&a, &n));
         }

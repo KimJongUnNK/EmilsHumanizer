@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.3.1
+
+**Geändert**
+- Die App prüft jeden neuen Satz strenger. Neue Anführungszeichen, eine andere Zeitform, verschwundene kleine Wörter wie "noch" oder "nur", ungenau gemachte Zahlen und angehängte Satzfetzen lehnt sie ab. Im Zweifel bleibt dein Satz stehen.
+- In Arbeiten mit Quellen oder wörtlichen Zitaten ist sie noch vorsichtiger. Dort bleiben mehr Sätze unverändert. Gegenlesen musst du trotzdem.
+
 ## 2.3.0
 
 **Neu**

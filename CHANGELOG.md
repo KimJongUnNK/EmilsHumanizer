@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.3.4
+
+**Geändert**
+- Die App erkennt weitere Fehler nach dem Umschreiben und lässt dann deinen Satz stehen: wenn aus "ein wenig" ein "wenig" wird, wenn zu "fand" das "statt" fehlt, wenn ein Wort wie "von" verloren geht, wenn das Verb nach "dass" falsch steht oder wenn das neue Verb nicht zur Vorsilbe passt ("bewertet … aus").
+- In Arbeiten mit Quellen achtet sie zusätzlich darauf, dass eine Aussage eine Aussage bleibt.
+- Gegenlesen musst du trotzdem. Alle Fehler findet die App nicht.
+
 ## 2.3.3
 
 **Geändert**

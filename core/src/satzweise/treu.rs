@@ -124,6 +124,41 @@ const VORSILBEN: &[&str] = &[
     "an", "ab", "auf", "aus", "ein", "hinzu", "dazu", "fest", "hervor", "vor", "statt", "zurück",
     "zusammen", "um", "zu", "mit", "nach", "durch", "los", "weg", "teil", "heran", "bei",
 ];
+/// Verben, denen ohne "ein" am Ende etwas fehlt: "ordnet … ein", "setzt … ein".
+const MIT_EIN: &[&str] = &[
+    "ordnet",
+    "ordnen",
+    "ordnete",
+    "ordneten",
+    "setzt",
+    "setzen",
+    "setzte",
+    "setzten",
+    "führt",
+    "führen",
+    "führte",
+    "führten",
+    "stellt",
+    "stellen",
+    "stellte",
+    "stellten",
+    "teilt",
+    "teilen",
+    "teilte",
+    "teilten",
+    "nimmt",
+    "nehmen",
+    "nahm",
+    "nahmen",
+    "bringt",
+    "bringen",
+    "brachte",
+    "brachten",
+    "richtet",
+    "richten",
+    "richtete",
+    "richteten",
+];
 const ARTIKEL: &[&str] = &["der", "die", "das", "den", "dem"];
 /// Stehen vor dem Fürwort, das einen Nebensatz einleitet: "die Zeit, in der die Mühle stand".
 const VERHAELTNIS: &[&str] = &[
@@ -907,6 +942,280 @@ fn ohne_entbehrliches(alt: &str, neu: &str, n: &[Wort], gedeckt: &[&str], laut: 
         .join(" ")
 }
 
+/// "für ein wenig schön" → "für wenig schön": Ohne "ein" heißt es fast das Gegenteil.
+fn ein_wenig_weg(alt: &[Wort], neu: &[Wort]) -> bool {
+    let mit_ein = |w: &[Wort]| paare(w).filter(|p| *p == ("ein", "wenig")).count();
+    let ohne_ein = |w: &[Wort]| zahl(w, "wenig") - mit_ein(w);
+    mit_ein(neu) < mit_ein(alt) && ohne_ein(neu) > ohne_ein(alt)
+}
+
+/// "lief 1850" → "fand 1850": Ohne "statt" fehlt dem Verb etwas. "fand sich", "fand heraus" und "fand Korn" sind ganz.
+fn fand_ohne_statt(alt: &[Wort], neu: &[Wort]) -> bool {
+    let fand = ["findet", "finden", "fand", "fanden"];
+    let wie_oft = |w: &[Wort]| fand.iter().map(|f| zahl(w, f)).sum::<usize>();
+    wie_oft(alt) == 0
+        && neu.iter().enumerate().any(|(i, x)| {
+            // Bis zum Ende des Satzteils nur Zeit und Ort: Dann ist nichts da, was jemand gefunden hat.
+            let rest: Vec<&Wort> = neu[i + 1..]
+                .iter()
+                .scan(false, |fertig, y| {
+                    let war = *fertig;
+                    *fertig |= y.ende;
+                    (!war).then_some(y)
+                })
+                .collect();
+            let angabe = |k: usize| {
+                rest[..k].iter().rev().take(3).any(|y| {
+                    VERHAELTNIS.contains(&y.w.as_str())
+                        || ["im", "am", "beim"].contains(&y.w.as_str())
+                })
+            };
+            fand.contains(&x.w.as_str())
+                && !x.ende
+                && !neu
+                    .iter()
+                    .any(|y| ["statt", "sich", "heraus"].contains(&y.w.as_str()))
+                && rest.iter().enumerate().all(|(k, y)| !y.gross || angabe(k))
+        })
+}
+
+/// "Davor lief es" → "Davor lief sie": Gemeint ist jetzt etwas anderes.
+fn es_wird_sie(alt: &[Wort], neu: &[Wort]) -> bool {
+    zahl(neu, "es") < zahl(alt, "es")
+        && zahl(neu, "sie") > zahl(alt, "sie")
+        // "es mahlt Korn" → "sie mahlt Korn" ist richtig, wenn die Mühle im selben Satz steht.
+        && !alt.windows(2).any(|p| ["die", "eine"].contains(&p[0].w.as_str()) && p[1].gross)
+}
+
+/// "den Berger so nennt" → "den der Berger so nennt": Vor einen Namen aus den Quellen kommt kein Artikel.
+fn artikel_vor_name(alt: &[Wort], neu: &[Wort]) -> bool {
+    let namen = crate::text::active_names();
+    // ", den Berger so nennt": Nach dem Komma ist "den" ein Fürwort, kein Artikel.
+    let mit_artikel = |w: &[Wort], name: &str| {
+        (1..w.len()).any(|i| {
+            let fuerwort = i > 1 && w[i - 2].ende && !w[i - 1].gross;
+            w[i].w == name && !w[i - 1].ende && ARTIKEL.contains(&w[i - 1].w.as_str()) && !fuerwort
+        })
+    };
+    // Auch Ämter und Vereine stehen als Quelle da. "die Stadt" ist richtig.
+    let amt = [
+        "stadt",
+        "land",
+        "bund",
+        "amt",
+        "kammer",
+        "verein",
+        "verband",
+        "festival",
+        "ministerium",
+        "universität",
+        "zentrale",
+        "zentrum",
+        "institut",
+        "gesellschaft",
+        "zeitung",
+        "standard",
+        "falter",
+        "kurier",
+        "presse",
+        "organisation",
+        "museum",
+    ];
+    namen
+        .iter()
+        .map(|n| crate::py::lower(n))
+        .filter(|n| !amt.iter().any(|a| n.ends_with(a)))
+        .any(|n| mit_artikel(neu, &n) && !mit_artikel(alt, &n))
+}
+
+/// "die Werte von Land und Kammer" → "die Werte Land und Kammer": Zwischen den Nomen fehlt das Verhältniswort.
+fn verhaeltniswort_weg(alt: &[Wort], neu: &[Wort]) -> bool {
+    let nebeneinander = |w: &[Wort]| -> Vec<(String, String)> {
+        w.windows(2)
+            .enumerate()
+            .filter(|(i, p)| {
+                let vorn = *i == 0 || w[i - 1].ende;
+                p[0].gross && !p[0].ende && p[1].gross && !vorn
+            })
+            .map(|(_, p)| (p[0].w.clone(), p[1].w.clone()))
+            .collect()
+    };
+    let vorher = nebeneinander(alt);
+    nebeneinander(neu).iter().any(|p| {
+        !vorher.contains(p)
+            && zahl(alt, &p.1) == 1
+            && paare(alt).any(|(v, y)| y == p.1 && VERHAELTNIS.contains(&v))
+    })
+}
+
+/// "dass die Mühle stehe seit jeher still für ⟦Z1⟧": Nach "dass" gehört das Verb ans Ende.
+fn verb_nicht_am_ende(alt: &str, neu: &str) -> bool {
+    let dass = |t: &str| t.matches(" dass ").count();
+    if dass(neu) <= dass(alt) {
+        return false;
+    }
+    let Some((_, rest)) = neu.rsplit_once(" dass ") else {
+        return false;
+    };
+    // Bis zum Ende des Satzes oder zur Quelle. Der Punkt in "St. Veit" beendet keinen Satz.
+    let mut teil: Vec<&str> = Vec::new();
+    for w in rest.split_whitespace() {
+        if w.starts_with("⟦Q") {
+            break;
+        }
+        // Hinter einem Einschub geht der Satz weiter: "dass es den Wunsch (oder das Bedürfnis) gibt"
+        if w.starts_with('(') {
+            return false;
+        }
+        teil.push(w);
+        if w.ends_with([';', ':', '?', '!']) || w.ends_with('.') && w.chars().count() > 4 {
+            break;
+        }
+    }
+    let rest = teil.join(" ");
+    // Nach einem Komma kann der Hauptsatz kommen, nach "als" und "wie" ein Vergleich.
+    if rest.contains([',', '–']) || rest.contains(" als ") || rest.contains(" wie ") {
+        return false;
+    }
+    rest.split_whitespace()
+        .next_back()
+        .is_some_and(|w| w.starts_with("⟦Z") || w.starts_with(char::is_uppercase))
+}
+
+/// "zog 1850 an den Bach" → "verlegte 1850 an den Bach": Verlegen kann man nur etwas.
+fn verlegt_nichts(alt: &[Wort], neu: &[Wort]) -> bool {
+    let zieht = [
+        "zieht",
+        "ziehen",
+        "zog",
+        "zogen",
+        "wechselt",
+        "wechseln",
+        "wechselte",
+        "wechselten",
+    ];
+    let verlegt = ["verlegt", "verlegen", "verlegte", "verlegten"];
+    let wie_oft = |w: &[Wort], liste: &[&str]| liste.iter().map(|l| zahl(w, l)).sum::<usize>();
+    wie_oft(alt, &zieht) > wie_oft(neu, &zieht)
+        && wie_oft(neu, &verlegt) > wie_oft(alt, &verlegt)
+        && !neu.iter().any(|x| {
+            WERDEN.contains(&x.w.as_str())
+                || ["worden", "sich", "seinen", "ihren", "sein", "ihr"].contains(&x.w.as_str())
+        })
+}
+
+/// "der 1850 80 Säcke zählte" → "und zählte": Das Verb aus dem Nebensatz gehört jetzt zu etwas anderem.
+fn verb_aus_nebensatz(alt: &[Wort], neu: &[Wort]) -> Option<String> {
+    // "zeigt, dass sie 1850 begann und 80 Säcke hatte" → "zeigt: Sie begann 1850 und hatte 80 Säcke" ist in Ordnung.
+    if zahl(neu, "dass") < zahl(alt, "dass") {
+        return None;
+    }
+    let nach_und = |w: &[Wort], v: &str| paare(w).any(|p| p == ("und", v));
+    let am_ende = |v: &str| alt.iter().any(|x| x.w == v && x.ende && !x.gross);
+    paare(neu)
+        .filter(|(u, v)| *u == "und" && (v.ends_with("te") || v.ends_with("ten")))
+        .find(|(_, v)| {
+            v.chars().count() >= 5 && zahl(alt, v) == 1 && am_ende(v) && !nach_und(alt, v)
+        })
+        .map(|(_, v)| v.to_string())
+}
+
+/// "In Krems liegen die Preise zwischen 40 und 49" → "Die Preise zwischen 40 und 49 liegen in Krems"
+fn spanne_verrutscht(alt: &[Wort], neu: &[Wort]) -> bool {
+    // Wo die Spanne steht und wo das Verb, das sie nennt.
+    let stellen = |w: &[Wort]| {
+        let spanne = w
+            .windows(2)
+            .position(|p| p[0].w == "zwischen" && ist_zahl(&p[1].w))?;
+        let verb = w.iter().position(|x| {
+            [
+                "liegt",
+                "liegen",
+                "lag",
+                "lagen",
+                "schwankt",
+                "schwanken",
+                "schwankte",
+                "schwankten",
+            ]
+            .contains(&x.w.as_str())
+        })?;
+        Some((spanne, verb))
+    };
+    let (Some((s, v)), Some((s2, v2))) = (stellen(alt), stellen(neu)) else {
+        return false;
+    };
+    // "Zwischen 40 und 49 liegen die Preise" sagt dasselbe.
+    v < s && v2 > s2 && s2 > 0 && !neu[s2 - 1].ende
+}
+
+/// "Die Zahlen sind Schätzungen, oft vom Müller" → "Schätzungen zu den Zahlen sind oft vom Müller": Was über die Zahlen
+/// gesagt wurde, steht nur noch als Gegenstand da.
+fn aussage_wird_gegenstand(alt: &[Wort], neu: &[Wort]) -> bool {
+    let ist = |w: &[Wort]| w.iter().position(|x| IST.contains(&x.w.as_str()));
+    let (Some(i), Some(k)) = (ist(alt), ist(neu)) else {
+        return false;
+    };
+    let Some(was) = alt.get(i + 1).filter(|x| x.gross && !alt[i].ende) else {
+        return false;
+    };
+    let Some(vorn) = neu[..k].iter().position(|x| x.w == was.w) else {
+        return false;
+    };
+    neu[vorn + 1..k]
+        .iter()
+        .any(|x| VERHAELTNIS.contains(&x.w.as_str()) && zahl(neu, &x.w) > zahl(alt, &x.w))
+}
+
+/// "wertet die Ernte aus" → "bewertet die Ernte aus": Das Verb ist neu, die Vorsilbe am Ende gehört noch zum alten.
+fn vorsilbe_vom_alten_verb(alt: &[Wort], neu: &[Wort]) -> bool {
+    // Der Satzteil, den die Vorsilbe abschließt.
+    let teil = |w: &[Wort], v: &str| -> Option<Vec<String>> {
+        let ende = (0..w.len()).find(|i| {
+            w[*i].w == v
+                && !w[*i].gross
+                && (w[*i].ende || w.get(i + 1).is_some_and(|y| y.w == "und" || y.w == "oder"))
+        })?;
+        let klein = w[..ende].iter().filter(|x| !x.gross);
+        Some(klein.map(|x| x.w.clone()).collect())
+    };
+    let verb = |w: &str| {
+        w.chars().count() >= 4
+            && ![
+                "nicht", "jetzt", "sonst", "selbst", "zuletzt", "fast", "damit", "somit", "seit",
+                "heute",
+            ]
+            .contains(&w)
+            && (w.ends_with('t') || w.ends_with("te") || ZEITFORMEN.iter().any(|(p, _)| *p == w))
+    };
+    VORSILBEN.iter().any(|v| {
+        let (Some(a), Some(n)) = (teil(alt, v), teil(neu, v)) else {
+            return false;
+        };
+        // "ordnet … zu" → "ordnete … zu" ist dasselbe Verb, "hält fest" und "stellt fest" sagen dasselbe.
+        let bekannt = |x: &str| {
+            let stamm: String = x.chars().take(4).collect();
+            alt.iter().any(|y| y.w.starts_with(&stamm)) || *v == "fest" && x.starts_with("stell")
+        };
+        a.iter().any(|x| verb(x) && zahl(neu, x) == 0)
+            && !n.iter().any(|x| verb(x) && bekannt(x))
+            && n.iter().any(|x| verb(x))
+    })
+}
+
+/// "Räder, Siebe und Karren als Ersatz für Esel" → "Als Ersatz für Esel Karren, Siebe und Räder": Vorn gilt das "als" für
+/// die ganze Aufzählung.
+fn als_gilt_fuer_alles(alt: &str, neu: &str) -> bool {
+    let Some((davor, _)) = alt.split_once(" als ") else {
+        return false;
+    };
+    neu.starts_with("Als ")
+        && davor.contains(", ")
+        && davor
+            .rsplit_once(", ")
+            .is_some_and(|(_, letztes)| letztes.contains(" und "))
+}
+
 /// Was an `neu` gegenüber `alt` verdächtig ist. Leer heißt: keine dieser Fehlerarten.
 pub(super) fn verfaelscht(alt: &str, neu: &str) -> Vec<String> {
     // Ein leerer Vorspann ("Es lässt sich feststellen, dass") darf weg.
@@ -1024,6 +1333,60 @@ pub(super) fn verfaelscht(alt: &str, neu: &str) -> Vec<String> {
     if zitat_ohne_komma(alt, neu) {
         out.push("Vor dem Zitat fehlt das Komma.".into());
     }
+    if ein_wenig_weg(&a, &n) {
+        out.push("\"ein wenig\" heißt etwas anderes als \"wenig\".".into());
+    }
+    if fand_ohne_statt(&a, &n) {
+        out.push("Zu \"findet\" oder \"fand\" fehlt das \"statt\".".into());
+    }
+    if es_wird_sie(&a, &n) {
+        out.push("Aus \"es\" darf kein \"sie\" werden.".into());
+    }
+    if artikel_vor_name(&a, &n) {
+        out.push("Vor einen Namen kommt kein \"der\" oder \"die\".".into());
+    }
+    if verhaeltniswort_weg(&a, &n) {
+        out.push("Zwischen zwei Nomen fehlt ein Wort wie \"von\" oder \"aus\".".into());
+    }
+    if verb_nicht_am_ende(alt, neu) {
+        out.push("Nach \"dass\" steht das Verb am Ende.".into());
+    }
+    if verlegt_nichts(&a, &n) {
+        out.push(
+            "\"verlegt\" braucht etwas, das verlegt wird. Schreib \"wechselt\" oder \"zieht\"."
+                .into(),
+        );
+    }
+    if let Some(verb) = verb_aus_nebensatz(&a, &n) {
+        out.push(format!("\"{verb}\" gehört in den Nebensatz."));
+    }
+    if vorsilbe_vom_alten_verb(&a, &n) {
+        out.push("Das neue Verb passt nicht zur Vorsilbe am Ende.".into());
+    }
+    if als_gilt_fuer_alles(alt, neu) {
+        out.push("Das \"als\" gehört nur zum letzten Teil der Aufzählung.".into());
+    }
+    let veranlasst = [
+        "veranlasst",
+        "veranlasste",
+        "veranlassten",
+        "bewirkt",
+        "bewirkte",
+        "bewirkten",
+        "verursacht",
+        "verursachte",
+        "verursachten",
+    ];
+    if zahl(&n, "nach") < zahl(&a, "nach") && summe(&n, &veranlasst) > summe(&a, &veranlasst) {
+        out.push("\"nach\" nennt nur die Zeit, keine Ursache.".into());
+    }
+    let einschraenkung = ["erst", "nur", "lediglich", "ausschließlich"];
+    if zahl(&n, "erst") > 0 && summe(&a, &einschraenkung) == 0 {
+        out.push("Setz kein \"erst\" dazu.".into());
+    }
+    if spanne_verrutscht(&a, &n) {
+        out.push("\"zwischen … und …\" steht nach dem Verb.".into());
+    }
     let nennt_nur = |w: &[Wort]| {
         let angefuehrt = hinten(w, "an") && summe(w, &["führt", "führen", "führte"]) > 0;
         summe(w, NENNT_NUR) + usize::from(angefuehrt)
@@ -1032,10 +1395,26 @@ pub(super) fn verfaelscht(alt: &str, neu: &str) -> Vec<String> {
         out.push("Etwas zu klären ist mehr, als es nur zu nennen.".into());
     }
     let richtet = ["richtet", "richten", "richtete", "richteten"];
+    // "Nach Aussage des Müllers richtet sich der Preis an den Kosten": Dieses "nach" gehört nicht zum Verb.
+    let wem = [
+        "aussage",
+        "angabe",
+        "angaben",
+        "ansicht",
+        "meinung",
+        "darstellung",
+        "einschätzung",
+    ];
+    let nach = |w: &[Wort]| {
+        zahl(w, "nach")
+            - paare(w)
+                .filter(|(x, y)| *x == "nach" && wem.contains(y))
+                .count()
+    };
     let orientiert = ["orientiert", "orientieren", "orientierte", "orientierten"];
     if summe(&n, &richtet) > 0
-        && zahl(&n, "nach") == 0
-        && (summe(&a, &orientiert) > 0 || summe(&a, &richtet) > 0 && zahl(&a, "nach") > 0)
+        && nach(&n) == 0
+        && (summe(&a, &orientiert) > 0 || summe(&a, &richtet) > 0 && nach(&a) > 0)
     {
         out.push("Etwas richtet sich nach etwas, nicht an etwas.".into());
     }
@@ -1155,13 +1534,22 @@ pub(super) fn verfaelscht(alt: &str, neu: &str) -> Vec<String> {
     // Arbeit mit Quellen, wo ein verschobener Sinn mehr schadet als ein unveränderter Satz.
     if streng() && !super::klingt_nach_ki(alt) {
         let gedeckt = ersetzt(&a, &n);
+        if aussage_wird_gegenstand(&a, &n) {
+            out.push("Was nach dem \"ist\" steht, muss dort bleiben.".into());
+        }
+        let bietet = ["bietet", "bieten", "bot", "boten"];
+        if summe(&n, &bietet) > summe(&a, &bietet) && nennt_nur(&a) > nennt_nur(&n) {
+            out.push("Etwas zu nennen heißt nicht, es anzubieten.".into());
+        }
+        let braucht_ein = MIT_EIN.iter().any(|v| zahl(&a, v) > 0 && zahl(&n, v) > 0);
         for v in VORSILBEN.iter().filter(|v| hinten(&a, v)) {
             let v = *v;
             // "stimmt … zu" → "zugestimmt", "zustimmt", "Zustimmung"
             let da = n.iter().any(|y| {
                 y.w.strip_prefix(v).is_some_and(|rest| {
                     let vorn: String = rest.chars().take(4).collect();
-                    rest.is_empty()
+                    // "ein" ist meistens der Artikel. Steht das Verb noch da, zählt nur die Vorsilbe.
+                    rest.is_empty() && (v != "ein" || hinten(&n, v) || !braucht_ein)
                         || rest.starts_with("ge")
                         || rest.starts_with("zu")
                         || vorn.chars().count() == 4 && a.iter().any(|x| x.w.starts_with(&vorn))
@@ -1568,6 +1956,210 @@ mod tests {
         abgelehnt(
             "Berger sieht in der Mühle den Stolz des Dorfes ⟦Qa⟧.",
             "Der Stolz des Dorfes ist so Berger die Mühle ⟦Qa⟧.",
+        );
+        setze_streng(false);
+    }
+
+    #[test]
+    fn luecken_aus_dem_vergleich_der_modelle() {
+        // "ein wenig" ist nicht "wenig".
+        let wenig = "Die Mühle hieß Goldbach, was Berger für ein wenig übertrieben hält.";
+        abgelehnt(
+            wenig,
+            "Die Mühle hieß Goldbach, was Berger für wenig übertrieben hält.",
+        );
+        erlaubt(
+            wenig,
+            "Die Mühle hieß Goldbach, und Berger hält das für ein wenig übertrieben.",
+        );
+
+        // "fand" ohne "statt", "es" wird "sie"
+        let lief = "Davor lief es 1850 in Krems und von 1852 bis 1858 am Kamp.";
+        abgelehnt(
+            lief,
+            "Davor fand es 1850 in Krems und von 1852 bis 1858 am Kamp.",
+        );
+        abgelehnt(
+            lief,
+            "Davor lief sie 1850 in Krems und von 1852 bis 1858 am Kamp.",
+        );
+        erlaubt(
+            lief,
+            "Davor fand es 1850 in Krems und von 1852 bis 1858 am Kamp statt.",
+        );
+        erlaubt(
+            "Der Müller entdeckte 1850 Gold.",
+            "1850 fand der Müller Gold.",
+        );
+        erlaubt(
+            "Es mahlte für die Bauern, denn die Mühle war groß.",
+            "Sie mahlte für die Bauern, denn die Mühle war groß.",
+        );
+
+        // Zwischen zwei Nomen fehlt "von".
+        let werte = "Die Zahl kommt vom Amt, die Werte der Ernte kommen von Land und Kammer.";
+        abgelehnt(
+            werte,
+            "Die Zahl kommt vom Amt, die Werte der Ernte Land und Kammer.",
+        );
+        erlaubt(
+            werte,
+            "Vom Amt kommt die Zahl, von Land und Kammer kommen die Werte der Ernte.",
+        );
+
+        // Nach "dass" steht das Verb am Ende.
+        let stehe = "Berger schrieb 1850, die Mühle stehe seit jeher für ⟦Z1⟧ ⟦Q1⟧.";
+        abgelehnt(
+            stehe,
+            "1850 schrieb Berger, dass die Mühle stehe seit jeher für ⟦Z1⟧ ⟦Q1⟧.",
+        );
+        erlaubt(
+            stehe,
+            "1850 schrieb Berger, dass die Mühle seit jeher für ⟦Z1⟧ stehe ⟦Q1⟧.",
+        );
+        erlaubt(
+            "Es gibt einen Vertrag, der die Mühle bis 1860 in St. Veit hält.",
+            "Es gibt einen Vertrag, dass die Mühle bis 1860 in St. Veit bleibt.",
+        );
+
+        erlaubt(
+            "Im Buch wird der Wunsch (oder die Not) behandelt, Korn zu mahlen.",
+            "Im Buch steht, dass es den Wunsch (oder die Not) gibt, Korn zu mahlen.",
+        );
+
+        // Ein neues Verb mit der Vorsilbe des alten
+        let wertet =
+            "Kapitel 5 wertet die Ernte nach drei Regeln aus, und Kapitel 6 nennt die Preise.";
+        abgelehnt(
+            wertet,
+            "Kapitel 5 bewertet die Ernte nach drei Regeln aus, und Kapitel 6 nennt die Preise.",
+        );
+        erlaubt(
+            wertet,
+            "Nach drei Regeln wertet Kapitel 5 die Ernte aus, und Kapitel 6 nennt die Preise.",
+        );
+        let zieht = "Für das Rad zieht der Müller das Buch von Berger heran.";
+        abgelehnt(
+            zieht,
+            "Der Müller greift für das Rad auf das Buch von Berger heran.",
+        );
+        erlaubt(
+            "Berger hält fest, das Rad sei neu.",
+            "Berger stellt fest, das Rad sei neu.",
+        );
+
+        // "als Ersatz" gilt nur für die Karren.
+        let karren = "1850 gab es Räder, Siebe und Karren als Ersatz für Esel.";
+        abgelehnt(
+            karren,
+            "Als Ersatz für Esel gab es 1850 Karren, Siebe und Räder.",
+        );
+        erlaubt(
+            karren,
+            "Räder, Siebe und Karren als Ersatz für Esel gab es 1850.",
+        );
+
+        // Ein Preis richtet sich nach den Kosten.
+        let preis = "Der Preis orientierte sich nach Aussage des Müllers ⟦Z1⟧ ⟦Q1⟧.";
+        abgelehnt(
+            preis,
+            "Nach Aussage des Müllers richtete sich der Preis ⟦Z1⟧ ⟦Q1⟧.",
+        );
+
+        // Danach ist nicht deswegen, und "danach" nicht "erst danach".
+        abgelehnt(
+            "Nach dem Erfolg zog die Mühle an den Kamp, weil sie wachsen sollte.",
+            "Der Erfolg veranlasste den Umzug der Mühle an den Kamp, weil sie wachsen sollte.",
+        );
+        abgelehnt("Danach stieg der Preis.", "Erst danach stieg der Preis.");
+
+        // Verlegen kann man nur etwas.
+        let zog = "Die Mühle wechselte 1850 an den Kamp, weil sie wachsen sollte.";
+        abgelehnt(
+            zog,
+            "Die Mühle verlegte 1850 an den Kamp, weil sie wachsen sollte.",
+        );
+        erlaubt(
+            zog,
+            "Die Mühle wurde 1850 an den Kamp verlegt, weil sie wachsen sollte.",
+        );
+
+        // Das Verb aus dem Nebensatz gehört nicht zur Mühle.
+        let dorf = "Die Mühle hatte 1850 schon 40 Gehilfen, in einem Dorf, das 600 Bauern zählte.";
+        abgelehnt(
+            dorf,
+            "Die Mühle hatte 1850 schon 40 Gehilfen und zählte in einem Dorf, das 600 Bauern hatte.",
+        );
+        erlaubt(
+            "Die Chronik zeigt, dass die Mühle 1850 klein begann und 1860 schon 40 Gehilfen hatte.",
+            "Die Chronik zeigt: Die Mühle begann 1850 klein und hatte 1860 schon 40 Gehilfen.",
+        );
+
+        // Die Spanne gehört hinter das Verb, oder der Satz fängt damit an.
+        let preise = "In Krems liegen die Preise zwischen 40 und 49 Gulden.";
+        abgelehnt(
+            preise,
+            "Die Preise zwischen 40 und 49 Gulden liegen in Krems.",
+        );
+        erlaubt(
+            preise,
+            "Die Preise in Krems liegen zwischen 40 und 49 Gulden.",
+        );
+        erlaubt(
+            preise,
+            "Zwischen 40 und 49 Gulden liegen die Preise in Krems.",
+        );
+    }
+
+    #[test]
+    fn kein_artikel_vor_namen_aus_den_quellen() {
+        let alt = "Die Mühle hieß Goldbach, was Berger übertrieben nennt.";
+        let neu = "Die Mühle hieß Goldbach, was der Berger übertrieben nennt.";
+        crate::text::set_context(Vec::new(), ["Berger".to_string()].into());
+        abgelehnt(alt, neu);
+        let den = "Die Mühle trug den Namen Goldbach ⟦Q1⟧, den Berger übertrieben nennt ⟦Q2⟧.";
+        abgelehnt(den, &den.replace("den Berger", "den der Berger"));
+        erlaubt(
+            den,
+            &den.replace("den Berger", "und den nennt Berger")
+                .replace(" nennt ⟦", " ⟦"),
+        );
+        // Kein Name aus den Quellen: Dann kann es auch ein Beruf oder ein Ort sein.
+        crate::text::set_context(Vec::new(), Default::default());
+        erlaubt(alt, neu);
+    }
+
+    #[test]
+    fn aussagen_bleiben_aussagen_in_arbeiten_mit_quellen() {
+        setze_streng(true);
+        let sind = "Zahlen in der Chronik sind Schätzungen, häufig vom Müller.";
+        abgelehnt(
+            sind,
+            "Schätzungen zu Zahlen in der Chronik sind häufig vom Müller.",
+        );
+        let fuehrt = "Die Chronik führt außerdem eine Säge an (Berger, 2010).";
+        abgelehnt(
+            fuehrt,
+            "Außerdem bietet die Chronik eine Säge an (Berger, 2010).",
+        );
+        erlaubt(
+            fuehrt,
+            "Außerdem führt die Chronik eine Säge an (Berger, 2010).",
+        );
+        // "ein" ist hier der Artikel, die Vorsilbe fehlt.
+        let ordnet = "Berger ordnet die Mühle 1850 als Säge ein und nennt ein altes Rad.";
+        abgelehnt(
+            ordnet,
+            "Berger ordnet 1850 die Mühle als Säge zu und nennt ein altes Rad.",
+        );
+        let setzt = "Der Müller setzt seit 1850 ein neues Rad ein (Berger, 2010).";
+        abgelehnt(
+            setzt,
+            "Seit 1850 setzt der Müller ein neues Rad (Berger, 2010).",
+        );
+        erlaubt(
+            setzt,
+            "Seit 1850 nutzt der Müller ein neues Rad (Berger, 2010).",
         );
         setze_streng(false);
     }

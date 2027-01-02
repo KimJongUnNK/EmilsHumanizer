@@ -517,9 +517,11 @@ pub struct OllamaModel {
     voll: Arc<AtomicBool>,
 }
 
-/// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, rund 2.000 Tokens).
+/// Kontext für einzelne Sätze, und wie lang eine Anfrage dafür höchstens sein darf (in Zeichen, höchstens rund 2.400
+/// Tokens, der Rest ist für die Antwort). Jeder Wechsel auf den großen Kontext lädt das Modell neu, hin und zurück
+/// rund 10 Sekunden. Die Anfragen mit Bauplan sind rund 6.100 Zeichen lang und müssen deshalb noch hineinpassen.
 const SATZ_CONTEXT: u32 = 3072;
-const SATZ_ZEICHEN: usize = 6000;
+const SATZ_ZEICHEN: usize = 8000;
 /// So viele Wortteile liest das Modell auf einmal. Weniger als die üblichen 512 spart rund 170 MB Grafikspeicher. Ist
 /// nebenbei ein anderes Programm offen, entscheidet das, ob das Modell noch ganz auf die Karte passt. Rechnet der
 /// Prozessor mit, wäre es dagegen langsamer.
@@ -708,8 +710,10 @@ fn nvidia(wert: &str) -> Option<f64> {
 #[cfg(test)]
 mod fassung_tests {
     use super::{
-        moeglicher_platz, ohne_schnelle, schneller_name, waehle_fassung, Ollama, OllamaModel, Tempo,
+        kontext, moeglicher_platz, ohne_schnelle, schneller_name, waehle_fassung, Ollama,
+        OllamaModel, Tempo, SATZ_CONTEXT,
     };
+    use crate::consts::OLLAMA_CONTEXT;
     use crate::pipeline::{Model, Msg};
     use serde_json::json;
     use std::io::{BufRead, BufReader, Read, Write};
@@ -813,6 +817,19 @@ mod fassung_tests {
         assert!(ende(12.0, 2.0, 2)); // eine Note, 14 Sekunden lang
         assert!(!ende(0.2, 0.1, 2));
         assert!(!ende(1.0, 9.0, 200)); // eine lange Antwort
+    }
+
+    #[test]
+    fn anfrage_mit_bauplan_braucht_kein_neues_laden() {
+        let lang = |n: usize| {
+            vec![
+                Msg::new("system", "ä".repeat(n / 2)),
+                Msg::new("user", "b".repeat(n / 2)),
+            ]
+        };
+        assert_eq!(kontext(true, &lang(6100)), SATZ_CONTEXT);
+        assert_eq!(kontext(true, &lang(8002)), OLLAMA_CONTEXT);
+        assert_eq!(kontext(false, &lang(10)), OLLAMA_CONTEXT);
     }
 
     #[test]

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.3.3
+
+**Geändert**
+- Das Umschreiben geht auf Grafikkarten mit 8 GB deutlich schneller. Die App lud das Modell bei längeren Anfragen unnötig neu, oft mehrmals pro Absatz. Ein Absatz mit 69 Wörtern brauchte im Test 63 statt 90 Sekunden.
+- An der Prüfung deiner Sätze hat sich nichts geändert.
+
 ## 2.3.2
 
 **Geändert**

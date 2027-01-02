@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2.3.2
+
+**Geändert**
+- Die App erkennt mehr Sätze, die nach dem Umschreiben etwas anderes sagen: wenn aus "1850" ein "seit 1850" wird, aus "mehr als 500" nur noch "500", oder wenn "nur" plötzlich vor einem anderen Wort steht. Solche Sätze lehnt sie ab.
+- In Arbeiten mit Quellen lehnt sie einige gute Umbauten nicht mehr ab, zum Beispiel "verursachte großen Lärm" statt "war mit großem Lärm verbunden".
+- Im Zweifel bleibt weiterhin dein Satz stehen. Gegenlesen musst du trotzdem.
+
 ## 2.3.1
 
 **Geändert**

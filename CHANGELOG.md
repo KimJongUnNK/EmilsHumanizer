@@ -1,5 +1,17 @@
 # Änderungen
 
+## 2.3.5
+
+**Geändert**
+- In Arbeiten mit Quellen lässt die App deinen Satz jetzt auch in diesen Fällen stehen:
+  - Aus einem Namen wird "er" oder "sie".
+  - Die Forschungsfrage wird umformuliert.
+  - Der Name steht doppelt da ("so Berger (vgl. Berger, 2010)").
+  - Aus "Feste" wird "ein Fest".
+  - Der Satz beginnt mit einer Ziffer. Jahreszahlen sind in Ordnung.
+  - Ein Verb passt nicht, zum Beispiel "untermauert" bei Begriffen oder "schwanken" bei einzelnen Werten.
+  - Ein neues Komma trennt Wörter, die zusammengehören, oder es kommen Gedankenstriche dazu.
+
 ## 2.3.4
 
 **Geändert**

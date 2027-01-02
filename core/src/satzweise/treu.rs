@@ -987,16 +987,8 @@ fn es_wird_sie(alt: &[Wort], neu: &[Wort]) -> bool {
         && !alt.windows(2).any(|p| ["die", "eine"].contains(&p[0].w.as_str()) && p[1].gross)
 }
 
-/// "den Berger so nennt" → "den der Berger so nennt": Vor einen Namen aus den Quellen kommt kein Artikel.
-fn artikel_vor_name(alt: &[Wort], neu: &[Wort]) -> bool {
-    let namen = crate::text::active_names();
-    // ", den Berger so nennt": Nach dem Komma ist "den" ein Fürwort, kein Artikel.
-    let mit_artikel = |w: &[Wort], name: &str| {
-        (1..w.len()).any(|i| {
-            let fuerwort = i > 1 && w[i - 2].ende && !w[i - 1].gross;
-            w[i].w == name && !w[i - 1].ende && ARTIKEL.contains(&w[i - 1].w.as_str()) && !fuerwort
-        })
-    };
+/// Namen aus den Quellen des Absatzes, klein geschrieben und ohne Ämter und Vereine.
+fn personen() -> Vec<String> {
     // Auch Ämter und Vereine stehen als Quelle da. "die Stadt" ist richtig.
     let amt = [
         "stadt",
@@ -1021,11 +1013,25 @@ fn artikel_vor_name(alt: &[Wort], neu: &[Wort]) -> bool {
         "organisation",
         "museum",
     ];
-    namen
+    crate::text::active_names()
         .iter()
         .map(|n| crate::py::lower(n))
         .filter(|n| !amt.iter().any(|a| n.ends_with(a)))
-        .any(|n| mit_artikel(neu, &n) && !mit_artikel(alt, &n))
+        .collect()
+}
+
+/// "den Berger so nennt" → "den der Berger so nennt": Vor einen Namen aus den Quellen kommt kein Artikel.
+fn artikel_vor_name(alt: &[Wort], neu: &[Wort]) -> bool {
+    // ", den Berger so nennt": Nach dem Komma ist "den" ein Fürwort, kein Artikel.
+    let mit_artikel = |w: &[Wort], name: &str| {
+        (1..w.len()).any(|i| {
+            let fuerwort = i > 1 && w[i - 2].ende && !w[i - 1].gross;
+            w[i].w == name && !w[i - 1].ende && ARTIKEL.contains(&w[i - 1].w.as_str()) && !fuerwort
+        })
+    };
+    personen()
+        .iter()
+        .any(|n| mit_artikel(neu, n) && !mit_artikel(alt, n))
 }
 
 /// "die Werte von Land und Kammer" → "die Werte Land und Kammer": Zwischen den Nomen fehlt das Verhältniswort.
@@ -1214,6 +1220,252 @@ fn als_gilt_fuer_alles(alt: &str, neu: &str) -> bool {
         && davor
             .rsplit_once(", ")
             .is_some_and(|(_, letztes)| letztes.contains(" und "))
+}
+
+/// "ein Rad": ein Nomen mit "ein" davor, höchstens ein Wort dazwischen.
+fn mit_ein(w: &[Wort]) -> Vec<&str> {
+    let ein = |x: &Wort| ["ein", "eine", "einen", "einem", "einer"].contains(&x.w.as_str());
+    (1..w.len())
+        .filter(|i| w[*i].gross && !w[i - 1].ende && !w[i - 1].gross)
+        .filter(|i| ein(&w[i - 1]) || *i > 1 && !w[i - 2].ende && ein(&w[i - 2]))
+        .map(|i| w[i].w.as_str())
+        .collect()
+}
+
+/// Die Forschungsfrage steht an mehreren Stellen einer Arbeit und muss überall gleich lauten.
+fn forschungsfrage(alt: &str) -> Option<String> {
+    let klein = alt.to_lowercase();
+    let ab = ["inwiefern ", "inwieweit "]
+        .iter()
+        .find_map(|w| klein.find(w));
+    let frage = klein.contains("frage") && klein.trim_end().ends_with('?');
+    let ab = ab.or_else(|| klein.rfind(": ").filter(|_| frage).map(|i| i + 2))?;
+    Some(
+        klein[ab..]
+            .trim_end_matches(['.', '?', '!', ' '])
+            .to_string(),
+    )
+}
+
+/// "waren neben Berger unter anderem" → "waren neben Berger, unter anderem": ein Komma, wo vorher keins war.
+fn komma_dazwischen(alt: &str, neu: &str) -> bool {
+    let paare = |t: &str, komma: bool| -> Vec<(String, String)> {
+        let w: Vec<&str> = t.split_whitespace().collect();
+        w.windows(2)
+            .filter(|p| p[0].ends_with(',') == komma && p[1].starts_with(char::is_alphabetic))
+            .map(|p| {
+                (
+                    p[0].trim_end_matches(',').into(),
+                    p[1].trim_end_matches([',', '.']).into(),
+                )
+            })
+            .collect()
+    };
+    let ohne = paare(alt, false);
+    paare(neu, true).iter().any(|p| ohne.contains(p))
+}
+
+/// Was in einer Arbeit mit Quellen beim Gegenlesen angestrichen wurde.
+fn angestrichen(alt: &str, neu: &str, a: &[Wort], n: &[Wort]) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    let summe = |w: &[Wort], liste: &[&str]| liste.iter().map(|l| zahl(w, l)).sum::<usize>();
+    let mit = |w: &[Wort], stamm: &str| w.iter().filter(|x| x.w.starts_with(stamm)).count();
+    let dazu = |stamm: &str| mit(n, stamm) > mit(a, stamm);
+    if forschungsfrage(alt).is_some_and(|f| !neu.to_lowercase().contains(&f)) {
+        out.push("Die Forschungsfrage muss Wort für Wort gleich bleiben.");
+    }
+    // "nennt Berger sie" → "nennt er sie": Ob Berger ein Mann ist, steht nirgends.
+    let leute = personen();
+    let person = |w: &[Wort]| w.iter().filter(|x| x.gross && leute.contains(&x.w)).count();
+    let fuer = |w: &[Wort]| {
+        summe(w, &["er", "sie", "ihm", "ihn", "ihr"])
+            + w.iter()
+                .filter(|x| ["seine", "ihre"].iter().any(|s| x.w.starts_with(s)))
+                .count()
+    };
+    if person(a) > 0 && fuer(n) > fuer(a) {
+        out.push("Schreib den Namen hin, kein \"er\" oder \"sie\" dafür.");
+    }
+    // ", so Berger 2010 (vgl. Berger, 2010)"
+    let so = |w: &[Wort]| {
+        let drei = w.windows(3);
+        drei.filter(|p| p[0].ende && p[1].w == "so" && leute.contains(&p[2].w))
+            .count()
+    };
+    if so(n) > so(a) && neu.contains("⟦Q") {
+        out.push("Die Quelle steht schon da, häng kein \"so …\" mit dem Namen an.");
+    }
+    // "das Rad und die übrigen Teile": Übrig bleibt erst etwas, wenn das andere genannt ist.
+    let davor = |w: &[Wort]| -> Option<Vec<String>> {
+        let rest = [
+            "übrige",
+            "übrigen",
+            "übriges",
+            "übriger",
+            "übrigem",
+            "restliche",
+            "restlichen",
+        ];
+        let i = w.iter().position(|x| rest.contains(&x.w.as_str()))?;
+        Some(
+            w[..i]
+                .iter()
+                .filter(|x| x.gross)
+                .map(|x| x.w.clone())
+                .collect(),
+        )
+    };
+    if let (Some(x), Some(y)) = (davor(a), davor(n)) {
+        if x.iter().any(|w| !y.contains(w) && zahl(n, w) > 0) {
+            out.push("\"übrig\" darf erst nach dem kommen, was schon genannt ist.");
+        }
+    }
+    // "führt Räder als Beispiel an" → "führt ein Rad als Beispiel an"
+    let bisher = mit_ein(a);
+    let mehrzahl = |w: &str| {
+        (0..a.len()).any(|i| {
+            let wessen =
+                i > 0 && ["des", "eines", "dieses", "jedes"].contains(&a[i - 1].w.as_str());
+            let endung = a[i].w.strip_prefix(w);
+            a[i].gross
+                && !wessen
+                && endung.is_some_and(|e| ["s", "e", "n", "en", "er"].contains(&e))
+        })
+    };
+    if mit_ein(n)
+        .iter()
+        .any(|w| !bisher.contains(w) && zahl(a, w) == 0 && mehrzahl(w))
+    {
+        out.push("Aus der Mehrzahl darf keine Einzahl werden.");
+    }
+    if neu.contains(" im Preis") && zahl(n, "inklusive") > 0 && !alt.contains(" im Preis") {
+        out.push("\"im Preis\" und \"inklusive\" sagen dasselbe, schreib \"enthalten\".");
+    }
+    if komma_dazwischen(alt, neu) {
+        out.push("Setz kein neues Komma zwischen zwei Wörter, die zusammengehören.");
+    }
+    let striche = |t: &str| t.matches(['–', '—']).count();
+    if striche(neu) > striche(alt) {
+        out.push("Setz keine Gedankenstriche.");
+    }
+    let letztes = |w: &[Wort], v: &str| (1..w.len()).any(|i| w[i].w == v && w[i - 1].w == "und");
+    // "stritt, stimmte zu und band" → "stritt und stimmte zu, band": Das "und" gehört vor das letzte Glied.
+    let und_vorn = (1..n.len()).any(|i| {
+        let v = n[i].w.as_str();
+        !n[i].gross
+            && n[i - 1].ende
+            && letztes(a, v)
+            && !letztes(n, v)
+            && n[..i].iter().any(|x| x.w == "und")
+            && !n[i..].iter().any(|x| x.w == "und")
+    });
+    if und_vorn {
+        out.push("Das \"und\" gehört vor das letzte Glied der Aufzählung.");
+    }
+    // "das Rad am Kamp und an der Brücke" → "das Rad am Kamp und das an der Brücke": Aus einem werden zwei.
+    let noch_eins = |w: &[Wort]| {
+        let drei = w
+            .windows(3)
+            .filter(|p| !p[0].ende && !p[1].ende && p[0].w == "und");
+        drei.filter(|p| {
+            ARTIKEL.contains(&p[1].w.as_str()) && VERHAELTNIS.contains(&p[2].w.as_str())
+        })
+        .count()
+    };
+    if noch_eins(n) > noch_eins(a) {
+        out.push("Mach aus einer Sache nicht zwei.");
+    }
+    // "im Urteil von Bergers"
+    let von_s = |w: &[Wort]| {
+        paare(w).any(|(x, y)| {
+            x == "von"
+                && y.strip_suffix('s')
+                    .is_some_and(|n| leute.iter().any(|l| l == n))
+        })
+    };
+    if von_s(n) && !von_s(a) {
+        out.push("Nach \"von\" kommt der Name ohne \"s\".");
+    }
+    // "soll es bleiben" → "soll dies gelten"
+    let gilt = |w: &[Wort]| {
+        ["gilt", "gelt", "galt", "gült"]
+            .iter()
+            .map(|s| mit(w, s))
+            .sum::<usize>()
+    };
+    if gilt(n) > gilt(a) && zahl(n, "dies") > zahl(a, "dies") {
+        out.push("Dass etwas gilt, steht nicht in der Vorlage.");
+    }
+    if mit(a, "bleib") > mit(n, "bleib") && (dazu("andauer") || dazu("dauer")) {
+        out.push("Was irgendwo bleibt, dauert nicht an.");
+    }
+    if n.first().is_some_and(|x| x.w == "und") && a.first().is_some_and(|x| x.w != "und") {
+        out.push("Fang den Satz nicht mit \"Und\" an.");
+    }
+    if zahl(n, "zusätzlich") > zahl(a, "zusätzlich") && zahl(n, "hinzu") > 0 {
+        out.push("\"zusätzlich\" und \"hinzu\" sagen dasselbe.");
+    }
+    let tritt_auf = hinten(n, "auf") && summe(n, &["tritt", "treten", "trat", "traten"]) > 0;
+    if mit(a, "stamm") > mit(n, "stamm") && (dazu("entst") || tritt_auf) {
+        out.push("Zahlen und Angaben stammen von etwas, sie entstehen nicht.");
+    }
+    if dazu("entstamm") {
+        out.push("Schreib \"stammt von\" oder \"stammt aus\".");
+    }
+    let stuetzt = ["stützt", "stützen", "stützte", "stützten"];
+    if summe(a, &stuetzt) > summe(n, &stuetzt) && (dazu("bezieh") || dazu("bezog")) {
+        out.push("Auf Quellen stützt man sich, man bezieht sich nicht nur darauf.");
+    }
+    if mit(a, "beleg") > mit(n, "beleg") && dazu("stütz") && zahl(n, "sich") == 0 {
+        out.push("Begriffe belegt man, man stützt sie nicht.");
+    }
+    let these = [
+        "these",
+        "argument",
+        "annahme",
+        "hypothese",
+        "aussage",
+        "behauptung",
+        "vermutung",
+    ];
+    if dazu("untermauer") && !these.iter().any(|w| alt.to_lowercase().contains(w)) {
+        out.push("Untermauern kann man nur eine These, schreib \"belegt\".");
+    }
+    if dazu("schwank") && mit(a, "variier") == 0 {
+        out.push("Dass die Werte schwanken, steht nicht in der Vorlage.");
+    }
+    // "hatten Sprüche auf Zetteln gedruckt" → "hatten Sprüche auf Zetteln stehen"
+    if summe(n, &HABEN[..4]) > 0 && zahl(n, "stehen") > 0 && zahl(a, "stehen") == 0 {
+        out.push("\"etwas stehen haben\" ist Umgangssprache, behalt das Verb.");
+    }
+    // "105 Gulden aus 1850 …" am Satzanfang. Ein Jahr darf vorn stehen.
+    let ziffer = |t: &str| {
+        let w = zerlege(t);
+        w.first().is_some_and(|x| {
+            ist_zahl(&x.w) && (jahr(&x.w).is_none() || w.get(1).is_some_and(|y| y.gross))
+        })
+    };
+    let anzahl = |t: &str| {
+        crate::text::sentences(t)
+            .iter()
+            .filter(|s| ziffer(s))
+            .count()
+    };
+    if anzahl(neu) > anzahl(alt) {
+        out.push("Fang den Satz nicht mit einer Ziffer an.");
+    }
+    // "An drei Tagen fand 1850 das Fest statt"
+    let menge_vorn = |w: &[Wort]| {
+        w.len() > 2
+            && ["an", "in", "mit"].contains(&w[0].w.as_str())
+            && (ZAHLWORT[5..].contains(&w[1].w.as_str())
+                || ist_zahl(&w[1].w) && jahr(&w[1].w).is_none())
+            && ["tagen", "wochen", "monaten", "jahren", "stunden"].contains(&w[2].w.as_str())
+    };
+    if menge_vorn(n) && !menge_vorn(a) {
+        out.push("Stell die Dauer nicht an den Anfang.");
+    }
+    out
 }
 
 /// Was an `neu` gegenüber `alt` verdächtig ist. Leer heißt: keine dieser Fehlerarten.
@@ -1529,6 +1781,9 @@ pub(super) fn verfaelscht(alt: &str, neu: &str) -> Vec<String> {
         if nachtrag(alt).as_deref() != Some(wort.as_str()) {
             out.push("Häng nichts mit Komma hinten an.".into());
         }
+    }
+    if streng() {
+        out.extend(angestrichen(alt, neu, &a, &n).into_iter().map(String::from));
     }
     // Die folgenden Regeln verbieten auch Umbauten, die ein aufgeblasener KI-Satz braucht. Sie gelten darum nur in einer
     // Arbeit mit Quellen, wo ein verschobener Sinn mehr schadet als ein unveränderter Satz.
@@ -2127,6 +2382,150 @@ mod tests {
         // Kein Name aus den Quellen: Dann kann es auch ein Beruf oder ein Ort sein.
         crate::text::set_context(Vec::new(), Default::default());
         erlaubt(alt, neu);
+    }
+
+    #[test]
+    fn angestrichenes_kommt_nicht_wieder() {
+        setze_streng(true);
+        crate::text::set_context(Vec::new(), ["Berger".to_string()].into());
+        let frage =
+            "Die Fragestellung lautet: Inwiefern ist die Mühle seit 1850 zur Säge geworden?";
+        abgelehnt(
+            frage,
+            "Die Fragestellung lautet: Inwiefern hat sich die Mühle seit 1850 zur Säge entwickelt?",
+        );
+        let inwiefern = "Diese Arbeit untersucht, inwiefern die Mühle zur Säge geworden ist.";
+        erlaubt(
+            inwiefern,
+            "Inwiefern die Mühle zur Säge geworden ist, untersucht diese Arbeit.",
+        );
+
+        let grund = "1850 sieht Berger das Rad als Grund für den Lärm und in den übrigen Teilen keinen Fehler.";
+        abgelehnt(grund, "1850 sieht Berger in den übrigen Teilen keinen Fehler und das Rad als Grund für den Lärm.");
+        abgelehnt(grund, "Berger sieht 1850 das Rad als Grund für den Lärm, und er sieht in den übrigen Teilen keinen Fehler.");
+        erlaubt(grund, "Berger sieht 1850 das Rad als Grund für den Lärm und in den übrigen Teilen keinen Fehler.");
+
+        let anders = "1850 sieht Berger die Mühle deutlich verändert ⟦Q1⟧.";
+        abgelehnt(
+            anders,
+            "Die Mühle hat sich deutlich verändert, so Berger 1850 ⟦Q1⟧.",
+        );
+        let druck = "Die Bauern hatten auf Zetteln den Preis gedruckt ⟦Q1⟧.";
+        abgelehnt(
+            druck,
+            "Die Bauern hatten den Preis auf Zetteln stehen ⟦Q1⟧.",
+        );
+        erlaubt(
+            druck,
+            "Die Bauern hatten den Preis auf Zetteln gedruckt ⟦Q1⟧.",
+        );
+        let fest = "Die Kammer führt Mühlenfeste als Beispiel an ⟦Q1⟧.";
+        abgelehnt(
+            fest,
+            "Die Kammer führt ein Mühlenfest als Beispiel an ⟦Q1⟧.",
+        );
+        erlaubt(fest, "Als Beispiel führt die Kammer Mühlenfeste an ⟦Q1⟧.");
+        abgelehnt(
+            "Das Mehl kostete 105 Gulden inklusive Fracht ⟦Q1⟧.",
+            "Die Fracht war im Preis des Mehls inklusive, das 105 Gulden kostete ⟦Q1⟧.",
+        );
+        abgelehnt(
+            "Die höchsten Zahlen stammen aus Jahren mit viel Regen ⟦Q1⟧.",
+            "In Jahren mit viel Regen entstanden die höchsten Zahlen ⟦Q1⟧.",
+        );
+        abgelehnt(
+            "Die Zahl stammt von der Kammer.",
+            "Die Zahl entstammt der Kammer.",
+        );
+        abgelehnt(
+            "Die Arbeit stützt sich auf Chroniken.",
+            "Die Arbeit bezieht sich auf Chroniken.",
+        );
+        abgelehnt(
+            "Die Begriffe belegt sie mit Chroniken.",
+            "Sie untermauert die Begriffe mit Chroniken.",
+        );
+        let werte = "In Krems liegen die Werte zwischen 40 und 49 Gulden ⟦Q1⟧.";
+        abgelehnt(
+            werte,
+            "Die Werte in Krems schwanken zwischen 40 und 49 Gulden ⟦Q1⟧.",
+        );
+
+        let partner = "Helfer waren neben Berger unter anderem die Bauern ⟦Q1⟧.";
+        abgelehnt(
+            partner,
+            "Die Helfer waren neben Berger, unter anderem die Bauern ⟦Q1⟧.",
+        );
+        let regeln = "Die Regeln in Kapitel 5 stützen sich auf Angaben der Kammer.";
+        abgelehnt(
+            regeln,
+            "Kapitel 5 – Die Regeln – stützt sich auf Angaben der Kammer.",
+        );
+        let raeder = "Die Räder am Kamp und an der Brücke liefen bis ein Uhr früh ⟦Q1⟧.";
+        abgelehnt(
+            raeder,
+            "Das Rad am Kamp und das an der Brücke liefen bis ein Uhr früh ⟦Q1⟧.",
+        );
+        erlaubt(
+            raeder,
+            "Bis ein Uhr früh liefen die Räder am Kamp und an der Brücke ⟦Q1⟧.",
+        );
+        let urteil = "1850 überwiegt im Urteil Bergers der Lärm ⟦Q1⟧.";
+        abgelehnt(
+            urteil,
+            "1850 überwiegt im Urteil von Bergers der Lärm ⟦Q1⟧.",
+        );
+        erlaubt(urteil, "1850 überwiegt im Urteil von Berger der Lärm ⟦Q1⟧.");
+        let bleibt = "Die Mühle ist alt ⟦Q1⟧, und laut Kammer soll sie bis 1860 bleiben ⟦Q2⟧.";
+        abgelehnt(
+            bleibt,
+            "Die Mühle ist alt ⟦Q1⟧, und laut Kammer soll dies bis 1860 gelten ⟦Q2⟧.",
+        );
+        abgelehnt(
+            "1850 beschreibt Berger das Rad.",
+            "Und 1850 beschreibt Berger das Rad.",
+        );
+        abgelehnt(
+            "Später treten Siebe hinzu ⟦Q1⟧.",
+            "Später treten Siebe zusätzlich hinzu ⟦Q1⟧.",
+        );
+        abgelehnt(
+            "Die Begriffe belegt sie mit Chroniken.",
+            "Sie stützt die Begriffe mit Chroniken.",
+        );
+        abgelehnt(
+            "Die höchsten Zahlen stammen aus Jahren mit viel Regen ⟦Q1⟧.",
+            "In Jahren mit viel Regen traten die höchsten Zahlen auf ⟦Q1⟧.",
+        );
+
+        abgelehnt(
+            bleibt,
+            "Die Mühle ist alt ⟦Q1⟧, und laut Kammer soll sie bis 1860 andauern ⟦Q2⟧.",
+        );
+        let rat = "1850 stritt der Rat, stimmte dann zu ⟦Q1⟧ und band das Geld an Regeln ⟦Q2⟧.";
+        abgelehnt(
+            rat,
+            "1850 stritt der Rat und stimmte dann zu ⟦Q1⟧, band das Geld an Regeln ⟦Q2⟧.",
+        );
+        erlaubt(
+            rat,
+            "Der Rat stritt 1850, stimmte dann zu ⟦Q1⟧ und band das Geld an Regeln ⟦Q2⟧.",
+        );
+        let gulden = "Nach dem Index entsprechen die 105 Gulden heute rund 170 Euro ⟦Q1⟧.";
+        abgelehnt(
+            gulden,
+            "105 Gulden entsprechen nach dem Index heute rund 170 Euro ⟦Q1⟧.",
+        );
+        erlaubt(
+            gulden,
+            "Die 105 Gulden entsprechen nach dem Index heute rund 170 Euro ⟦Q1⟧.",
+        );
+        erlaubt("Die Mühle stand 1850 still.", "1850 stand die Mühle still.");
+        let markt = "1850 fand der Markt an drei Tagen statt ⟦Q1⟧.";
+        abgelehnt(markt, "An drei Tagen fand 1850 der Markt statt ⟦Q1⟧.");
+        erlaubt(markt, "Der Markt fand 1850 an drei Tagen statt ⟦Q1⟧.");
+        crate::text::set_context(Vec::new(), Default::default());
+        setze_streng(false);
     }
 
     #[test]

@@ -1245,7 +1245,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "humanizer-app"
-version = "2.3.4"
+version = "2.3.5"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -1258,7 +1258,7 @@ dependencies = [
 
 [[package]]
 name = "humanizer-core"
-version = "2.3.4"
+version = "2.3.5"
 dependencies = [
  "fancy-regex",
  "flate2",
@@ -1277,7 +1277,7 @@ dependencies = [
 
 [[package]]
 name = "humanizer-werkzeuge"
-version = "2.3.4"
+version = "2.3.5"
 dependencies = [
  "flate2",
  "humanizer-core",
